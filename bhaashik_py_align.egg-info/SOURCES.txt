@@ -1,29 +1,3 @@
-LICENSE
-README.md
-setup.py
-bhaashik_py_align/__init__.py
-bhaashik_py_align.egg-info/PKG-INFO
-bhaashik_py_align.egg-info/SOURCES.txt
-bhaashik_py_align.egg-info/dependency_links.txt
-bhaashik_py_align.egg-info/requires.txt
-bhaashik_py_align.egg-info/top_level.txt
-bhaashik_py_align/dto/__init__.py
-bhaashik_py_align/dto/datastr/__init__.py
-bhaashik_py_align/dto/datastr/alignment_data_structure.py
-bhaashik_py_align/dto/datastr/alignment_ds_metadata.py
-bhaashik_py_align/dto/datastr/concurrent_linked_hash_map.py
-bhaashik_py_align/dto/datastr/gizappa3_final_file.py
-bhaashik_py_align/dto/datastr/pair.py
-bhaashik_py_align/dto/datastr/sentence_pair_factory.py
-bhaashik_py_align/dto/datastr/word_aligned_sentence_string_pair.py
-bhaashik_py_align/dto/datastr/wrd_align_sen_pair_str_metadata.py
-bhaashik_py_align/dto/datastr/utils/__init__.py
-bhaashik_py_align/dto/datastr/utils/functions/__init__.py
-bhaashik_py_align/dto/datastr/utils/functions/binary_function.py
-bhaashik_py_align/dto/datastr/utils/functions/ternary_function.py
-bhaashik_py_align/dto/datastr/utils/functions/unary_function.py
-bhaashik_py_align/utils/__init__.py
-bhaashik_py_align/utils/awesome_align_wrapper.py
-bhaashik_py_align/utils/gizapp_utils.py
-tests/__init__.py
-tests/test_basic.py
+version https://git-lfs.github.com/spec/v1
+oid sha256:a44a7646c200a89cb8e743ba0309cceb64d1afc4f1ef9a71cd18f8c5d066fd2d
+size 1251

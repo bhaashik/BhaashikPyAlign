@@ -77,6 +77,10 @@ class AwesomeAlignWrapper:
             cache_dir=cache_dir
         )
 
+        # Ensure model_max_length is set (awesome-align tokenizer may not have it)
+        if not hasattr(self.tokenizer, 'model_max_length') or self.tokenizer.model_max_length is None:
+            self.tokenizer.model_max_length = 512  # Standard BERT max length
+
         # Set global token IDs for awesome-align modeling module
         modeling.PAD_ID = self.tokenizer.pad_token_id
         modeling.CLS_ID = self.tokenizer.cls_token_id

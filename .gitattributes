@@ -1,0 +1,7 @@
+*.final filter=lfs diff=lfs merge=lfs -text
+*.conllu filter=lfs diff=lfs merge=lfs -text
+*.txt filter=lfs diff=lfs merge=lfs -text
+*.mai filter=lfs diff=lfs merge=lfs -text
+*.mag filter=lfs diff=lfs merge=lfs -text
+*.hin filter=lfs diff=lfs merge=lfs -text
+*.bho filter=lfs diff=lfs merge=lfs -text

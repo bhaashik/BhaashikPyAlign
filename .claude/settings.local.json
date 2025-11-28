@@ -7,7 +7,9 @@
       "Bash(python3:*)",
       "Bash(pip install:*)",
       "Bash(awk:*)",
-      "Bash(pytest:*)"
+      "Bash(pytest:*)",
+      "Bash(mkdir:*)",
+      "Bash(tee:*)"
     ],
     "deny": [],
     "ask": []
