@@ -5,12 +5,16 @@ Tests the core functionality of the alignment API.
 """
 
 import pytest
+from pathlib import Path
 
 from bhaashik_py_align import (
+    AlignmentBlock,
     WordAlignedSentenceStringPair,
     SentencePairFactory,
     Pair,
     GIZAPPUtils,
+    FileUtils,
+    FastAlignWrapper,
 )
 
 
@@ -100,6 +104,18 @@ class TestWordAlignedSentenceStringPair:
         assert "a b" in lines[1]
 
 
+class TestAlignmentBlock:
+    """Test AlignmentBlock inherits core alignment behavior."""
+
+    def test_alignment_block_basic_alignment(self):
+        """AlignmentBlock should reuse add/get alignment operations."""
+        block = AlignmentBlock()
+        block.add_alignment(0, 1)
+
+        assert block.has_alignment(0, 1)
+        assert 1 in block.get_aligned_targets(0)
+
+
 class TestPair:
     """Test Pair data structure."""
 
@@ -154,21 +170,108 @@ class TestGIZAPPUtils:
         assert Pair(2, 3) in result
 
 
+class TestFileUtils:
+    """Test FileUtils helper functions."""
+
+    def test_read_and_extract_lines(self, tmp_path):
+        """Ensure blocks are extracted based on markers."""
+        src = tmp_path / "input.txt"
+        src.write_text(
+            "<<<file1>>>\nline1\nline2\n<<<file2>>>\nline3\n", encoding="utf-8"
+        )
+
+        result = FileUtils.read_and_extract_lines(
+            src, "utf-8", "<<<", ">>>"
+        )
+
+        result_dict = dict(result.items())
+        assert len(result_dict) == 2
+        assert any(Path(path).name == "<<<file1>>>" for path in result_dict)
+        assert result_dict[next(iter(result_dict))]  # contains lines
+
+    def test_write_files_paths_lines_map_to_file(self, tmp_path):
+        """Concatenation and path→line mapping should be produced."""
+        lines_map = FileUtils.join_files_and_map_names_to_line_num(
+            source_dir_path=str(tmp_path),
+            encoding="utf-8",
+            destination_file_path=None,
+            file_extension_string=None,
+            beginning_file_name_marker="<<<",
+            ending_file_name_marker=">>>",
+            from_name_suffix=None,
+            to_file_name_suffix=None,
+        )
+
+        # Manually populate map
+        lines_map.put(str(tmp_path / "a.txt"), ["a1", "a2"])
+        lines_map.put(str(tmp_path / "b.txt"), ["b1"])
+
+        concat_path = tmp_path / "concat.txt"
+        map_path = tmp_path / "map.txt"
+
+        FileUtils.write_files_paths_lines_map_to_file(
+            lines_map, "utf-8", str(concat_path), str(map_path)
+        )
+
+        assert concat_path.read_text(encoding="utf-8").splitlines() == ["a1", "a2", "b1"]
+        map_lines = map_path.read_text(encoding="utf-8").splitlines()
+        assert map_lines[0].endswith("<<::==::>>\t1")
+        assert map_lines[1].endswith("<<::==::>>\t3")
+
+
+class TestFastAlignWrapper:
+    """Test FastAlignWrapper using a stubbed executable."""
+
+    def test_fast_align_stub(self, tmp_path):
+        """Stub fast_align output and ensure parsing succeeds."""
+        stub = tmp_path / "fast_align_stub.py"
+        stub.write_text(
+            "\n".join(
+                [
+                    "#!/usr/bin/env python3",
+                    "import sys",
+                    "for line in sys.stdin:",
+                    "    src, tgt = [part.strip() for part in line.split('|||')[:2]]",
+                    "    # Echo diagonal alignments",
+                    "    src_len = len(src.split())",
+                    "    tgt_len = len(tgt.split())",
+                    "    aligns = ' '.join(f\"{i}-{i}\" for i in range(min(src_len, tgt_len)))",
+                    "    print(f\"{src} ||| {tgt} ||| {aligns}\")",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        stub.chmod(0o755)
+
+        wrapper = FastAlignWrapper(binary_path=str(stub))
+        pair = wrapper.align_sentences("a b", "x y")
+
+        # WordAlignedSentenceStringPair uses 1-based target indices
+        assert pair.get_aligned_targets(0) == {1}
+        assert pair.get_aligned_targets(1) == {2}
+
+
 def test_import():
     """Test that all main classes can be imported."""
     from bhaashik_py_align import (
         AlignmentDataStructure,
+        AlignmentBlock,
         WordAlignedSentenceStringPair,
         GIZAPPA3FinalFile,
         Pair,
         GIZAPPUtils,
+        FastAlignWrapper,
+        FileUtils,
     )
 
     assert AlignmentDataStructure is not None
+    assert AlignmentBlock is not None
     assert WordAlignedSentenceStringPair is not None
     assert GIZAPPA3FinalFile is not None
     assert Pair is not None
     assert GIZAPPUtils is not None
+    assert FastAlignWrapper is not None
+    assert FileUtils is not None
 
 
 if __name__ == "__main__":

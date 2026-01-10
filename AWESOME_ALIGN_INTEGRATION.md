@@ -398,6 +398,12 @@ aligner = AwesomeAlignWrapper(device='cpu')
 - Compatible with all existing features
 
 **Next Steps**:
+- For a lightweight statistical alternative, use the `FastAlignWrapper` (wraps the external `fast_align` binary). Install/compile `fast_align`, ensure the binary is on PATH, then:
+  ```python
+  from bhaashik_py_align import FastAlignWrapper
+  aligner = FastAlignWrapper(binary_path="fast_align")
+  pair = aligner.align_sentences("the cat", "le chat")
+  ```
 1. Wait for model download to complete
 2. Run and verify examples
 3. Start using for your alignment tasks!

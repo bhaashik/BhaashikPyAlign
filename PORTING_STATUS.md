@@ -65,13 +65,14 @@ None
 ## Pending ⏳
 
 ### Optional Enhancements (Future Work)
-- [ ] **AlignmentBlock** - Simple alignment block extension (if needed)
-- [ ] **FileUtils** - Additional file I/O utilities (if needed)
-- [ ] Comprehensive integration tests with actual GIZA++ files
+- [x] **AlignmentBlock** - Simple alignment block extension (`alignment_block.py`)
+- [x] **FileUtils** - Additional file I/O utilities (`utils/file_utils.py`)
+- [x] Comprehensive integration tests with actual GIZA++ files (`tests/test_integration_giza.py`)
+- [x] awesome-align integration (neural alignment wrapper)
+- [x] fast_align integration (CLI wrapper)
 - [ ] Performance benchmarks for thread safety
 - [ ] Extensive UTF-8 encoding tests with Indic languages
 - [ ] Jupyter notebook tutorials
-- [ ] awesome-align integration (future extension)
 
 ## Key Implementation Details
 
@@ -108,6 +109,7 @@ bhaashik_py_align/
 │       ├── alignment_ds_metadata.py            ✅
 │       ├── concurrent_linked_hash_map.py       ✅
 │       ├── gizappa3_final_file.py              ✅
+│       ├── alignment_block.py                  ✅
 │       ├── pair.py                             ✅
 │       ├── sentence_pair_factory.py            ✅
 │       ├── word_aligned_sentence_string_pair.py ✅
@@ -121,11 +123,14 @@ bhaashik_py_align/
 │               └── unary_function.py           ✅
 └── utils/
     ├── __init__.py                             ✅
+    ├── file_utils.py                           ✅
+    ├── fast_align_wrapper.py                   ✅
     └── gizapp_utils.py                         ✅
 
 tests/
 ├── __init__.py                                 ✅
-└── test_basic.py                               ✅
+├── test_basic.py                               ✅
+└── test_integration_giza.py                    ✅
 
 examples/
 └── basic_usage.py                              ✅
@@ -133,10 +138,10 @@ examples/
 
 ## Summary
 
-### Total Files Created: 18 Python files (~2,400 lines of code)
+### Total Files Created: 22 Python files (~2,800 lines of code)
 
-**Core Library**: 13 files
-**Tests**: 2 files
+**Core Library**: 16 files
+**Tests**: 3 files
 **Examples**: 1 file
 **Documentation**: 4 files (README, CLAUDE.md, PORTING_STATUS.md, setup.py)
 

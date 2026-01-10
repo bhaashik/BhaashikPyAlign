@@ -63,6 +63,9 @@ pip install sortedcontainers>=2.4.0
 # Optional: Install awesome-align for neural word alignment
 pip install awesome-align
 
+# Optional: Install fast_align (compile binary from https://github.com/clab/fast_align)
+# Ensure the compiled 'fast_align' executable is on your PATH or export FAST_ALIGN_BIN=/path/to/fast_align.
+
 # Install in development mode
 pip install -e .
 ```
@@ -119,7 +122,23 @@ for src_idx in range(pair.src_sentence_length):
 pair_hi_bho = aligner.align_sentences("मैं घर जाता हूं", "हम घर जाईं")
 ```
 
+### Example 3: Automatic Alignment with fast_align (statistical)
+
+```python
+from bhaashik_py_align import FastAlignWrapper
+import os
+
+# Point to your compiled fast_align binary (defaults to FAST_ALIGN_BIN env var or 'fast_align' on PATH)
+aligner = FastAlignWrapper(binary_path=os.getenv("FAST_ALIGN_BIN", "fast_align"))
+
+pair = aligner.align_sentences("the cat sat", "le chat assis")
+
+print(pair.get_aligned_targets(0))  # target indices aligned to source[0]
+```
+
 See `examples/` directory for more examples.
+
+**FastAlign example script**: `examples/fast_align_example.py` (requires compiled `fast_align` binary).
 
 ## 📓 Interactive Tutorials (Jupyter Notebooks)
 
@@ -137,6 +156,7 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - **Generic Alignment API**: Support for any sequence type (words, phonemes, characters, etc.)
 - **GIZA++ Integration**: Read/write GIZA++ A3.final format files
 - **Neural Word Alignment**: Automatic alignment using awesome-align (multilingual BERT)
+- **Statistical Word Alignment**: fast_align CLI wrapper support
 - **Thread-Safe**: Concurrent data structures with RLock for multi-threaded applications
 - **Bidirectional Tracking**: Maintains source↔target alignments automatically
 - **Rich Manipulation**: Add/remove alignments, merge/split units, automatic reindexing

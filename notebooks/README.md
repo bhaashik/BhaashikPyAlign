@@ -49,6 +49,7 @@ Interactive tutorials for learning BhaashikPyAlign. Perfect for Google Colab, Ju
 - sortedcontainers
 - awesome-align (includes PyTorch)
 - ~700MB for BERT model (downloads on first use)
+- fast_align binary (optional, for statistical alignment examples; compile from https://github.com/clab/fast_align and ensure it is on PATH)
 
 **Time**: ~45 minutes
 

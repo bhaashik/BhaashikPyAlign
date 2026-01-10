@@ -14,6 +14,7 @@ This document provides a comprehensive index of all documentation available for 
 
 **Want to use awesome-align?**
 - **[AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md)** - Complete guide to neural word alignment
+- **FastAlign wrapper**: see README quick start (fast_align binary required)
 
 ---
 
@@ -28,7 +29,9 @@ This document provides a comprehensive index of all documentation available for 
 | **[notebooks/BhaashikPyAlign_AutoAlign_Tutorial.ipynb](notebooks/BhaashikPyAlign_AutoAlign_Tutorial.ipynb)** | Interactive auto-alignment tutorial | Neural alignment tutorial with BERT |
 | **[AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md)** | Neural alignment guide | How to use awesome-align, configuration, examples |
 | **examples/basic_usage.py** | Code examples | 5 working examples of manual alignment |
+| **examples/fast_align_example.py** | fast_align CLI wrapper example | Requires compiled fast_align binary |
 | **examples/awesome_align_example.py** | Neural alignment examples | 5 examples using awesome-align |
+| **notebooks/fast_align_notes.md** | fast_align setup tips | Compile/run fast_align in notebooks/Colab |
 
 ### For Developers
 
