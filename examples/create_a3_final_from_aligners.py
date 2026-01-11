@@ -17,6 +17,12 @@ Usage:
         --aligner fast \\
         --fast-align-bin /path/to/fast_align
 
+    # With IndicNLP tokenizer (requires indic-nlp-library)
+    python examples/create_a3_final_from_aligners.py \\
+        --input data/parallel.txt \\
+        --output output.A3.final \\
+        --tokenizer indicnlp --src-lang-code hi --tgt-lang-code bho
+
 Notes:
 - awesome-align will download a model on first run (~700MB) and requires PyTorch.
 - fast_align must be compiled separately; set FAST_ALIGN_BIN env var or --fast-align-bin.
@@ -27,7 +33,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 from bhaashik_py_align import (
     AwesomeAlignWrapper,
@@ -36,6 +42,8 @@ from bhaashik_py_align import (
     GIZAPPUtils,
     Pair,
     WordAlignedSentenceStringPair,
+    WordTokenizer,
+    TokenizerChoice,
 )
 
 
@@ -117,6 +125,9 @@ def process_parallel_directories(
     aligner,
     verbose: bool = False,
     dry_run: bool = False,
+    word_tokenizer: Optional[WordTokenizer] = None,
+    src_lang_code: Optional[str] = None,
+    tgt_lang_code: Optional[str] = None,
 ) -> None:
     """
     Traverse parallel nested directories and recreate structure under output_root/src-tgt.
@@ -170,8 +181,11 @@ def process_parallel_directories(
 
         if not dry_run:
             for idx, (src_sentence, tgt_sentence) in enumerate(zip(src_lines, tgt_lines), 1):
-                fwd_pair = aligner.align_sentences(src_sentence, tgt_sentence, sentence_pair_position=idx)
-                bwd_pair = aligner.align_sentences(tgt_sentence, src_sentence, sentence_pair_position=idx)
+                tokenized_src = " ".join(word_tokenizer.tokenize(src_sentence, src_lang_code)) if word_tokenizer else src_sentence
+                tokenized_tgt = " ".join(word_tokenizer.tokenize(tgt_sentence, tgt_lang_code)) if word_tokenizer else tgt_sentence
+
+                fwd_pair = aligner.align_sentences(tokenized_src, tokenized_tgt, sentence_pair_position=idx)
+                bwd_pair = aligner.align_sentences(tokenized_tgt, tokenized_src, sentence_pair_position=idx)
                 forward_giza.add_sentence_pair(idx, fwd_pair)
                 backward_giza.add_sentence_pair(idx, bwd_pair)
                 sym_pair = _symmetrize_pair(fwd_pair, bwd_pair)
@@ -224,6 +238,16 @@ def main():
     parser.add_argument("--fast-align-bin", default=None, help="Path to fast_align binary (uses FAST_ALIGN_BIN env var if set).")
     parser.add_argument("--fast-align-args", default="", help="Extra CLI args for fast_align (e.g., '-v').")
 
+    # Tokenizer options
+    parser.add_argument(
+        "--tokenizer",
+        choices=[c.value for c in TokenizerChoice],
+        default=TokenizerChoice.WHITESPACE.value,
+        help="Tokenization strategy for input sentences (whitespace default).",
+    )
+    parser.add_argument("--src-lang-code", default=None, help="Source language code (for IndicNLP tokenizer).")
+    parser.add_argument("--tgt-lang-code", default=None, help="Target language code (for IndicNLP tokenizer).")
+
     # Parallel directory options
     parser.add_argument("--src-dir", default=None, help="Source language directory (for parallel dir processing).")
     parser.add_argument("--tgt-dir", default=None, help="Target language directory (for parallel dir processing).")
@@ -234,6 +258,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Traverse and report without writing outputs.")
 
     args = parser.parse_args()
+    word_tokenizer = WordTokenizer(TokenizerChoice(args.tokenizer))
 
     # Directory mode: traverse parallel dirs, build inputs and A3.final outputs.
     if args.src_dir and args.tgt_dir and args.output_root and args.src_lang and args.tgt_lang:
@@ -247,6 +272,9 @@ def main():
             aligner,
             verbose=args.verbose,
             dry_run=args.dry_run,
+            word_tokenizer=word_tokenizer,
+            src_lang_code=args.src_lang_code,
+            tgt_lang_code=args.tgt_lang_code,
         )
         return
 
@@ -266,7 +294,11 @@ def main():
     giza = GIZAPPA3FinalFile(str(output_path))
 
     for idx, (src, tgt) in enumerate(pairs, 1):
-        aligned_pair: WordAlignedSentenceStringPair = aligner.align_sentences(src, tgt, sentence_pair_position=idx)
+        tokenized_src = " ".join(word_tokenizer.tokenize(src, args.src_lang_code))
+        tokenized_tgt = " ".join(word_tokenizer.tokenize(tgt, args.tgt_lang_code))
+        aligned_pair: WordAlignedSentenceStringPair = aligner.align_sentences(
+            tokenized_src, tokenized_tgt, sentence_pair_position=idx
+        )
         giza.add_sentence_pair(idx, aligned_pair)
 
     rc = giza.save_file_as(str(output_path), "utf-8")

@@ -40,4 +40,9 @@ setup(
             "mypy>=1.4.0",
         ],
     },
+    entry_points={
+        "console_scripts": [
+            "bhaashik-align=bhaashik_py_align.align.word.cli:main",
+        ],
+    },
 )

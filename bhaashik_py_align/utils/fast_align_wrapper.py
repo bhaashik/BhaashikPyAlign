@@ -7,11 +7,14 @@ word alignments, returning results as WordAlignedSentenceStringPair instances.
 
 from __future__ import annotations
 
+import logging
 import subprocess
 from pathlib import Path
 from typing import Iterable, List, Optional, Tuple
 
 from ..dto.datastr.word_aligned_sentence_string_pair import WordAlignedSentenceStringPair
+
+logger = logging.getLogger(__name__)
 
 
 class FastAlignWrapper:
@@ -21,6 +24,9 @@ class FastAlignWrapper:
     Requires a `fast_align`-compatible binary on the system. The wrapper
     executes the binary with a single sentence pair as input and parses the
     produced alignment string (e.g., ``0-0 1-1 2-2``).
+
+    By default, uses recommended fast_align flags: -v (Dirichlet prior),
+    -d (favor diagonal), -o (optimize diagonal).
     """
 
     def __init__(
@@ -28,16 +34,29 @@ class FastAlignWrapper:
         binary_path: str = "fast_align",
         extra_args: Optional[Iterable[str]] = None,
         encoding: str = "utf-8",
+        use_defaults: bool = True,
     ):
         """
         Args:
             binary_path: Path or name of the `fast_align` executable.
             extra_args: Additional CLI args to pass to `fast_align`.
             encoding: Encoding for stdin/stdout.
+            use_defaults: If True and extra_args is None, use recommended flags (-v -d -o).
         """
         self.binary_path = binary_path
-        self.extra_args = list(extra_args) if extra_args else []
+
+        # Use recommended defaults if no extra args provided
+        if extra_args is not None:
+            self.extra_args = list(extra_args)
+        elif use_defaults:
+            # Recommended flags from fast_align documentation
+            self.extra_args = ["-v", "-d", "-o"]
+            logger.debug("Using default fast_align flags: -v -d -o")
+        else:
+            self.extra_args = []
+
         self.encoding = encoding
+        logger.debug(f"FastAlignWrapper initialized: binary={binary_path}, args={self.extra_args}")
 
     def _run_fast_align(self, src_sentence: str, tgt_sentence: str) -> str:
         """
@@ -45,6 +64,9 @@ class FastAlignWrapper:
         """
         input_line = f"{src_sentence} ||| {tgt_sentence}\n"
         cmd = [self.binary_path, *self.extra_args]
+
+        logger.debug(f"Running fast_align command: {' '.join(cmd)}")
+        logger.debug(f"Input: {input_line.strip()}")
 
         try:
             proc = subprocess.run(
@@ -54,17 +76,29 @@ class FastAlignWrapper:
                 stderr=subprocess.PIPE,
                 check=True,
             )
-        except FileNotFoundError as exc:
-            raise RuntimeError(
-                f"fast_align binary not found at '{self.binary_path}'. "
-                "Install fast_align and ensure the path is correct."
-            ) from exc
-        except subprocess.CalledProcessError as exc:
-            raise RuntimeError(
-                f"fast_align failed with exit code {exc.returncode}: {exc.stderr.decode(self.encoding, errors='ignore')}"
-            ) from exc
+            output = proc.stdout.decode(self.encoding).strip()
+            logger.debug(f"fast_align output: {output}")
+            return output
 
-        return proc.stdout.decode(self.encoding).strip()
+        except FileNotFoundError as exc:
+            error_msg = (
+                f"fast_align binary not found at '{self.binary_path}'. "
+                "Install fast_align from https://github.com/clab/fast_align and ensure "
+                "the binary is in your PATH or set FAST_ALIGN_BIN environment variable."
+            )
+            logger.error(error_msg)
+            raise RuntimeError(error_msg) from exc
+
+        except subprocess.CalledProcessError as exc:
+            stderr_output = exc.stderr.decode(self.encoding, errors='ignore')
+            error_msg = (
+                f"fast_align failed with exit code {exc.returncode}\n"
+                f"Command: {' '.join(cmd)}\n"
+                f"Input: {input_line.strip()}\n"
+                f"Error output: {stderr_output}"
+            )
+            logger.error(error_msg)
+            raise RuntimeError(error_msg) from exc
 
     @staticmethod
     def _parse_alignment_line(output_line: str) -> Tuple[str, str, List[Tuple[int, int]]]:

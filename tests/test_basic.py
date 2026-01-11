@@ -17,6 +17,15 @@ from bhaashik_py_align import (
     FastAlignWrapper,
 )
 
+# Use the old API from align_pipeline (handles tokenization internally)
+from bhaashik_py_align.align.word.align_pipeline import (
+    WordAlignmentModel,
+    WordAligner,
+    FileWordAligner,
+    DirectoryWordAligner,
+)
+from bhaashik_py_align.align.word.tokenizer import WordTokenizer, TokenizerChoice
+
 
 class TestWordAlignedSentenceStringPair:
     """Test WordAlignedSentenceStringPair functionality."""
@@ -114,6 +123,49 @@ class TestAlignmentBlock:
 
         assert block.has_alignment(0, 1)
         assert 1 in block.get_aligned_targets(0)
+
+
+class TestWordAlignerTokenization:
+    """Ensure WordAligner integrates the tokenizer."""
+
+    def test_custom_tokenizer_used(self):
+        """Custom tokenizer should receive lang codes and feed tokenized text to backend."""
+
+        def custom_tok(text, lang):
+            # Split on underscores to prove tokenization happened and append lang code
+            return text.split("_") + ([lang] if lang else [])
+
+        seen = []
+
+        class _DummyAligner:
+            def __init__(self, sink):
+                self.sink = sink
+
+            def align_sentences(self, src_sentence, tgt_sentence, sentence_pair_position=1):
+                self.sink.append((src_sentence, tgt_sentence, sentence_pair_position))
+                src_tokens = src_sentence.split()
+                tgt_tokens = tgt_sentence.split()
+                metadata = (
+                    f"# Sentence pair ({sentence_pair_position}) source length {len(src_tokens)} "
+                    f"target length {len(tgt_tokens)} alignment score : 1.0"
+                )
+                tgt_line = " ".join(f"{tok} ({{ }})" for tok in tgt_tokens)
+                return WordAlignedSentenceStringPair(metadata, " ".join(src_tokens), tgt_line)
+
+        aligner = WordAligner(
+            model=WordAlignmentModel.FAST_ALIGN,
+            tokenizer=WordTokenizer(custom_tokenizer=custom_tok),
+            src_lang_code="src",
+            tgt_lang_code="tgt",
+        )
+        aligner._aligner = _DummyAligner(seen)
+
+        pair = aligner.align_sentences("a_b", "x_y")
+
+        assert seen == [("a b src", "x y tgt", 1)]
+        assert pair.get_source_unit(0) == "a"
+        assert pair.get_target_unit(1) == "x"
+        assert pair.get_target_unit(3) == "tgt"
 
 
 class TestPair:
@@ -262,6 +314,10 @@ def test_import():
         GIZAPPUtils,
         FastAlignWrapper,
         FileUtils,
+        WordAlignmentModel,
+        WordAligner,
+        FileWordAligner,
+        DirectoryWordAligner,
     )
 
     assert AlignmentDataStructure is not None
@@ -272,6 +328,10 @@ def test_import():
     assert GIZAPPUtils is not None
     assert FastAlignWrapper is not None
     assert FileUtils is not None
+    assert WordAlignmentModel is not None
+    assert WordAligner is not None
+    assert FileWordAligner is not None
+    assert DirectoryWordAligner is not None
 
 
 if __name__ == "__main__":

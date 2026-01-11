@@ -32,6 +32,8 @@ This document provides a comprehensive index of all documentation available for 
 | **examples/fast_align_example.py** | fast_align CLI wrapper example | Requires compiled fast_align binary |
 | **examples/awesome_align_example.py** | Neural alignment examples | 5 examples using awesome-align |
 | **notebooks/fast_align_notes.md** | fast_align setup tips | Compile/run fast_align in notebooks/Colab |
+| **examples/create_a3_final_from_aligners.py** | Generate A3.final from parallel data | Works with awesome-align or fast_align; supports dir traversal |
+| **CLI (word alignment)** | Module path: `bhaashik_py_align.align.word.align_pipeline` | Align sentences/files/dirs; forward/backward/sym outputs; tokenizer selection (whitespace/IndicNLP) |
 
 ### For Developers
 

@@ -4,264 +4,411 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-BhaashikPyAlign is a Python API library for alignment of linguistic units based on parallel data, such as word alignment, using libraries such as awesome-align. This is a faithful Python port of the Java API BhaashikAlignmentAPI (located at `../BhaashikAlignmentAPI`).
+BhaashikPyAlign is a Python API library for alignment of linguistic units (especially word alignment) from parallel corpora. It's a faithful Python port of the Java BhaashikAlignmentAPI library, extended with neural and statistical word alignment capabilities.
 
-**Primary Goals**:
-1. Completely reproduce the structure and functionality of BhaashikAlignmentAPI in Python
-2. Use object-oriented design, while maintaining Pythonic code
-3. Extend with Python awesome-align library for performing word alignment
-4. Serve as basis for Deep Learning models and React-based web frontends for manual alignment
+**Current Status**: ✅ **Version 4.0 - Production Ready**
+- All core functionality ported and tested
+- Neural alignment via awesome-align
+- Statistical alignment via fast_align
+- Comprehensive CLI with tokenization, sentence, file, and directory modes
+- Full UTF-8/Indic language support
+- API follows Java BhaashikAlignmentAPI architecture patterns
 
 **Target Use Cases**:
-- Word alignment from parallel corpora
-- Manual alignment correction tools (desktop or web-based)
-- Automated alignment symmetrization pipelines
-- Treebank development for Bhojpuri, Maithili, and Magahi languages
+- Word alignment from parallel corpora (neural or statistical)
+- Manual alignment correction tools (desktop or web)
+- Automated alignment symmetrization pipelines (GDFA)
+- Treebank development for low-resource languages
 
 ## Development Commands
 
-### Setup (to be defined as project develops)
+### Environment Setup
 ```bash
-# Create conda environment
-conda create -n bhaashik_py_align python=3.12
+# Create conda environment from environment.yml
+conda env create -f environment.yml
 conda activate bhaashik_py_align
 
-# Install dependencies (once requirements.txt is created)
-pip install -r requirements.txt
-
-# Install in development mode
+# Or manual setup
+conda create -n bhaashik_py_align python=3.12
+conda activate bhaashik_py_align
 pip install -e .
+pip install sortedcontainers pytest pytest-cov
+
+# Optional: Neural alignment
+pip install awesome-align
+
+# Optional: Statistical alignment (requires compilation)
+# Download and compile fast_align from https://github.com/clab/fast_align
+# Set FAST_ALIGN_BIN environment variable or add to PATH
 ```
 
-### Testing (to be defined)
+### Testing
 ```bash
 # Run all tests
 pytest
 
+# Run with verbose output
+pytest -v
+
 # Run specific test file
-pytest tests/test_alignment_data_structure.py
+pytest tests/test_basic.py
+
+# Run specific test
+pytest tests/test_basic.py::TestWordAlignedSentenceStringPair::test_parse_giza_triplet
 
 # Run with coverage
 pytest --cov=bhaashik_py_align
+
+# Set custom temp directory for tests (if /tmp not writable)
+TMPDIR=./tmp pytest
 ```
 
-### Code Quality (to be defined)
+### CLI Usage
+
+The CLI follows the Java API architecture with support for parallel file pairs using language code suffixes (e.g., `.eng`, `.fra`, or `.eng.txt`, `.fra.txt`).
+
+#### Tokenization (Preprocessing)
 ```bash
-# Format code
-black .
+# Tokenize a file pair
+bhaashik-align tokenize \
+  --src-file data/corpus.eng \
+  --tgt-file data/corpus.fra \
+  --src-lang eng \
+  --tgt-lang fra
 
-# Lint
-pylint bhaashik_py_align/
-
-# Type checking
-mypy bhaashik_py_align/
+# Tokenize nested directories (creates .tok files)
+bhaashik-align tokenize \
+  --src-dir data/eng \
+  --tgt-dir data/fra \
+  --src-lang eng \
+  --tgt-lang fra \
+  --verbose
 ```
 
-## Architecture to Port from Java
-
-The Python port should faithfully reproduce this Java architecture:
-
-```
-bhaashik/
-├── dto/datastr/              # Core data structures
-│   ├── AlignmentDataStructure       # Generic alignment container
-│   ├── AlignmentBlock                # Simple alignment block extension
-│   ├── WordAlignedSentenceStringPair # GIZA++ sentence pair implementation
-│   ├── GIZAPPA3FinalFile            # GIZA++ file container
-│   ├── ConcurrentLinkedHashMap      # Thread-safe ordered map
-│   ├── Pair                          # Generic pair container
-│   ├── AlignmentDSMetaData          # Metadata storage
-│   ├── WrdAlignSenPairStrMetaData   # Sentence pair metadata
-│   ├── SentencePairFactory          # Factory for creating sentence pairs
-│   └── utils/                        # Function abstractions and utilities
-│       ├── functions/                # Custom functional interfaces
-│       │   ├── UnaryFunction
-│       │   ├── BinaryFunction
-│       │   └── TernaryFunction
-│       └── AlignBlock*               # Alignment block utilities (parsing, writing, etc.)
-└── utils/                    # Utility classes
-    ├── GIZAPPUtils                  # GIZA++ symmetrization utilities
-    ├── FileUtils                     # File I/O utilities
-    └── JBhaashikMiscUtilsMain       # Miscellaneous utilities
+#### Sentence Alignment
+```bash
+# Align a tokenized sentence pair
+bhaashik-align sentence \
+  --src "the cat sat" \
+  --tgt "le chat assis"
 ```
 
-### Core Data Structure: AlignmentDataStructure
-
-The foundational generic thread-safe data structure representing alignments between two linguistic units. Uses four type parameters (in Java):
-- `S`: Source linguistic unit type (e.g., String for words)
-- `T`: Target linguistic unit type
-- `U`: Source units container type (e.g., sentence string)
-- `V`: Target units container type
-
-**Key Features to Port**:
-- Bidirectional alignment tracking (srcToTgt and tgtToSrc dictionaries)
-- Thread-safe operations with locks/synchronization
-- Support for merge, split, add, and remove operations on aligned units
-- Property change events for GUI integration (consider using Observer pattern or callbacks)
-- Automatic reindexing to maintain contiguous indices after modifications
-
-**Python Implementation Notes**:
-- Use `threading.Lock` or `threading.RLock` for thread safety
-- Consider using `typing.Generic` for type parameters
-- For property change events, consider using signals/slots or callback registration
-
-### WordAlignedSentenceStringPair
-
-Specialized AlignmentDataStructure for word-aligned sentence pairs. Must parse GIZA++ A3.final format:
-
-**Format (3-line triplet)**:
-```
-# Sentence pair (N) source length X target length Y alignment score : Z
-source word1 word2 word3 ...
-target1 ({ src_idx1 src_idx2 }) target2 ({ src_idx3 }) ...
+#### File Alignment
+```bash
+# Align parallel files (one sentence per line)
+# Creates .src-tgt.A3.final, .tgt-src.A3.final, .sym.A3.final in output directory
+bhaashik-align file \
+  --src-file data/corpus.eng.tok \
+  --tgt-file data/corpus.fra.tok \
+  --output-dir output/alignments \
+  --verbose
 ```
 
-**Important Details**:
-- Target indices are 1-based (1 is reserved for NULL alignments)
-- Source indices are 0-based
-- Must handle UTF-8 encoding for Indic languages
+#### Directory Alignment
+```bash
+# Align nested parallel directories with mirrored structure
+# Output structure preserves input hierarchy
+# Each leaf directory contains three files: forward, backward, symmetrized
+bhaashik-align dir \
+  --src-dir data/eng \
+  --tgt-dir data/fra \
+  --output-root output \
+  --src-lang eng \
+  --tgt-lang fra \
+  --verbose
 
-### GIZAPPA3FinalFile
-
-Container for multiple WordAlignedSentenceStringPair objects. Reads/writes GIZA++ A3.final files with UTF-8 support.
-
-**Python Implementation**:
-- Use `collections.OrderedDict` or maintain insertion order (Python 3.7+ dicts are ordered)
-- Consider `threading.Lock` for thread-safe operations if needed
-- Ensure UTF-8 encoding for all file I/O
-
-### GIZAPPUtils - Symmetrization
-
-Main utility class providing GDFA (Grow-Diag-Final-And) symmetrization:
-
-**Key Methods to Port**:
-- `loadBiDirGIZAPPOutput()`: Load bidirectional GIZA++ alignment files
-- `symmetrizeBiDirGIZAPPOutput()`: Perform bidirectional symmetrization
-- `symmetrizeAlignmentIndicesGDFA()`: Implement GDFA heuristic:
-  1. Start with intersection of source→target and target→source alignments
-  2. Iteratively grow by adding neighbors (8 directions) from the union
-  3. Final pass adds all remaining alignments from both directions
-  4. Ensure consistent bidirectional alignments
-- `saveData()`: Save symmetrized output to files
-
-## Key Design Patterns to Maintain
-
-1. **Bidirectional Alignment**: All alignments stored in both directions and kept synchronized
-2. **Thread Safety**: Use locks/concurrent data structures (consider `threading` module)
-3. **Property Change Observers**: Implement callback/observer pattern for GUI integration
-4. **Factory Pattern**: Factory for creating sentence pairs
-5. **Generic Type Parameters**: Use `typing.Generic` for flexible linguistic unit types
-6. **Immutability Where Appropriate**: Symmetrization creates new objects rather than modifying originals
-
-## GIZA++ File Format Details
-
-The library expects GIZA++ A3.final format triplets:
-```
-# Sentence pair (N) source length X target length Y alignment score : Z
-source word1 word2 word3 ...
-target1 ({ src_idx1 src_idx2 }) target2 ({ src_idx3 }) ...
+# With additional file extensions (e.g., .eng.txt)
+bhaashik-align dir \
+  --src-dir data/eng \
+  --tgt-dir data/fra \
+  --output-root output \
+  --src-lang eng \
+  --tgt-lang fra \
+  --src-extension .txt \
+  --tgt-extension .txt \
+  --verbose
 ```
 
-**Parsing Requirements**:
-- Line 1: Metadata (sentence pair position, lengths, alignment score)
-- Line 2: Space-separated source words
-- Line 3: Target words with alignment indices in format `word ({ idx1 idx2 })`
-- Handle NULL alignments (target index 1 is reserved)
-- Support empty alignment sets: `word ({ })`
+### Running Examples
+```bash
+# Basic manual alignment examples
+python examples/basic_usage.py
 
-## Porting Guidelines
+# Neural alignment with awesome-align
+python examples/awesome_align_example.py
 
-### Code Style
-- Use object-oriented design matching the Java structure
-- Write Pythonic code (use Python idioms where appropriate)
-- Keep the port as faithful to the original as possible
-- Use type hints (`typing` module) for clarity
-- Follow PEP 8 style guide
+# Statistical alignment with fast_align (requires binary)
+export FAST_ALIGN_BIN=/path/to/fast_align
+python examples/fast_align_example.py
+```
 
-### Package Structure
-Replicate the Java package structure:
+## Architecture
+
+### Package Structure (Following Java API Patterns)
+
 ```
 bhaashik_py_align/
-├── __init__.py
-├── dto/
-│   ├── __init__.py
-│   └── datastr/
-│       ├── __init__.py
-│       ├── alignment_data_structure.py
-│       ├── alignment_block.py
-│       ├── word_aligned_sentence_string_pair.py
-│       ├── gizappa3_final_file.py
-│       ├── concurrent_linked_hash_map.py
-│       ├── pair.py
-│       └── utils/
-│           ├── __init__.py
-│           └── functions/
-│               ├── __init__.py
-│               ├── unary_function.py
-│               ├── binary_function.py
-│               └── ternary_function.py
-└── utils/
-    ├── __init__.py
-    ├── gizapp_utils.py
-    └── file_utils.py
+├── dto/datastr/              # Core data structures (ported from Java)
+│   ├── alignment_data_structure.py    # Generic bidirectional alignment container
+│   ├── alignment_block.py             # Simple alignment block extension
+│   ├── word_aligned_sentence_string_pair.py  # GIZA++ sentence pair
+│   ├── gizappa3_final_file.py         # GIZA++ file container
+│   ├── sentence_pair_factory.py       # Factory for creating pairs
+│   ├── pair.py                        # Generic pair container
+│   ├── concurrent_linked_hash_map.py  # Thread-safe ordered map
+│   ├── alignment_ds_metadata.py       # Metadata storage
+│   ├── wrd_align_sen_pair_str_metadata.py  # Sentence pair metadata
+│   └── utils/functions/               # Function abstractions
+│       ├── unary_function.py
+│       ├── binary_function.py
+│       └── ternary_function.py
+├── utils/                    # Utility modules (ported from Java)
+│   ├── gizapp_utils.py              # GDFA symmetrization algorithm
+│   ├── file_utils.py                # File I/O utilities
+│   ├── awesome_align_wrapper.py     # Neural aligner wrapper
+│   └── fast_align_wrapper.py        # Statistical aligner wrapper
+└── align/                    # High-level alignment API (v4.0)
+    ├── preprocessing/               # Tokenization preprocessing
+    │   ├── tokenizer.py            # Tokenization strategies
+    │   └── file_preprocessor.py    # File/directory tokenization
+    └── word/                        # Word alignment API
+        ├── word_alignment_model.py # Alignment backend enum
+        ├── word_aligner.py         # Core alignment API
+        ├── file_word_aligner.py    # File pair alignment
+        ├── dir_word_aligner.py     # Directory traversal (mirrored structure)
+        └── cli.py                  # CLI interface
 ```
 
-### Naming Conventions
-- Convert Java camelCase to Python snake_case for functions/methods
-- Keep class names in PascalCase
-- Example: `getAlignedTargets()` → `get_aligned_targets()`
-- Example: `WordAlignedSentenceStringPair` → `WordAlignedSentenceStringPair` (class name stays same)
+### Key Design Principles (From Java API)
 
-### Java → Python Equivalents
-- `ArrayList<T>` → `list[T]`
-- `LinkedHashSet<T>` → `collections.OrderedDict` keys or maintain order in set
-- `ConcurrentHashMap<K,V>` → `dict` with `threading.Lock`
-- `ConcurrentSkipListSet<T>` → `sortedcontainers.SortedSet` with locks
-- `PropertyChangeSupport` → Custom callback system or signals
-- Lombok `@Getter/@Setter` → Python `@property` decorators
+1. **Parallel File Pairs**: Files have matching basenames with language code suffixes
+   - `corpus.eng` and `corpus.fra`
+   - `corpus.eng.txt` and `corpus.fra.txt`
+   - One sentence per line, parallel by line number
+
+2. **Mirrored Directory Structure**: Output preserves input hierarchy
+   ```
+   Input:
+     data/eng/chapter1/file.eng
+     data/fra/chapter1/file.fra
+
+   Output:
+     output/chapter1/
+       file.src-tgt.A3.final  (forward)
+       file.tgt-src.A3.final  (backward)
+       file.sym.A3.final      (symmetrized)
+   ```
+
+3. **Tokenization as Preprocessing**: Separate step creates `.tok` files
+   - Input: `corpus.eng` → Output: `corpus.eng.tok`
+   - Alignment operates on tokenized files
+
+4. **Bidirectional Alignment**: Every alignment generates forward, backward, and symmetrized outputs
+
+### Core Components
+
+#### AlignmentDataStructure (Java Port)
+Generic thread-safe data structure for bidirectional alignments between linguistic units.
+
+**Key Features**:
+- Bidirectional alignment tracking (`src_to_tgt` and `tgt_to_src` dicts)
+- Thread-safe with RLock
+- Observer pattern for property change events
+- Automatic reindexing after modifications
+- Generic type parameters: `S`, `T`, `U`, `V`
+
+#### WordAlignedSentenceStringPair (Java Port)
+Specialization for word-aligned sentence pairs. Parses/generates GIZA++ A3.final format.
+
+**GIZA++ Format** (3-line triplet):
+```
+# Sentence pair (N) source length X target length Y alignment score : Z
+source word1 word2 word3 ...
+target1 ({ src_idx1 src_idx2 }) target2 ({ src_idx3 }) ...
+```
+
+**Index Conventions**:
+- Source indices: 0-based (internal)
+- Target indices in file: 1-based (1 reserved for NULL)
+- Internally uses 0-based for both
+
+#### GIZAPPUtils - GDFA Symmetrization (Java Port)
+Implements Grow-Diag-Final-And heuristic:
+1. Start with intersection of forward and backward
+2. Iteratively grow by adding neighbors from union
+3. Final pass adds remaining alignments
+4. Ensures bidirectional consistency
+
+#### WordAligner (v4.0 Core API)
+High-level alignment API operating on tokenized sentences.
+
+```python
+from bhaashik_py_align import WordAligner, WordAlignmentModel
+
+aligner = WordAligner(model=WordAlignmentModel.AWESOME_ALIGN)
+fwd, bwd, sym = aligner.align_bidirectional("the cat", "le chat")
+```
+
+#### FileWordAligner (v4.0 API)
+Aligns parallel file pairs with language code suffixes.
+
+```python
+from bhaashik_py_align import FileWordAligner, WordAligner
+
+aligner = WordAligner()
+file_aligner = FileWordAligner(aligner)
+fwd, bwd, sym = file_aligner.align_file_pair(
+    Path("corpus.eng.tok"),
+    Path("corpus.fra.tok"),
+    Path("output")
+)
+```
+
+#### DirectoryWordAligner (v4.0 API)
+Traverses nested parallel directories with mirrored output structure.
+
+```python
+from bhaashik_py_align import DirectoryWordAligner, WordAligner
+
+aligner = WordAligner()
+dir_aligner = DirectoryWordAligner(aligner)
+processed, skipped = dir_aligner.align_directories(
+    Path("data/eng"),
+    Path("data/fra"),
+    Path("output"),
+    src_lang="eng",
+    tgt_lang="fra",
+    src_extension=".txt",  # Optional: for .eng.txt files
+    verbose=True
+)
+```
+
+### Design Patterns (From Java API)
+
+1. **Bidirectional Alignment**: All alignments stored in both directions, kept synchronized
+2. **Thread Safety**: Uses `threading.RLock` for concurrent access
+3. **Observer Pattern**: Property change callbacks for GUI integration
+4. **Factory Pattern**: `SentencePairFactory` for creating sentence pairs
+5. **Generic Types**: `typing.Generic` for flexible linguistic unit types
+6. **Immutability**: Symmetrization creates new objects (doesn't modify originals)
+7. **Strategy Pattern**: Tokenizer and aligner backends swappable
+8. **Mirror Structure**: Directory operations preserve hierarchy
+
+## File Format Conventions
+
+### Parallel File Naming
+Files must have matching basenames with language code suffixes:
+- Basic: `filename.eng`, `filename.fra`
+- With extension: `filename.eng.txt`, `filename.fra.txt`
+- Tokenized: `filename.eng.tok`, `filename.fra.tok`
+
+### GIZA++ A3.final Format
+Each sentence pair is a 3-line triplet:
+
+**Line 1** (metadata):
+```
+# Sentence pair (N) source length X target length Y alignment score : Z
+```
+
+**Line 2** (source):
+```
+source word1 word2 word3 ...
+```
+
+**Line 3** (target with alignments):
+```
+target1 ({ src_idx1 src_idx2 }) target2 ({ src_idx3 }) ...
+```
+
+### Output File Naming
+Three files generated for each input pair:
+- `basename.src-tgt.A3.final` - Forward alignment (source→target)
+- `basename.tgt-src.A3.final` - Backward alignment (target→source)
+- `basename.sym.A3.final` - Symmetrized alignment (GDFA)
+
+## Key Implementation Notes
 
 ### Thread Safety
-- Java's `synchronized` → Python's `threading.Lock` or `threading.RLock`
-- Java's concurrent collections → Python collections + locks
-- Consider using `threading.local()` for thread-local storage if needed
+- All AlignmentDataStructure operations protected by RLock
+- ConcurrentLinkedHashMap provides thread-safe ordered dict
+- Symmetrization is immutable (creates new objects)
 
-## Important Implementation Notes
+### UTF-8 Encoding
+**CRITICAL for Indic languages**: Always use `encoding='utf-8'` in all file I/O operations.
 
-- **NULL alignments**: GIZA++ format handles NULL alignments specially (target index 1 is reserved)
-- **Index management**: The `reindex_alignments()` method must maintain contiguous indices after modifications
-- **Immutability**: Symmetrization should create new sentence pair objects rather than modifying originals
-- **UTF-8 encoding**: CRITICAL for Indic languages (Devanagari, etc.) - use `encoding='utf-8'` for all file I/O
-- **0-based vs 1-based indexing**: Be careful with GIZA++ format conventions
+### Tokenization
+- Default: whitespace tokenization
+- IndicNLP: Indic language-specific (requires `indic-nlp-library`)
+- Custom: User-provided callable
+- Preprocessing creates `.tok` files alongside originals
 
-## Future Extensions
+### Directory Traversal
+- Discovers parallel files by matching basenames and language codes
+- Preserves directory hierarchy in output
+- Places all three files (forward, backward, sym) in mirrored leaf directories
 
-Once the core port is complete, extend with:
-1. **awesome-align integration**: Add Python-based word alignment using awesome-align library
-2. **Deep Learning models**: Use as basis for DL models at various linguistic granularities
-3. **React frontend**: Web-based manual alignment tool using this API as backend
-4. **API endpoints**: REST API for alignment services
+## Common Development Tasks
 
-## Environment Notes
+### Adding a New Alignment Backend
+1. Create wrapper in `bhaashik_py_align/utils/`
+2. Implement method returning `WordAlignedSentenceStringPair`
+3. Add to `WordAlignmentModel` enum
+4. Update `WordAligner.__init__()` to support new backend
+5. Add tests and documentation
 
-**JDK Preference**: Can use JDK from Windows 11 host instead of WSL2 Ubuntu 24.04 JDK when needed.
+### Adding a New Tokenizer
+1. Add to `TokenizerChoice` enum in `align/preprocessing/tokenizer.py`
+2. Implement tokenization logic in `Tokenizer.tokenize()`
+3. Update CLI if needed
+4. Add tests
 
-**WSL2 Considerations**:
-- Running in WSL2 Ubuntu on Windows 11
-- File paths use `/mnt/d/projects/Bhaashik/` format
-- Ensure cross-platform path handling if code needs to run on both Windows and Linux
+### Extending AlignmentDataStructure
+1. Subclass `AlignmentDataStructure` (see `AlignmentBlock` example)
+2. Override necessary methods
+3. Maintain thread safety (use `with self._lock:`)
+4. Call `super()` methods where appropriate
+5. Add factory method if needed
 
-## Testing Strategy
+## Testing Guidelines
 
-When implementing tests:
-1. Port the Java test cases from `AlignmentDataStructureTest.java`
-2. Test GIZA++ file parsing with actual format examples
-3. Test symmetrization algorithm with known inputs/outputs
-4. Test thread safety with concurrent operations
-5. Test UTF-8 handling with Indic language text
-6. Test edge cases (empty alignments, NULL alignments, single-word sentences)
+### Test Structure
+- `tests/test_basic.py`: Core functionality
+- `tests/test_integration_giza.py`: GIZA++ file I/O
+- Use `pytest.fixture` for shared test data
+- Use `tmp_path` fixture for file operations
+
+### Well-tested Components
+- GIZA++ parsing/serialization
+- Alignment add/remove operations
+- GDFA symmetrization
+- UTF-8/Indic language support
+
+### Areas Needing More Tests
+- New v4.0 API components (tokenization, file/dir alignment)
+- Thread safety under concurrent access
+- Property change observers
+- Error handling (malformed input)
 
 ## Related Projects
 
-- **BhaashikAlignmentAPI**: The Java source located at `../BhaashikAlignmentAPI`
-- Refer to `../BhaashikAlignmentAPI/CLAUDE.md` for detailed Java architecture
-- Refer to `../BhaashikAlignmentAPI/USAGE.md` for usage examples to replicate
+- **BhaashikAlignmentAPI**: Java source at `../BhaashikAlignmentAPI`
+- See `../BhaashikAlignmentAPI/CLAUDE.md` for original Java architecture
+- See `../BhaashikAlignmentAPI/USAGE.md` for Java usage examples
+
+## Environment Notes
+
+**WSL2 Considerations**:
+- Running in WSL2 Ubuntu 24.04 on Windows 11
+- File paths use `/mnt/d/` format for Windows drives
+- JDK preference: Can use Windows 11 host JDK if needed (per user config)
+- Ensure cross-platform path handling with `pathlib.Path`
+
+## Documentation
+
+- **[README.md](README.md)**: Installation, quick start, examples
+- **[USAGE.md](USAGE.md)**: CLI and API quick reference
+- **[AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md)**: Neural alignment guide
+- **[DOCUMENTATION.md](DOCUMENTATION.md)**: Complete documentation index
+- **[TEST_REPORT.md](TEST_REPORT.md)**: Test results and coverage
+- **notebooks/**: Interactive Jupyter tutorials
+- **examples/**: Working code examples

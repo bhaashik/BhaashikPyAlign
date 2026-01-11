@@ -113,6 +113,19 @@ pip install git+https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
 
 **Note**: First run of auto-alignment will download ~700MB BERT model.
 
+### Quick recreation of the whole setup (local)
+```bash
+git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+cd BhaashikPyAlign
+conda create -n bhaashik_py_align python=3.12 -y
+conda activate bhaashik_py_align
+pip install -e .
+pip install sortedcontainers pytest pytest-cov
+# Optional neural: pip install awesome-align
+# Optional statistical: build fast_align (see fast_align_notes.md) and set FAST_ALIGN_BIN or put on PATH
+# Tests (set TMPDIR if needed): TMPDIR=./tmp pytest -q
+```
+
 ---
 
 ## 🎯 Which Notebook Should I Start With?

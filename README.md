@@ -66,6 +66,9 @@ pip install awesome-align
 # Optional: Install fast_align (compile binary from https://github.com/clab/fast_align)
 # Ensure the compiled 'fast_align' executable is on your PATH or export FAST_ALIGN_BIN=/path/to/fast_align.
 
+# Optional: Install Indic NLP tokenizer support
+pip install indic-nlp-library
+
 # Install in development mode
 pip install -e .
 ```
@@ -140,6 +143,67 @@ See `examples/` directory for more examples.
 
 **FastAlign example script**: `examples/fast_align_example.py` (requires compiled `fast_align` binary).
 
+### CLI: Word Alignment (sentences, files, directories)
+
+The CLI is available as `bhaashik-align` after install, or via module path `bhaashik_py_align.align.word.align_pipeline`. Examples:
+
+```bash
+# Align a single sentence pair (prints forward/backward/symmetrized)
+python -m bhaashik_py_align.align.word.align_pipeline sentence \
+  --src "the cat sat" --tgt "le chat assis"
+
+# Same via console entry point
+bhaashik-align sentence --src "the cat sat" --tgt "le chat assis"
+
+# Align a file pair (one sentence per line)
+python -m bhaashik_py_align.align.word.align_pipeline file \
+  --src-file data/src.txt \
+  --tgt-file data/tgt.txt \
+  --output-dir out \
+  --aligner awesome
+
+bhaashik-align file \
+  --src-file data/src.txt \
+  --tgt-file data/tgt.txt \
+  --output-dir out
+
+# Align parallel nested directories, preserving structure, writing forward/backward/sym .A3.final
+python -m bhaashik_py_align.align.word.align_pipeline dir \
+  --src-dir data/eng \
+  --tgt-dir data/fra \
+  --output-root out \
+  --src-lang eng --tgt-lang fra \
+  --aligner fast \
+  --verbose
+
+bhaashik-align dir \
+  --src-dir data/eng \
+  --tgt-dir data/fra \
+  --output-root out \
+  --src-lang eng --tgt-lang fra \
+  --aligner fast \
+  --verbose
+
+# Optional tokenizer controls (whitespace default, IndicNLP requires indic-nlp-library)
+bhaashik-align sentence \
+  --src "मैं घर जाता हूं" --tgt "हम घर जाईं" \
+  --tokenizer indicnlp --src-lang-code hi --tgt-lang-code bho
+```
+
+## Recreate on Another Machine (summary)
+
+```bash
+git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+cd BhaashikPyAlign
+conda create -n bhaashik_py_align python=3.12 -y
+conda activate bhaashik_py_align
+pip install -e .
+pip install sortedcontainers pytest pytest-cov
+# Optional neural: pip install awesome-align
+# Optional statistical: build fast_align (see docs) and set FAST_ALIGN_BIN or put on PATH
+# Tests (set TMPDIR to a writable dir if needed): TMPDIR=./tmp pytest -q
+```
+
 ## 📓 Interactive Tutorials (Jupyter Notebooks)
 
 Try our interactive tutorials on Google Colab or Jupyter!
@@ -168,6 +232,7 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ### Quick Start
 - [README.md](README.md) - This file
+- [INSTALL.md](INSTALL.md) - Fast path to recreate env on a new machine
 - [notebooks/](notebooks/) - Interactive Jupyter tutorials for Google Colab
 - [examples/](examples/) - Python example scripts
 

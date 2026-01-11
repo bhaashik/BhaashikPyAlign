@@ -18,8 +18,22 @@ from .utils.gizapp_utils import GIZAPPUtils
 from .utils.file_utils import FileUtils
 from .utils.awesome_align_wrapper import AwesomeAlignWrapper
 from .utils.fast_align_wrapper import FastAlignWrapper
+from .align import (
+    TokenizerChoice,
+    Tokenizer,
+    FilePreprocessor,
+    WordAlignmentModel,
+    WordAligner,
+    FileWordAligner,
+    DirectoryWordAligner,
+    WordAlignmentCLI,
+)
+
+# Backwards compatibility alias
+WordTokenizer = Tokenizer
 
 __all__ = [
+    # Core data structures
     "AlignmentDataStructure",
     "AlignmentBlock",
     "WordAlignedSentenceStringPair",
@@ -27,8 +41,20 @@ __all__ = [
     "Pair",
     "SentencePairFactory",
     "ConcurrentLinkedHashMap",
+    # Utilities
     "GIZAPPUtils",
     "FileUtils",
     "AwesomeAlignWrapper",
     "FastAlignWrapper",
+    # Preprocessing
+    "TokenizerChoice",
+    "Tokenizer",
+    "WordTokenizer",  # Backwards compatibility
+    "FilePreprocessor",
+    # Word alignment API
+    "WordAlignmentModel",
+    "WordAligner",
+    "FileWordAligner",
+    "DirectoryWordAligner",
+    "WordAlignmentCLI",
 ]
