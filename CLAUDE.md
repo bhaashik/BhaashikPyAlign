@@ -8,8 +8,9 @@ BhaashikPyAlign is a Python API library for alignment of linguistic units (espec
 
 **Current Status**: ✅ **Version 4.0 - Production Ready**
 - All core functionality ported and tested
-- Neural alignment via awesome-align
+- Neural alignment via awesome-align with universal BERT model support
 - Statistical alignment via fast_align
+- Alignment scoring with GIZA++-style sentence-level scores
 - Comprehensive CLI with tokenization, sentence, file, and directory modes
 - Full UTF-8/Indic language support
 - API follows Java BhaashikAlignmentAPI architecture patterns
@@ -87,10 +88,30 @@ bhaashik-align tokenize \
 
 #### Sentence Alignment
 ```bash
-# Align a tokenized sentence pair
+# Align a tokenized sentence pair (default: mBERT)
 bhaashik-align sentence \
   --src "the cat sat" \
   --tgt "le chat assis"
+
+# Use any BERT model from HuggingFace
+bhaashik-align sentence \
+  --src "the cat" \
+  --tgt "le chat" \
+  --awesome-model xlm-roberta-base \
+  --device cuda
+
+# Use smaller model for legacy GPUs
+bhaashik-align sentence \
+  --src "the cat" \
+  --tgt "le chat" \
+  --awesome-model distilbert-base-multilingual-cased \
+  --device cuda
+
+# With alignment scoring options
+bhaashik-align --log-level INFO sentence \
+  --src "the cat" \
+  --tgt "le chat" \
+  --scoring-method geometric_mean
 ```
 
 #### File Alignment
@@ -165,8 +186,10 @@ bhaashik_py_align/
 ├── utils/                    # Utility modules (ported from Java)
 │   ├── gizapp_utils.py              # GDFA symmetrization algorithm
 │   ├── file_utils.py                # File I/O utilities
-│   ├── awesome_align_wrapper.py     # Neural aligner wrapper
-│   └── fast_align_wrapper.py        # Statistical aligner wrapper
+│   ├── awesome_align_wrapper.py     # Neural aligner wrapper (awesome-align)
+│   ├── transformers_align_wrapper.py # Universal BERT model aligner
+│   ├── fast_align_wrapper.py        # Statistical aligner wrapper
+│   └── alignment_scorer.py          # Alignment scoring (GIZA++ style)
 └── align/                    # High-level alignment API (v4.0)
     ├── preprocessing/               # Tokenization preprocessing
     │   ├── tokenizer.py            # Tokenization strategies
@@ -245,8 +268,20 @@ High-level alignment API operating on tokenized sentences.
 ```python
 from bhaashik_py_align import WordAligner, WordAlignmentModel
 
+# Using default awesome-align
 aligner = WordAligner(model=WordAlignmentModel.AWESOME_ALIGN)
 fwd, bwd, sym = aligner.align_bidirectional("the cat", "le chat")
+
+# Using any BERT model from HuggingFace
+aligner = WordAligner(
+    model=WordAlignmentModel.AWESOME_ALIGN,
+    awesome_model="xlm-roberta-base",  # or any HuggingFace model
+    device="cuda"
+)
+
+# With alignment scoring (automatic by default)
+fwd, bwd, sym = aligner.align_bidirectional("the cat", "le chat")
+print(f"Forward score: {fwd.get_metadata().get_alignment_score()}")
 ```
 
 #### FileWordAligner (v4.0 API)
@@ -347,14 +382,26 @@ Three files generated for each input pair:
 - Preserves directory hierarchy in output
 - Places all three files (forward, backward, sym) in mirrored leaf directories
 
+### Alignment Scoring
+- **Automatic**: Scores computed by default for all alignments
+- **GIZA++ Style**: Normalized products of sub-word alignment probabilities
+- **Multiple Methods**: Normalized product (default), geometric mean, average, log probability
+- **Stored in Metadata**: Access via `pair.get_metadata().get_alignment_score()`
+- **CLI Control**: Use `--compute-scores` (default) or `--no-compute-scores` to disable
+- **Scoring Method**: Use `--scoring-method {normalized_product,geometric_mean,average,log_prob}`
+- See [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) for details
+
 ## Common Development Tasks
 
 ### Adding a New Alignment Backend
 1. Create wrapper in `bhaashik_py_align/utils/`
 2. Implement method returning `WordAlignedSentenceStringPair`
-3. Add to `WordAlignmentModel` enum
-4. Update `WordAligner.__init__()` to support new backend
-5. Add tests and documentation
+3. Add to `WordAlignmentModel` enum in `align/word/word_alignment_model.py`
+4. Update `WordAligner.__init__()` in `align/word/word_aligner.py` to support new backend
+5. Add CLI arguments in `align/word/cli.py` if needed
+6. Add tests and documentation
+
+**Note**: Recent wrappers like `TransformersAlignWrapper` show how to support any HuggingFace model with automatic fallback.
 
 ### Adding a New Tokenizer
 1. Add to `TokenizerChoice` enum in `align/preprocessing/tokenizer.py`
@@ -372,8 +419,8 @@ Three files generated for each input pair:
 ## Testing Guidelines
 
 ### Test Structure
-- `tests/test_basic.py`: Core functionality
-- `tests/test_integration_giza.py`: GIZA++ file I/O
+- `tests/test_basic.py`: Core functionality (AlignmentDataStructure, GIZA++ parsing, GDFA, fast_align wrapper stub)
+- `tests/test_integration_giza.py`: GIZA++ file I/O integration tests
 - Use `pytest.fixture` for shared test data
 - Use `tmp_path` fixture for file operations
 
@@ -382,9 +429,14 @@ Three files generated for each input pair:
 - Alignment add/remove operations
 - GDFA symmetrization
 - UTF-8/Indic language support
+- fast_align wrapper (with stub for testing)
 
 ### Areas Needing More Tests
-- New v4.0 API components (tokenization, file/dir alignment)
+- awesome-align integration (requires model download)
+- TransformersAlignWrapper (universal BERT support)
+- Alignment scoring methods
+- File/directory alignment (FileWordAligner, DirectoryWordAligner)
+- Tokenization preprocessing
 - Thread safety under concurrent access
 - Property change observers
 - Error handling (malformed input)
@@ -406,8 +458,13 @@ Three files generated for each input pair:
 ## Documentation
 
 - **[README.md](README.md)**: Installation, quick start, examples
-- **[USAGE.md](USAGE.md)**: CLI and API quick reference
+- **[USAGE.md](USAGE.md)**: Complete CLI and API reference with all options
 - **[AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md)**: Neural alignment guide
+- **[BERT_MODEL_SUPPORT.md](BERT_MODEL_SUPPORT.md)**: Universal BERT model support (ANY HuggingFace model)
+- **[ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md)**: Sentence-level alignment scores (GIZA++ style)
+- **[LOGGING_GUIDE.md](LOGGING_GUIDE.md)**: Logging examples and troubleshooting
+- **[INSTALL.md](INSTALL.md)**: Detailed installation instructions
+- **[INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md)**: Legacy GPU setup (GTX 1070, 1060, etc.)
 - **[DOCUMENTATION.md](DOCUMENTATION.md)**: Complete documentation index
 - **[TEST_REPORT.md](TEST_REPORT.md)**: Test results and coverage
 - **notebooks/**: Interactive Jupyter tutorials
