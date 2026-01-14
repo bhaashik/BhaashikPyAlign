@@ -140,6 +140,26 @@ class WordAlignmentCLI:
         align_common.add_argument("--fast-align-bin", help="Path to fast_align binary")
         align_common.add_argument("--fast-align-args", default="", help="Additional arguments for fast_align")
 
+        # Alignment scoring options
+        align_common.add_argument(
+            "--compute-scores",
+            action="store_true",
+            default=True,
+            help="Compute sentence-level alignment scores (default: enabled)",
+        )
+        align_common.add_argument(
+            "--no-compute-scores",
+            action="store_false",
+            dest="compute_scores",
+            help="Disable alignment score computation",
+        )
+        align_common.add_argument(
+            "--scoring-method",
+            choices=["normalized_product", "geometric_mean", "average", "log_prob"],
+            default="normalized_product",
+            help="Scoring method for alignment quality (default: normalized_product, GIZA++-style)",
+        )
+
         # Tokenize command
         p_tokenize = subparsers.add_parser(
             "tokenize",
@@ -229,6 +249,12 @@ class WordAlignmentCLI:
 
     def _make_aligner(self, args) -> WordAligner:
         """Create WordAligner from arguments."""
+        # Log alignment scoring configuration
+        if args.compute_scores:
+            logger.info(f"Alignment scoring enabled: method={args.scoring_method}")
+        else:
+            logger.info("Alignment scoring disabled")
+
         return WordAligner(
             model=WordAlignmentModel(args.aligner),
             awesome_model=args.awesome_model,
@@ -239,6 +265,8 @@ class WordAlignmentCLI:
             device=args.device,
             fast_align_bin=args.fast_align_bin,
             fast_align_args=args.fast_align_args.split() if args.fast_align_args else None,
+            compute_scores=args.compute_scores,
+            scoring_method=args.scoring_method,
         )
 
     def _cmd_tokenize(self, args) -> int:

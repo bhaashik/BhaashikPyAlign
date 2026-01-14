@@ -196,6 +196,16 @@ bhaashik-align sentence \
 | `--softmax-threshold` | 0.001 | Alignment confidence threshold |
 | `--cache-dir` | None | Directory for downloaded models |
 
+**Alignment Scoring Options:**
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--compute-scores` | enabled | Compute sentence-level alignment scores (GIZA++ style) |
+| `--no-compute-scores` | - | Disable alignment score computation |
+| `--scoring-method` | normalized_product | Scoring method: normalized_product, geometric_mean, average, log_prob |
+
+See [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) for details on alignment scoring methods.
+
 **fast_align Options (Statistical):**
 
 | Option | Default | Description |
@@ -233,6 +243,16 @@ bhaashik-align sentence \
 # Debug with logging
 bhaashik-align --log-level DEBUG sentence \
   --src "the cat" --tgt "le chat"
+
+# Use geometric mean scoring
+bhaashik-align --log-level INFO sentence \
+  --src "the cat sat" --tgt "le chat assis" \
+  --scoring-method geometric_mean
+
+# Disable alignment scoring (for speed)
+bhaashik-align sentence \
+  --src "the cat" --tgt "le chat" \
+  --no-compute-scores
 ```
 
 **Output:**

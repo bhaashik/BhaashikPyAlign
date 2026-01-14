@@ -115,10 +115,19 @@ class WordAligner:
         device: Optional[str] = None,
         fast_align_bin: Optional[str] = None,
         fast_align_args: Optional[Iterable[str]] = None,
+        compute_scores: bool = True,
+        scoring_method: str = "normalized_product",
     ) -> None:
         """Initialize word aligner with specified backend."""
         self.model = model
+        self.compute_scores = compute_scores
+        self.scoring_method = scoring_method
+
         logger.info(f"Initializing WordAligner with backend: {model.value}")
+        if compute_scores:
+            logger.info(f"Alignment scoring: enabled (method={scoring_method})")
+        else:
+            logger.info("Alignment scoring: disabled")
 
         if model == WordAlignmentModel.AWESOME_ALIGN:
             # Check if model is supported by awesome-align
@@ -134,6 +143,8 @@ class WordAligner:
                         extraction=extraction,
                         softmax_threshold=softmax_threshold,
                         device=device,
+                        compute_scores=compute_scores,
+                        scoring_method=scoring_method,
                     )
                     logger.info("awesome-align initialized successfully")
                 except Exception as e:
@@ -153,6 +164,8 @@ class WordAligner:
                         align_layer=align_layer,
                         threshold=softmax_threshold,
                         device=device,
+                        compute_scores=compute_scores,
+                        scoring_method=scoring_method,
                     )
                     logger.info(f"Transformers aligner initialized successfully with model: {awesome_model}")
                 except Exception as e:

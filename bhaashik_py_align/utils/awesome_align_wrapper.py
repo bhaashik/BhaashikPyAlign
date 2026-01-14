@@ -20,6 +20,7 @@ from awesome_align.tokenization_bert import BertTokenizer
 from awesome_align import modeling
 
 from ..dto.datastr.word_aligned_sentence_string_pair import WordAlignedSentenceStringPair
+from .alignment_scorer import AlignmentScorer
 
 
 class AwesomeAlignWrapper:
@@ -46,7 +47,9 @@ class AwesomeAlignWrapper:
         align_layer: int = 8,
         extraction: str = 'softmax',
         softmax_threshold: float = 0.001,
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        compute_scores: bool = True,
+        scoring_method: str = 'normalized_product'
     ):
         """
         Initialize the AwesomeAlign wrapper.
@@ -59,6 +62,8 @@ class AwesomeAlignWrapper:
             extraction: Extraction method - 'softmax' or 'entmax15' (default: 'softmax')
             softmax_threshold: Threshold for alignment confidence (default: 0.001)
             device: Device to use ('cuda' or 'cpu'). If None, auto-detect
+            compute_scores: Whether to compute sentence-level alignment scores (default: True)
+            scoring_method: Method for computing alignment scores (default: 'normalized_product')
         """
         # Set device
         if device is None:
@@ -70,6 +75,10 @@ class AwesomeAlignWrapper:
         self.align_layer = align_layer
         self.extraction = extraction
         self.softmax_threshold = softmax_threshold
+        self.compute_scores = compute_scores
+
+        # Initialize alignment scorer
+        self.scorer = AlignmentScorer(method=scoring_method) if compute_scores else None
 
         # Load tokenizer
         self.tokenizer = BertTokenizer.from_pretrained(
@@ -153,6 +162,70 @@ class AwesomeAlignWrapper:
 
         return ids_src[0], ids_tgt[0], bpe2word_map_src, bpe2word_map_tgt, sent_src, sent_tgt
 
+    def get_alignment_probabilities(
+        self,
+        src_sentence: str,
+        tgt_sentence: str
+    ) -> Tuple[List[Tuple[int, int, float]], int, int]:
+        """
+        Get word alignments with probabilities.
+
+        Args:
+            src_sentence: Source sentence (space-separated words)
+            tgt_sentence: Target sentence (space-separated words)
+
+        Returns:
+            Tuple of:
+                - List of (src_idx, tgt_idx, probability) tuples
+                - Source sentence length
+                - Target sentence length
+
+        Example:
+            >>> aligner = AwesomeAlignWrapper()
+            >>> alignments, src_len, tgt_len = aligner.get_alignment_probabilities(
+            ...     "the cat", "le chat"
+            ... )
+            >>> for src_idx, tgt_idx, prob in alignments:
+            ...     print(f"{src_idx} -> {tgt_idx}: {prob:.4f}")
+        """
+        # Prepare inputs
+        ids_src, ids_tgt, bpe2word_map_src, bpe2word_map_tgt, sent_src, sent_tgt = \
+            self._prepare_sentence_pair(src_sentence, tgt_sentence)
+
+        # Move to device
+        ids_src = ids_src.unsqueeze(0).to(self.device)
+        ids_tgt = ids_tgt.unsqueeze(0).to(self.device)
+
+        # Get alignments WITH probabilities
+        with torch.no_grad():
+            word_aligns_list = self.model.get_aligned_word(
+                ids_src,
+                ids_tgt,
+                [bpe2word_map_src],
+                [bpe2word_map_tgt],
+                self.device,
+                0,  # threshold for intersection
+                0,  # threshold for union
+                align_layer=self.align_layer,
+                extraction=self.extraction,
+                softmax_threshold=self.softmax_threshold,
+                test=True,
+                output_prob=True  # Enable probability output
+            )
+
+        # Extract alignments with probabilities
+        word_aligns = word_aligns_list[0]
+
+        # Convert to list of (src_idx, tgt_idx, probability) tuples
+        alignments_with_probs = []
+        for alignment_key, prob in word_aligns.items():
+            if isinstance(alignment_key, tuple) and alignment_key[0] != -1:
+                src_idx, tgt_idx = alignment_key
+                if tgt_idx < len(sent_tgt):  # Sanity check
+                    alignments_with_probs.append((src_idx, tgt_idx, float(prob)))
+
+        return alignments_with_probs, len(sent_src), len(sent_tgt)
+
     def align_sentences(
         self,
         src_sentence: str,
@@ -210,7 +283,14 @@ class AwesomeAlignWrapper:
         # Create metadata line
         src_len = len(sent_src)
         tgt_len = len(sent_tgt)
-        alignment_score = 1.0  # awesome-align doesn't provide a sentence-level score
+
+        # Compute sentence-level alignment score if enabled
+        if self.compute_scores and self.scorer is not None:
+            # Get alignments with probabilities
+            alignments_with_probs, _, _ = self.get_alignment_probabilities(src_sentence, tgt_sentence)
+            alignment_score = self.scorer.score_alignments(alignments_with_probs, src_len, tgt_len)
+        else:
+            alignment_score = 1.0  # Default score if scoring disabled
 
         metadata = f"# Sentence pair ({sentence_pair_position}) source length {src_len} target length {tgt_len} alignment score : {alignment_score}"
 

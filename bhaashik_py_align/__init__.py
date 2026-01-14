@@ -19,6 +19,7 @@ from .utils.file_utils import FileUtils
 from .utils.awesome_align_wrapper import AwesomeAlignWrapper
 from .utils.fast_align_wrapper import FastAlignWrapper
 from .utils.transformers_align_wrapper import TransformersAlignWrapper
+from .utils.alignment_scorer import AlignmentScorer, GIZAPPAlignmentScorer
 from .align import (
     TokenizerChoice,
     Tokenizer,
@@ -48,6 +49,8 @@ __all__ = [
     "AwesomeAlignWrapper",
     "FastAlignWrapper",
     "TransformersAlignWrapper",
+    "AlignmentScorer",
+    "GIZAPPAlignmentScorer",
     # Preprocessing
     "TokenizerChoice",
     "Tokenizer",

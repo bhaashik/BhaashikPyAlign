@@ -283,7 +283,9 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - **Generic Alignment API**: Support for any sequence type (words, phonemes, characters, etc.)
 - **GIZA++ Integration**: Read/write GIZA++ A3.final format files
 - **Neural Word Alignment**: Automatic alignment using awesome-align (multilingual BERT)
+- **Universal BERT Support**: Use ANY BERT model from HuggingFace Hub (automatic fallback)
 - **Statistical Word Alignment**: fast_align CLI wrapper support
+- **Alignment Scoring**: GIZA++-style sentence-level scores from sub-word probabilities
 - **Thread-Safe**: Concurrent data structures with RLock for multi-threaded applications
 - **Bidirectional Tracking**: Maintains source↔target alignments automatically
 - **Rich Manipulation**: Add/remove alignments, merge/split units, automatic reindexing
@@ -299,6 +301,7 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) - **Legacy GPU setup (GTX 1070, 1060, etc.)**
 - [USAGE.md](USAGE.md) - **Complete CLI reference and usage guide**
 - [LOGGING_GUIDE.md](LOGGING_GUIDE.md) - **Logging examples and troubleshooting**
+- [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) - **Sentence-level alignment scores (GIZA++ style)**
 
 ### Interactive Tutorials
 - [notebooks/](notebooks/) - Jupyter tutorials for Google Colab
@@ -308,6 +311,8 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ### Detailed Guides
 - [AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md) - Complete neural alignment guide
+- [BERT_MODEL_SUPPORT.md](BERT_MODEL_SUPPORT.md) - **Universal BERT model support (ANY model from HuggingFace)**
+- [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) - **Sentence-level alignment scores (GIZA++ style)**
 - [CLAUDE.md](CLAUDE.md) - Architecture and porting guide
 - [DOCUMENTATION.md](DOCUMENTATION.md) - Complete documentation index
 

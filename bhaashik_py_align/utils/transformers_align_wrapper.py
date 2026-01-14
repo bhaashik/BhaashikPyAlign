@@ -23,6 +23,7 @@ from transformers import AutoTokenizer, AutoModel
 import torch.nn.functional as F
 
 from ..dto.datastr.word_aligned_sentence_string_pair import WordAlignedSentenceStringPair
+from .alignment_scorer import AlignmentScorer
 
 
 class TransformersAlignWrapper:
@@ -53,7 +54,9 @@ class TransformersAlignWrapper:
         cache_dir: Optional[str] = None,
         align_layer: int = 8,
         threshold: float = 0.001,
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        compute_scores: bool = True,
+        scoring_method: str = 'normalized_product'
     ):
         """
         Initialize the Transformers alignment wrapper.
@@ -64,6 +67,8 @@ class TransformersAlignWrapper:
             align_layer: Which transformer layer to use for alignment (default: 8)
             threshold: Threshold for alignment confidence (default: 0.001)
             device: Device to use ('cuda' or 'cpu'). If None, auto-detect
+            compute_scores: Whether to compute sentence-level alignment scores (default: True)
+            scoring_method: Method for computing alignment scores (default: 'normalized_product')
 
         Examples:
             # Default multilingual BERT
@@ -88,6 +93,10 @@ class TransformersAlignWrapper:
         self.align_layer = align_layer
         self.threshold = threshold
         self.model_name = model_name
+        self.compute_scores = compute_scores
+
+        # Initialize alignment scorer
+        self.scorer = AlignmentScorer(method=scoring_method) if compute_scores else None
 
         # Load tokenizer (works with ANY model)
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -177,7 +186,7 @@ class TransformersAlignWrapper:
         ids_tgt: torch.Tensor,
         bpe2word_map_src: List[int],
         bpe2word_map_tgt: List[int]
-    ) -> List[Tuple[int, int]]:
+    ) -> List[Tuple[int, int, float]]:
         """
         Extract word alignments from BERT attention.
 
@@ -188,7 +197,7 @@ class TransformersAlignWrapper:
             bpe2word_map_tgt: Mapping from BPE tokens to target words
 
         Returns:
-            List of (src_idx, tgt_idx) word alignment pairs
+            List of (src_idx, tgt_idx, probability) word alignment tuples
         """
         # Prepare inputs - add batch dimension and create attention masks
         ids_src_batch = ids_src.unsqueeze(0).to(self.device)  # [1, seq_len]
@@ -251,39 +260,41 @@ class TransformersAlignWrapper:
                 if src_word_counts[src_idx] > 0 and tgt_word_counts[tgt_idx] > 0:
                     word_align_matrix[src_idx, tgt_idx] /= (src_word_counts[src_idx] * tgt_word_counts[tgt_idx])
 
-        # Extract alignments above threshold
+        # Extract alignments above threshold (with probabilities)
+        alignments_with_probs = []
         for src_idx in range(src_len):
             for tgt_idx in range(tgt_len):
-                if word_align_matrix[src_idx, tgt_idx] > self.threshold:
-                    alignments.append((src_idx, tgt_idx))
+                prob = word_align_matrix[src_idx, tgt_idx]
+                if prob > self.threshold:
+                    alignments_with_probs.append((src_idx, tgt_idx, float(prob)))
 
-        return sorted(alignments)
+        return sorted(alignments_with_probs, key=lambda x: (x[0], x[1]))
 
     def align_sentences_raw(
         self,
         src_sentence: str,
         tgt_sentence: str
-    ) -> List[Tuple[int, int]]:
+    ) -> List[Tuple[int, int, float]]:
         """
-        Get raw alignment indices without creating a WordAlignedSentenceStringPair.
+        Get raw alignment indices with probabilities.
 
         Args:
             src_sentence: Source sentence (space-separated words)
             tgt_sentence: Target sentence (space-separated words)
 
         Returns:
-            List of (src_idx, tgt_idx) tuples representing word alignments
+            List of (src_idx, tgt_idx, probability) tuples representing word alignments
 
         Example:
             >>> aligner = TransformersAlignWrapper("ai4bharat/indic-bert")
             >>> alignments = aligner.align_sentences_raw("the cat", "बिल्ली")
-            >>> print(alignments)  # [(1, 0)]
+            >>> print(alignments)  # [(1, 0, 0.95)]
         """
         # Prepare inputs
         ids_src, ids_tgt, bpe2word_map_src, bpe2word_map_tgt, sent_src, sent_tgt = \
             self._prepare_sentence_pair(src_sentence, tgt_sentence)
 
-        # Get alignments
+        # Get alignments with probabilities
         alignments = self._get_attention_alignments(
             ids_src, ids_tgt, bpe2word_map_src, bpe2word_map_tgt
         )
@@ -316,13 +327,18 @@ class TransformersAlignWrapper:
         sent_src = src_sentence.strip().split()
         sent_tgt = tgt_sentence.strip().split()
 
-        # Get alignments
+        # Get alignments with probabilities
         alignments = self.align_sentences_raw(src_sentence, tgt_sentence)
 
         # Convert to GIZA++ A3.final format
         src_len = len(sent_src)
         tgt_len = len(sent_tgt)
-        alignment_score = 1.0
+
+        # Compute sentence-level alignment score if enabled
+        if self.compute_scores and self.scorer is not None:
+            alignment_score = self.scorer.score_alignments(alignments, src_len, tgt_len)
+        else:
+            alignment_score = 1.0  # Default score if scoring disabled
 
         metadata = f"# Sentence pair ({sentence_pair_position}) source length {src_len} target length {tgt_len} alignment score : {alignment_score}"
 
@@ -332,8 +348,8 @@ class TransformersAlignWrapper:
         # Build target sentence with alignments in GIZA++ format
         tgt_alignments: Dict[int, List[int]] = {i: [] for i in range(tgt_len)}
 
-        # Fill in alignments
-        for src_idx, tgt_idx in alignments:
+        # Fill in alignments (extract just indices, ignore probabilities)
+        for src_idx, tgt_idx, prob in alignments:
             if tgt_idx < tgt_len:  # Sanity check
                 tgt_alignments[tgt_idx].append(src_idx)
 
