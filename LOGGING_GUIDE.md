@@ -201,6 +201,30 @@ grep "awesome-align config" model.log
 grep "initialized successfully" model.log
 ```
 
+### Scenario 5: fast_align Debugging
+
+```bash
+# Use DEBUG to see fast_align command and I/O
+bhaashik-align --log-level DEBUG --log-file fast_align.log sentence \
+  --src "the cat" --tgt "le chat" \
+  --aligner fast \
+  --fast-align-bin /path/to/fast_align
+
+# Check what command was executed
+grep "Running fast_align command" fast_align.log
+grep "Input:" fast_align.log
+grep "fast_align output:" fast_align.log
+```
+
+Example output:
+```
+DEBUG: fast_align config: binary=/usr/local/bin/fast_align, args=None
+DEBUG: Using default fast_align flags: -v -d -o
+DEBUG: Running fast_align command: /usr/local/bin/fast_align -i /tmp/tmp3y24gy7i.txt -v -d -o
+DEBUG: Input: the cat ||| le chat
+DEBUG: fast_align output: 0-0 1-1
+```
+
 ## Log File Best Practices
 
 ### 1. Use Separate Log Files for Different Runs

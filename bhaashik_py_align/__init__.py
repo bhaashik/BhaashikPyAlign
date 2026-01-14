@@ -18,6 +18,7 @@ from .utils.gizapp_utils import GIZAPPUtils
 from .utils.file_utils import FileUtils
 from .utils.awesome_align_wrapper import AwesomeAlignWrapper
 from .utils.fast_align_wrapper import FastAlignWrapper
+from .utils.transformers_align_wrapper import TransformersAlignWrapper
 from .align import (
     TokenizerChoice,
     Tokenizer,
@@ -46,6 +47,7 @@ __all__ = [
     "FileUtils",
     "AwesomeAlignWrapper",
     "FastAlignWrapper",
+    "TransformersAlignWrapper",
     # Preprocessing
     "TokenizerChoice",
     "Tokenizer",

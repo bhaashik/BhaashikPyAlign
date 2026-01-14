@@ -15,10 +15,25 @@ from bhaashik_py_align import (
     Pair,
     WordAlignedSentenceStringPair,
 )
+from bhaashik_py_align.utils.transformers_align_wrapper import TransformersAlignWrapper
 
 from .word_alignment_model import WordAlignmentModel
 
 logger = logging.getLogger(__name__)
+
+# Models supported by awesome-align (hardcoded in the library)
+AWESOME_ALIGN_SUPPORTED_MODELS = {
+    "bert-base-uncased", "bert-large-uncased", "bert-base-cased", "bert-large-cased",
+    "bert-base-multilingual-uncased", "bert-base-multilingual-cased",
+    "bert-base-chinese", "bert-base-german-cased",
+    "bert-large-uncased-whole-word-masking", "bert-large-cased-whole-word-masking",
+    "bert-large-uncased-whole-word-masking-finetuned-squad",
+    "bert-large-cased-whole-word-masking-finetuned-squad",
+    "bert-base-cased-finetuned-mrpc",
+    "bert-base-german-dbmdz-cased", "bert-base-german-dbmdz-uncased",
+    "bert-base-finnish-cased-v1", "bert-base-finnish-uncased-v1",
+    "bert-base-dutch-cased",
+}
 
 
 def _create_symmetrized_pair(
@@ -106,21 +121,43 @@ class WordAligner:
         logger.info(f"Initializing WordAligner with backend: {model.value}")
 
         if model == WordAlignmentModel.AWESOME_ALIGN:
-            logger.debug(f"awesome-align config: model={awesome_model}, layer={align_layer}, "
-                        f"extraction={extraction}, threshold={softmax_threshold}, device={device}")
-            try:
-                self._aligner = AwesomeAlignWrapper(
-                    model_name_or_path=awesome_model,
-                    cache_dir=cache_dir,
-                    align_layer=align_layer,
-                    extraction=extraction,
-                    softmax_threshold=softmax_threshold,
-                    device=device,
-                )
-                logger.info("awesome-align initialized successfully")
-            except Exception as e:
-                logger.error(f"Failed to initialize awesome-align: {e}", exc_info=True)
-                raise
+            # Check if model is supported by awesome-align
+            if awesome_model in AWESOME_ALIGN_SUPPORTED_MODELS:
+                # Use native awesome-align
+                logger.debug(f"awesome-align config: model={awesome_model}, layer={align_layer}, "
+                            f"extraction={extraction}, threshold={softmax_threshold}, device={device}")
+                try:
+                    self._aligner = AwesomeAlignWrapper(
+                        model_name_or_path=awesome_model,
+                        cache_dir=cache_dir,
+                        align_layer=align_layer,
+                        extraction=extraction,
+                        softmax_threshold=softmax_threshold,
+                        device=device,
+                    )
+                    logger.info("awesome-align initialized successfully")
+                except Exception as e:
+                    logger.error(f"Failed to initialize awesome-align: {e}", exc_info=True)
+                    raise
+            else:
+                # Model not supported by awesome-align, use TransformersAlignWrapper
+                logger.warning(f"Model '{awesome_model}' is not in awesome-align's supported list. "
+                             f"Using standard HuggingFace Transformers instead.")
+                logger.info(f"Supported awesome-align models: {', '.join(sorted(AWESOME_ALIGN_SUPPORTED_MODELS))}")
+                logger.debug(f"transformers config: model={awesome_model}, layer={align_layer}, "
+                            f"threshold={softmax_threshold}, device={device}")
+                try:
+                    self._aligner = TransformersAlignWrapper(
+                        model_name=awesome_model,
+                        cache_dir=cache_dir,
+                        align_layer=align_layer,
+                        threshold=softmax_threshold,
+                        device=device,
+                    )
+                    logger.info(f"Transformers aligner initialized successfully with model: {awesome_model}")
+                except Exception as e:
+                    logger.error(f"Failed to initialize Transformers aligner: {e}", exc_info=True)
+                    raise
         elif model == WordAlignmentModel.FAST_ALIGN:
             binary_path = fast_align_bin or os.getenv("FAST_ALIGN_BIN", "fast_align")
             logger.debug(f"fast_align config: binary={binary_path}, args={fast_align_args}")

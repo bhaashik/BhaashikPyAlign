@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Iterable, List, Optional, Tuple
 
@@ -61,56 +62,73 @@ class FastAlignWrapper:
     def _run_fast_align(self, src_sentence: str, tgt_sentence: str) -> str:
         """
         Execute fast_align on a single sentence pair and return the raw output line.
+
+        fast_align requires input from a file (via -i flag), so we create a temporary
+        file with the sentence pair.
         """
         input_line = f"{src_sentence} ||| {tgt_sentence}\n"
-        cmd = [self.binary_path, *self.extra_args]
 
-        logger.debug(f"Running fast_align command: {' '.join(cmd)}")
-        logger.debug(f"Input: {input_line.strip()}")
+        # Create a temporary file for fast_align input
+        with tempfile.NamedTemporaryFile(mode='w', encoding=self.encoding, suffix='.txt', delete=False) as tmp_file:
+            tmp_file.write(input_line)
+            tmp_path = tmp_file.name
 
         try:
-            proc = subprocess.run(
-                cmd,
-                input=input_line.encode(self.encoding),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=True,
-            )
-            output = proc.stdout.decode(self.encoding).strip()
-            logger.debug(f"fast_align output: {output}")
-            return output
+            # fast_align requires -i flag with input file
+            cmd = [self.binary_path, "-i", tmp_path, *self.extra_args]
 
-        except FileNotFoundError as exc:
-            error_msg = (
-                f"fast_align binary not found at '{self.binary_path}'. "
-                "Install fast_align from https://github.com/clab/fast_align and ensure "
-                "the binary is in your PATH or set FAST_ALIGN_BIN environment variable."
-            )
-            logger.error(error_msg)
-            raise RuntimeError(error_msg) from exc
+            logger.debug(f"Running fast_align command: {' '.join(cmd)}")
+            logger.debug(f"Input: {input_line.strip()}")
 
-        except subprocess.CalledProcessError as exc:
-            stderr_output = exc.stderr.decode(self.encoding, errors='ignore')
-            error_msg = (
-                f"fast_align failed with exit code {exc.returncode}\n"
-                f"Command: {' '.join(cmd)}\n"
-                f"Input: {input_line.strip()}\n"
-                f"Error output: {stderr_output}"
-            )
-            logger.error(error_msg)
-            raise RuntimeError(error_msg) from exc
+            try:
+                proc = subprocess.run(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    check=True,
+                )
+                output = proc.stdout.decode(self.encoding).strip()
+                logger.debug(f"fast_align output: {output}")
+                return output
+
+            except FileNotFoundError as exc:
+                error_msg = (
+                    f"fast_align binary not found at '{self.binary_path}'. "
+                    "Install fast_align from https://github.com/clab/fast_align and ensure "
+                    "the binary is in your PATH or set FAST_ALIGN_BIN environment variable."
+                )
+                logger.error(error_msg)
+                raise RuntimeError(error_msg) from exc
+
+            except subprocess.CalledProcessError as exc:
+                stderr_output = exc.stderr.decode(self.encoding, errors='ignore')
+                error_msg = (
+                    f"fast_align failed with exit code {exc.returncode}\n"
+                    f"Command: {' '.join(cmd)}\n"
+                    f"Input: {input_line.strip()}\n"
+                    f"Error output: {stderr_output}"
+                )
+                logger.error(error_msg)
+                raise RuntimeError(error_msg) from exc
+
+        finally:
+            # Clean up temporary file
+            try:
+                Path(tmp_path).unlink()
+            except Exception as e:
+                logger.warning(f"Failed to delete temporary file {tmp_path}: {e}")
 
     @staticmethod
-    def _parse_alignment_line(output_line: str) -> Tuple[str, str, List[Tuple[int, int]]]:
+    def _parse_alignment_string(alignment_str: str) -> List[Tuple[int, int]]:
         """
-        Parse a single fast_align output line into source/target strings and alignment pairs.
+        Parse a fast_align alignment string into alignment pairs.
+
+        Args:
+            alignment_str: Space-separated alignment pairs (e.g., "0-0 1-1 2-3")
+
+        Returns:
+            List of (src_idx, tgt_idx) tuples
         """
-        parts = [p.strip() for p in output_line.split("|||")]
-        if len(parts) < 3:
-            raise ValueError(f"Unexpected fast_align output format: '{output_line}'")
-
-        src_sentence, tgt_sentence, alignment_str = parts[0], parts[1], parts[2]
-
         alignments: List[Tuple[int, int]] = []
         if alignment_str:
             for token in alignment_str.split():
@@ -120,17 +138,17 @@ class FastAlignWrapper:
                         alignments.append((int(src_idx), int(tgt_idx)))
                     except ValueError:
                         # Skip malformed tokens
+                        logger.warning(f"Skipping malformed alignment token: {token}")
                         continue
 
-        return src_sentence, tgt_sentence, alignments
+        return alignments
 
     def align_sentences_raw(self, src_sentence: str, tgt_sentence: str) -> List[Tuple[int, int]]:
         """
         Run fast_align and return raw (src_idx, tgt_idx) pairs.
         """
-        output_line = self._run_fast_align(src_sentence, tgt_sentence)
-        _, _, alignments = self._parse_alignment_line(output_line)
-        return alignments
+        alignment_str = self._run_fast_align(src_sentence, tgt_sentence)
+        return self._parse_alignment_string(alignment_str)
 
     def align_sentences(
         self, src_sentence: str, tgt_sentence: str, sentence_pair_position: int = 1
@@ -139,11 +157,11 @@ class FastAlignWrapper:
         Align a source and target sentence using fast_align and return a
         WordAlignedSentenceStringPair.
         """
-        output_line = self._run_fast_align(src_sentence, tgt_sentence)
-        src_sent, tgt_sent, alignments = self._parse_alignment_line(output_line)
+        alignment_str = self._run_fast_align(src_sentence, tgt_sentence)
+        alignments = self._parse_alignment_string(alignment_str)
 
-        src_tokens = src_sent.split()
-        tgt_tokens = tgt_sent.split()
+        src_tokens = src_sentence.split()
+        tgt_tokens = tgt_sentence.split()
 
         # Build GIZA++ target line with indices
         tgt_alignments = {i: [] for i in range(len(tgt_tokens))}

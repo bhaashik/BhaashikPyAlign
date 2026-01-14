@@ -52,6 +52,48 @@ Future improvements you might want:
 
 ## Installation
 
+### Quick Start (Modern GPUs)
+
+For modern NVIDIA GPUs (RTX 30/40 series, A100, etc.):
+
+```bash
+# Using conda environment file (recommended)
+conda env create -f environment.yml
+conda activate BhaashikPyAlign
+pip install -e .
+
+# Verify GPU support
+python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
+```
+
+### Legacy GPU Setup (GTX 1070, GTX 1060, etc.)
+
+For older NVIDIA GPUs (GTX 900/1000 series, Pascal/Maxwell architecture):
+
+```bash
+# Use legacy environment (PyTorch 1.13.1 + CUDA 11.7)
+conda env create -f environment-legacy-gpu.yml
+conda activate BhaashikPyAlign-legacy
+pip install -e .
+
+# Verify GPU support
+python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
+nvidia-smi  # Check VRAM usage
+```
+
+**Recommended for GTX 1070 (6GB VRAM):**
+```bash
+# Use DistilBERT for lower memory usage
+bhaashik-align sentence \
+  --src "the cat" --tgt "le chat" \
+  --awesome-model distilbert-base-multilingual-cased \
+  --device cuda
+```
+
+See [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) for complete legacy GPU guide.
+
+### Manual Setup (Any System)
+
 ```bash
 # Create conda environment
 conda create -n bhaashik_py_align python=3.12
@@ -72,6 +114,8 @@ pip install indic-nlp-library
 # Install in development mode
 pip install -e .
 ```
+
+See [INSTALL.md](INSTALL.md) for detailed installation options.
 
 ## Quick Examples
 
@@ -145,50 +189,69 @@ See `examples/` directory for more examples.
 
 ### CLI: Word Alignment (sentences, files, directories)
 
-The CLI is available as `bhaashik-align` after install, or via module path `bhaashik_py_align.align.word.align_pipeline`. Examples:
+The CLI is available as `bhaashik-align` after install. It supports four commands: **tokenize**, **sentence**, **file**, and **dir**.
 
 ```bash
-# Align a single sentence pair (prints forward/backward/symmetrized)
-python -m bhaashik_py_align.align.word.align_pipeline sentence \
-  --src "the cat sat" --tgt "le chat assis"
-
-# Same via console entry point
-bhaashik-align sentence --src "the cat sat" --tgt "le chat assis"
-
-# Align a file pair (one sentence per line)
-python -m bhaashik_py_align.align.word.align_pipeline file \
-  --src-file data/src.txt \
-  --tgt-file data/tgt.txt \
-  --output-dir out \
-  --aligner awesome
-
-bhaashik-align file \
-  --src-file data/src.txt \
-  --tgt-file data/tgt.txt \
-  --output-dir out
-
-# Align parallel nested directories, preserving structure, writing forward/backward/sym .A3.final
-python -m bhaashik_py_align.align.word.align_pipeline dir \
-  --src-dir data/eng \
-  --tgt-dir data/fra \
-  --output-root out \
-  --src-lang eng --tgt-lang fra \
-  --aligner fast \
-  --verbose
-
-bhaashik-align dir \
-  --src-dir data/eng \
-  --tgt-dir data/fra \
-  --output-root out \
-  --src-lang eng --tgt-lang fra \
-  --aligner fast \
-  --verbose
-
-# Optional tokenizer controls (whitespace default, IndicNLP requires indic-nlp-library)
+# Quick test - align a single sentence pair
 bhaashik-align sentence \
-  --src "मैं घर जाता हूं" --tgt "हम घर जाईं" \
-  --tokenizer indicnlp --src-lang-code hi --tgt-lang-code bho
+  --src "the cat sat on the mat" \
+  --tgt "le chat était sur le tapis"
+
+# With logging (recommended for debugging)
+bhaashik-align --log-level INFO sentence \
+  --src "the cat" --tgt "le chat"
+
+# Using different BERT models (see USAGE.md for full list)
+bhaashik-align sentence \
+  --src "the cat" --tgt "le chat" \
+  --awesome-model xlm-roberta-base \
+  --device cuda
+
+# Align file pair with progress logging
+bhaashik-align --log-level INFO --log-file alignment.log file \
+  --src-file data/corpus.eng.tok \
+  --tgt-file data/corpus.fra.tok \
+  --output-dir output
+
+# Align nested directories (mirrors structure)
+bhaashik-align dir \
+  --src-dir data/eng --tgt-dir data/fra \
+  --output-root output \
+  --src-lang eng --tgt-lang fra \
+  --verbose
+
+# Using fast_align (statistical, external binary)
+bhaashik-align sentence \
+  --src "the cat" --tgt "le chat" \
+  --aligner fast \
+  --fast-align-bin /path/to/fast_align
+
+# Tokenize raw files (preprocessing step)
+bhaashik-align tokenize \
+  --src-file data/corpus.eng --tgt-file data/corpus.fra \
+  --src-lang eng --tgt-lang fra \
+  --verbose
 ```
+
+**GPU Options:**
+```bash
+# Modern GPU (default)
+--device cuda
+
+# Legacy GPU with smaller model (GTX 1070)
+--awesome-model distilbert-base-multilingual-cased --device cuda
+
+# CPU mode (no GPU)
+--device cpu
+```
+
+**Logging Options:**
+```bash
+--log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}  # Default: WARNING
+--log-file alignment.log                          # Write logs to file
+```
+
+See [USAGE.md](USAGE.md) for complete CLI reference and [LOGGING_GUIDE.md](LOGGING_GUIDE.md) for logging examples.
 
 ## Recreate on Another Machine (summary)
 
@@ -231,9 +294,16 @@ See [notebooks/README.md](notebooks/README.md) for details.
 ## Documentation
 
 ### Quick Start
-- [README.md](README.md) - This file
-- [INSTALL.md](INSTALL.md) - Fast path to recreate env on a new machine
-- [notebooks/](notebooks/) - Interactive Jupyter tutorials for Google Colab
+- [README.md](README.md) - This file (overview and quick examples)
+- [INSTALL.md](INSTALL.md) - Installation guide for all environments
+- [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) - **Legacy GPU setup (GTX 1070, 1060, etc.)**
+- [USAGE.md](USAGE.md) - **Complete CLI reference and usage guide**
+- [LOGGING_GUIDE.md](LOGGING_GUIDE.md) - **Logging examples and troubleshooting**
+
+### Interactive Tutorials
+- [notebooks/](notebooks/) - Jupyter tutorials for Google Colab
+  - API Tutorial - Manual alignment operations, GIZA++ format
+  - Auto-Alignment Tutorial - Neural alignment with BERT
 - [examples/](examples/) - Python example scripts
 
 ### Detailed Guides
@@ -245,6 +315,10 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - [TEST_REPORT.md](TEST_REPORT.md) - Test results and coverage
 - [PORTING_STATUS.md](PORTING_STATUS.md) - Java → Python mapping
 - `../BhaashikAlignmentAPI/` - Original Java library
+
+### Environment Files
+- `environment.yml` - Modern GPUs (CUDA 12.x, PyTorch 2.9+)
+- `environment-legacy-gpu.yml` - **Legacy GPUs with complete CLI documentation** (CUDA 11.7, PyTorch 1.13)
 
 ## Requirements
 
