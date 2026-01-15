@@ -16,17 +16,20 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 
 ## Current Status
 
-✅ **FULLY FUNCTIONAL & TESTED** - All core functionality ported and verified!
+✅ **Version 0.5.0 - PRODUCTION READY** - All core functionality ported and verified!
 
-- ✅ 11/11 unit tests passing
+- ✅ **57/57 unit tests passing**
 - ✅ All examples working
 - ✅ UTF-8/Indic languages tested
 - ✅ GDFA symmetrization verified
+- ✅ **CoNLL-U format support**
+- ✅ **UD annotation transfer engine**
 
 See [TEST_REPORT.md](TEST_REPORT.md) for test results.
 
 ### Completed Components
 
+**Core Alignment**
 - ✅ Core data structures (AlignmentDataStructure, Pair, metadata classes)
 - ✅ Thread-safe operations with RLock
 - ✅ GIZA++ A3.final format parser (WordAlignedSentenceStringPair)
@@ -35,9 +38,22 @@ See [TEST_REPORT.md](TEST_REPORT.md) for test results.
 - ✅ Property change event system (observer pattern)
 - ✅ Function abstractions for operations
 - ✅ Factory pattern for sentence pair creation
+
+**Neural Alignment**
 - ✅ awesome-align integration (neural word alignment)
-- ✅ Comprehensive testing (11/11 unit tests passing)
+- ✅ TransformersAlignWrapper (any BERT model support)
+- ✅ fast_align wrapper (statistical alignment)
+
+**UD Treebank Support (NEW in v0.5.0)**
+- ✅ CoNLL-U format parser/writer (CoNLLUToken, CoNLLUSentence)
+- ✅ UD annotation transfer engine (HeuristicTransfer)
+- ✅ Multiple alignment strategies (direct, one-to-many, many-to-one)
+- ✅ Configurable transfer options (TransferConfig)
+
+**Testing & Documentation**
+- ✅ Comprehensive testing (57/57 unit tests passing)
 - ✅ Example scripts and documentation
+- ✅ CLI for alignment workflows
 
 ### Optional Enhancements
 
@@ -52,70 +68,96 @@ Future improvements you might want:
 
 ## Installation
 
-### Quick Start (Modern GPUs)
+### Quick Start (Recommended)
 
-For modern NVIDIA GPUs (RTX 30/40 series, A100, etc.):
-
+**Option 1: Full Installation with Neural Alignment**
 ```bash
-# Using conda environment file (recommended)
+# Create environment with all dependencies (PyTorch, transformers, ~3GB)
 conda env create -f environment.yml
-conda activate BhaashikPyAlign
-pip install -e .
-
-# Verify GPU support
-python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
-```
-
-### Legacy GPU Setup (GTX 1070, GTX 1060, etc.)
-
-For older NVIDIA GPUs (GTX 900/1000 series, Pascal/Maxwell architecture):
-
-```bash
-# Use legacy environment (PyTorch 1.13.1 + CUDA 11.7)
-conda env create -f environment-legacy-gpu.yml
-conda activate BhaashikPyAlign-legacy
-pip install -e .
-
-# Verify GPU support
-python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
-nvidia-smi  # Check VRAM usage
-```
-
-**Recommended for GTX 1070 (6GB VRAM):**
-```bash
-# Use DistilBERT for lower memory usage
-bhaashik-align sentence \
-  --src "the cat" --tgt "le chat" \
-  --awesome-model distilbert-base-multilingual-cased \
-  --device cuda
-```
-
-See [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) for complete legacy GPU guide.
-
-### Manual Setup (Any System)
-
-```bash
-# Create conda environment
-conda create -n bhaashik_py_align python=3.12
 conda activate bhaashik_py_align
 
-# Install core dependencies
-pip install sortedcontainers>=2.4.0
+# Install package in development mode
+pip install -e .
 
-# Optional: Install awesome-align for neural word alignment
-pip install awesome-align
+# Verify installation
+python -c "import bhaashik_py_align; print(f'Version: {bhaashik_py_align.__version__}')"
+```
 
-# Optional: Install fast_align (compile binary from https://github.com/clab/fast_align)
-# Ensure the compiled 'fast_align' executable is on your PATH or export FAST_ALIGN_BIN=/path/to/fast_align.
+**Option 2: Minimal Installation (No Neural Alignment)**
+```bash
+# Lightweight installation (~100MB, no PyTorch)
+conda env create -f environment-minimal.yml
+conda activate bhaashik_py_align
 
-# Optional: Install Indic NLP tokenizer support
-pip install indic-nlp-library
-
-# Install in development mode
+# Install package
 pip install -e .
 ```
 
-See [INSTALL.md](INSTALL.md) for detailed installation options.
+This minimal installation supports:
+- GIZA++ format parsing/writing
+- GDFA symmetrization
+- CoNLL-U format support
+- UD annotation transfer
+- fast_align integration (if binary installed)
+
+### Installation with pip
+
+**Minimal Installation:**
+```bash
+pip install -r requirements.txt
+pip install -e .
+```
+
+**With Neural Alignment Support:**
+```bash
+pip install -r requirements.txt
+pip install -r requirements-optional.txt
+pip install -e .
+```
+
+**Development Installation:**
+```bash
+pip install -r requirements.txt
+pip install -r requirements-dev.txt
+pip install -e .
+```
+
+### Using setup.py extras
+
+```bash
+# Minimal installation
+pip install -e .
+
+# With neural alignment
+pip install -e ".[neural]"
+
+# With Indic language support
+pip install -e ".[indic]"
+
+# With all optional dependencies
+pip install -e ".[all]"
+
+# For development
+pip install -e ".[dev]"
+```
+
+### External Tools
+
+**fast_align** (optional, for statistical alignment):
+```bash
+# Compile from source
+git clone https://github.com/clab/fast_align.git
+cd fast_align
+mkdir build
+cd build
+cmake ..
+make
+
+# Add to PATH or set environment variable
+export FAST_ALIGN_BIN=/path/to/fast_align/build/fast_align
+```
+
+See [INSTALL.md](INSTALL.md) for detailed installation options and GPU setup.
 
 ## Quick Examples
 

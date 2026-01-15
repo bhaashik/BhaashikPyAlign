@@ -6,12 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 BhaashikPyAlign is a Python API library for alignment of linguistic units (especially word alignment) from parallel corpora. It's a faithful Python port of the Java BhaashikAlignmentAPI library, extended with neural and statistical word alignment capabilities.
 
-**Current Status**: ✅ **Version 4.0 - Production Ready**
+**Current Status**: ✅ **Version 5.0 - Production Ready**
 - All core functionality ported and tested
 - Neural alignment via awesome-align with universal BERT model support
 - Statistical alignment via fast_align
 - Alignment scoring with GIZA++-style sentence-level scores
-- Comprehensive CLI with tokenization, sentence, file, and directory modes
+- **CoNLL-U format support** for Universal Dependencies treebanks (NEW in v5.0)
+- Alignment refinement using UD treebank heuristics
+- Comprehensive CLI with tokenization, sentence, file, directory, and refine modes
 - Full UTF-8/Indic language support
 - API follows Java BhaashikAlignmentAPI architecture patterns
 
@@ -150,6 +152,35 @@ bhaashik-align dir \
   --verbose
 ```
 
+#### Alignment Refinement (NEW)
+```bash
+# Refine existing alignments with Hindi treebank
+bhaashik-align refine \
+  --alignment-file output/hindi-bhojpuri.sym.A3.final \
+  --output-file output/hindi-bhojpuri.sym.refined.A3.final \
+  --src-treebank data/hindi_ud.ssf \
+  --heuristics chunk_boundary,head_dependent,postposition \
+  --verbose
+
+# Refine with both source and target treebanks
+bhaashik-align refine \
+  --alignment-file output/hindi-bhojpuri.sym.A3.final \
+  --output-file output/hindi-bhojpuri.sym.refined.A3.final \
+  --src-treebank data/hindi_ud.ssf \
+  --tgt-treebank data/bhojpuri.ssf \
+  --heuristics chunk_boundary,head_dependent,postposition,compound \
+  --matching-strategy line_number \
+  --verbose
+
+# Use specific heuristics only
+bhaashik-align refine \
+  --alignment-file output/file.sym.A3.final \
+  --output-file output/file.sym.refined.A3.final \
+  --src-treebank data/hindi_ud.ssf \
+  --heuristics chunk_boundary,postposition \
+  --verbose
+```
+
 ### Running Examples
 ```bash
 # Basic manual alignment examples
@@ -161,6 +192,12 @@ python examples/awesome_align_example.py
 # Statistical alignment with fast_align (requires binary)
 export FAST_ALIGN_BIN=/path/to/fast_align
 python examples/fast_align_example.py
+
+# Alignment refinement with UD treebank heuristics
+python examples/alignment_refinement_example.py
+
+# CoNLL-U format parsing and writing (NEW in v5.0)
+python examples/conllu_example.py
 ```
 
 ## Architecture
@@ -179,6 +216,11 @@ bhaashik_py_align/
 │   ├── concurrent_linked_hash_map.py  # Thread-safe ordered map
 │   ├── alignment_ds_metadata.py       # Metadata storage
 │   ├── wrd_align_sen_pair_str_metadata.py  # Sentence pair metadata
+│   ├── conllu/                        # CoNLL-U format support (NEW in v5.0)
+│   │   ├── conllu_token.py           # CoNLL-U token (10 fields)
+│   │   ├── conllu_sentence.py        # CoNLL-U sentence container
+│   │   ├── conllu_parser.py          # CoNLL-U file parser
+│   │   └── conllu_writer.py          # CoNLL-U file writer
 │   └── utils/functions/               # Function abstractions
 │       ├── unary_function.py
 │       ├── binary_function.py
@@ -318,6 +360,107 @@ processed, skipped = dir_aligner.align_directories(
 )
 ```
 
+#### CoNLL-U Format Support (NEW in v5.0)
+Complete support for Universal Dependencies CoNLL-U format.
+
+**CoNLLUToken** - Represents a single token with 10 fields:
+- ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD, DEPREL, DEPS, MISC
+- Supports multiword tokens (ID like "1-2")
+- Supports empty nodes (ID like "2.1")
+- Converts to/from CoNLL-U format lines
+
+**CoNLLUSentence** - Sentence container:
+- List of tokens with metadata
+- Common metadata: sent_id, text, language-specific fields
+- Methods: get_regular_tokens(), get_token_by_id(), get_text()
+
+**CoNLLUParser** - Parses CoNLL-U files:
+- Handles metadata comments
+- Supports multiword tokens and empty nodes
+- Parse from file or string
+- Iterator support
+
+**CoNLLUWriter** - Writes CoNLL-U files:
+- Proper formatting (tabs, double newlines)
+- Preserves metadata
+- Append mode support
+
+```python
+from bhaashik_py_align import CoNLLUParser, CoNLLUWriter
+
+# Parse CoNLL-U file
+parser = CoNLLUParser()
+sentences = parser.parse_file("corpus.conllu")
+
+# Access sentence data
+for sentence in sentences:
+    print(f"Sentence: {sentence.get_text()}")
+    for token in sentence.get_regular_tokens():
+        print(f"  {token.form} ({token.upos}) -> {token.deprel}")
+
+# Modify and write back
+sentences[0].add_metadata('modified', 'true')
+sentences[0].tokens[0].feats = "Case=Nom|Gender=Masc"
+CoNLLUWriter.write_file(sentences, "output.conllu")
+```
+
+#### UD Annotation Transfer (NEW in v5.0)
+Transfer Universal Dependencies annotations from high-resource to low-resource languages using word alignments.
+
+**TransferConfig** - Configuration for annotation transfer:
+- Control what to transfer: lemma, UPOS, XPOS, features, deprel
+- Strategies for alignment patterns:
+  - one_to_many_head_strategy: "first", "last", "distribute"
+  - many_to_one_priority: "content", "first", "last"
+- Defaults for unaligned tokens: default_upos, default_deprel
+
+**AlignmentStrategy** - Enum for alignment patterns:
+- DIRECT: 1-to-1 alignment (straightforward transfer)
+- ONE_TO_MANY: 1 source → N targets (e.g., synthetic → analytic)
+- MANY_TO_ONE: N sources → 1 target (e.g., analytic → synthetic)
+- UNALIGNED: No alignment (use defaults)
+
+**HeuristicTransfer** - Core transfer engine:
+- transfer_sentence(): Transfer annotations for a single sentence pair
+- Supports WordAlignedSentenceStringPair (GIZA++ format)
+- Statistics tracking: direct_transfers, one_to_many, many_to_one, unaligned
+- Dependency head transfer and reattachment
+
+```python
+from bhaashik_py_align import (
+    HeuristicTransfer, TransferConfig,
+    CoNLLUParser, WordAlignedSentenceStringPair
+)
+
+# Load data
+source_sent = CoNLLUParser().parse_file("hindi.conllu")[0]  # High-resource
+target_sent = CoNLLUParser().parse_file("bhojpuri.conllu")[0]  # Low-resource
+
+# Create alignment (from word aligner)
+alignment = WordAlignedSentenceStringPair(...)
+
+# Configure transfer
+config = TransferConfig(
+    transfer_lemma=True,
+    transfer_upos=True,
+    many_to_one_priority="content"  # Prioritize content words
+)
+
+# Transfer annotations
+transfer = HeuristicTransfer(config)
+transferred = transfer.transfer_sentence(source_sent, target_sent, alignment)
+
+# Check statistics
+stats = transfer.get_statistics()
+print(f"Direct transfers: {stats['direct_transfers']}")
+```
+
+**Use cases:**
+- Create synthetic treebanks for low-resource languages
+- Bootstrap UD annotation from high-resource languages
+- Cross-lingual annotation projection
+- Combined with alignment refinement for higher quality
+
 ### Design Patterns (From Java API)
 
 1. **Bidirectional Alignment**: All alignments stored in both directions, kept synchronized
@@ -390,6 +533,20 @@ Three files generated for each input pair:
 - **CLI Control**: Use `--compute-scores` (default) or `--no-compute-scores` to disable
 - **Scoring Method**: Use `--scoring-method {normalized_product,geometric_mean,average,log_prob}`
 - See [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) for details
+
+### Alignment Refinement (NEW in v5.0)
+- **UD Treebank-Based**: Uses linguistic annotations (SSF format) to improve alignments
+- **Four Heuristics**:
+  - **chunk_boundary**: Align all words in a chunk if any is aligned (majority voting)
+  - **head_dependent**: Propagate alignments from heads to dependents using drel relations
+  - **postposition**: Attach postpositions (PSP) to their head nouns/pronouns
+  - **compound**: Handle many-to-one alignments for compound words (NNC, NNPC, etc.)
+- **Flexible**: Supports one or both treebanks (source/target)
+- **Multiple Matching**: Line number, text matching, or sentence ID
+- **Uses BhaashikSSFPyAPI**: No SSF parsing reimplementation
+- **CLI**: `bhaashik-align refine --alignment-file file.sym.A3.final --src-treebank hindi.ssf ...`
+- **Standalone**: Works as post-processing on existing alignments
+- See implementation in `bhaashik_py_align/utils/alignment_refiner.py`
 
 ## Common Development Tasks
 

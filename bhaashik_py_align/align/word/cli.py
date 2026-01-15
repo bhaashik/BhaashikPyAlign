@@ -245,6 +245,30 @@ class WordAlignmentCLI:
         p_dir.add_argument("--verbose", action="store_true", help="Print progress messages")
         p_dir.add_argument("--dry-run", action="store_true", help="Don't write files, just show what would be done")
 
+        # Refine command
+        p_refine = subparsers.add_parser(
+            "refine",
+            help="Refine alignments using UD treebank heuristics",
+            description="Refine existing word alignments using linguistic heuristics from UD treebanks (SSF format)",
+        )
+        p_refine.add_argument("--alignment-file", required=True, help="Input GIZA++ A3.final alignment file")
+        p_refine.add_argument("--output-file", required=True, help="Output refined GIZA++ A3.final file")
+        p_refine.add_argument("--src-treebank", help="Source language treebank file (SSF format)")
+        p_refine.add_argument("--tgt-treebank", help="Target language treebank file (SSF format)")
+        p_refine.add_argument(
+            "--heuristics",
+            default="chunk_boundary,head_dependent,postposition,compound",
+            help="Comma-separated list of heuristics to apply (default: all)",
+        )
+        p_refine.add_argument(
+            "--matching-strategy",
+            choices=["line_number", "text_match", "sentence_id"],
+            default="line_number",
+            help="Strategy for matching treebank sentences to alignments (default: line_number)",
+        )
+        p_refine.add_argument("--encoding", default="utf-8", help="File encoding (default: utf-8)")
+        p_refine.add_argument("--verbose", action="store_true", help="Print progress messages")
+
         return parser
 
     def _make_aligner(self, args) -> WordAligner:
@@ -417,6 +441,73 @@ class WordAlignmentCLI:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
 
+    def _cmd_refine(self, args) -> int:
+        """Handle refine command."""
+        from bhaashik_py_align import AlignmentRefiner, SentenceMatchingStrategy, is_ssf_available
+
+        # Check SSF availability
+        if not is_ssf_available():
+            print("Error: BhaashikSSFPyAPI not available. Cannot refine alignments without SSF support.", file=sys.stderr)
+            print("Please ensure BhaashikSSFPyAPI is installed or available in the parent directory.", file=sys.stderr)
+            return 1
+
+        # Validate inputs
+        alignment_file = Path(args.alignment_file)
+        if not alignment_file.exists():
+            print(f"Error: Alignment file not found: {alignment_file}", file=sys.stderr)
+            return 1
+
+        # At least one treebank must be provided
+        if not args.src_treebank and not args.tgt_treebank:
+            print("Error: At least one treebank (--src-treebank or --tgt-treebank) must be provided", file=sys.stderr)
+            return 1
+
+        src_treebank_path = Path(args.src_treebank) if args.src_treebank else None
+        tgt_treebank_path = Path(args.tgt_treebank) if args.tgt_treebank else None
+
+        if src_treebank_path and not src_treebank_path.exists():
+            print(f"Error: Source treebank file not found: {src_treebank_path}", file=sys.stderr)
+            return 1
+
+        if tgt_treebank_path and not tgt_treebank_path.exists():
+            print(f"Error: Target treebank file not found: {tgt_treebank_path}", file=sys.stderr)
+            return 1
+
+        output_file = Path(args.output_file)
+
+        # Parse heuristics
+        heuristics = [h.strip() for h in args.heuristics.split(",")]
+
+        # Parse matching strategy
+        matching_strategy_map = {
+            "line_number": SentenceMatchingStrategy.LINE_NUMBER,
+            "text_match": SentenceMatchingStrategy.TEXT_MATCH,
+            "sentence_id": SentenceMatchingStrategy.SENTENCE_ID,
+        }
+        matching_strategy = matching_strategy_map[args.matching_strategy]
+
+        try:
+            # Create refiner
+            logger.info("Initializing alignment refiner...")
+            refiner = AlignmentRefiner(
+                src_treebank_path=src_treebank_path,
+                tgt_treebank_path=tgt_treebank_path,
+                heuristics=heuristics,
+                matching_strategy=matching_strategy,
+                encoding=args.encoding,
+            )
+
+            # Refine alignments
+            logger.info(f"Refining alignments from: {alignment_file}")
+            refiner.refine_file(alignment_file, output_file, verbose=args.verbose)
+
+            print(f"Refinement complete: {output_file}")
+            return 0
+        except Exception as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            logger.error(f"Refinement failed: {exc}", exc_info=True)
+            return 1
+
     def run(self, argv: Optional[List[str]] = None) -> int:
         """
         Run CLI.
@@ -444,6 +535,8 @@ class WordAlignmentCLI:
             return self._cmd_file(args)
         elif args.command == "dir":
             return self._cmd_dir(args)
+        elif args.command == "refine":
+            return self._cmd_refine(args)
         else:
             logger.error(f"Unknown command: {args.command}")
             print(f"Error: Unknown command: {args.command}", file=sys.stderr)

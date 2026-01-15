@@ -9,7 +9,8 @@
       "Bash(awk:*)",
       "Bash(pytest:*)",
       "Bash(mkdir:*)",
-      "Bash(tee:*)"
+      "Bash(tee:*)",
+      "Bash(python -m pytest:*)"
     ],
     "deny": [],
     "ask": []
