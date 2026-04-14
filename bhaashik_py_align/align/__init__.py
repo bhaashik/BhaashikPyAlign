@@ -1,13 +1,21 @@
 """Alignment API and preprocessing utilities."""
 
 from .preprocessing import TokenizerChoice, Tokenizer, FilePreprocessor
-from .word import (
-    WordAlignmentModel,
-    WordAligner,
-    FileWordAligner,
-    DirectoryWordAligner,
-    WordAlignmentCLI,
-)
+
+try:
+    from .word import (
+        WordAlignmentModel,
+        WordAligner,
+        FileWordAligner,
+        DirectoryWordAligner,
+        WordAlignmentCLI,
+    )
+except ImportError:
+    WordAlignmentModel = None
+    WordAligner = None
+    FileWordAligner = None
+    DirectoryWordAligner = None
+    WordAlignmentCLI = None
 
 __all__ = [
     # Preprocessing

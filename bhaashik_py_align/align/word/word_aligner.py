@@ -15,7 +15,6 @@ from bhaashik_py_align import (
     Pair,
     WordAlignedSentenceStringPair,
 )
-from bhaashik_py_align.utils.transformers_align_wrapper import TransformersAlignWrapper
 
 from .word_alignment_model import WordAlignmentModel
 
@@ -158,6 +157,10 @@ class WordAligner:
                 logger.debug(f"transformers config: model={awesome_model}, layer={align_layer}, "
                             f"threshold={softmax_threshold}, device={device}")
                 try:
+                    from bhaashik_py_align.utils.transformers_align_wrapper import (
+                        TransformersAlignWrapper,
+                    )
+
                     self._aligner = TransformersAlignWrapper(
                         model_name=awesome_model,
                         cache_dir=cache_dir,
