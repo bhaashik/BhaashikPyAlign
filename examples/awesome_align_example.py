@@ -5,7 +5,7 @@ This example demonstrates how to use the AwesomeAlignWrapper to automatically
 generate word alignments using neural models based on multilingual BERT.
 """
 
-from bhaashik_py_align import AwesomeAlignWrapper
+from bhaashik.align import AwesomeAlignWrapper
 
 def main():
     print("=" * 60)

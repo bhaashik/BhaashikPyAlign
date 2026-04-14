@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable, List, Optional
 
-from bhaashik_py_align.dto.datastr.concurrent_linked_hash_map import (
+from bhaashik.align.dto.datastr.concurrent_linked_hash_map import (
     ConcurrentLinkedHashMap,
 )
 

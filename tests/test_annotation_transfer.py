@@ -5,7 +5,7 @@ Tests TransferConfig, AlignmentStrategy, and HeuristicTransfer.
 """
 
 import pytest
-from bhaashik_py_align import (
+from bhaashik.align import (
     TransferConfig,
     AlignmentStrategy,
     HeuristicTransfer,

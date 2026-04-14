@@ -80,7 +80,7 @@ conda activate bhaashik_py_align
 pip install -e .
 
 # Verify installation
-python -c "import bhaashik_py_align; print(f'Version: {bhaashik_py_align.__version__}')"
+python -c "import bhaashik.align; print(f'Version: {bhaashik.align.__version__}')"
 ```
 
 **Option 2: Minimal Installation (No Neural Alignment)**
@@ -164,7 +164,7 @@ See [INSTALL.md](INSTALL.md) for detailed installation options and GPU setup.
 ### Example 1: Parse GIZA++ Format
 
 ```python
-from bhaashik_py_align import WordAlignedSentenceStringPair
+from bhaashik.align import WordAlignedSentenceStringPair
 
 # GIZA++ A3.final format triplet
 metadata = "# Sentence pair (1) source length 5 target length 6 alignment score : 1.23e-10"
@@ -189,7 +189,7 @@ print(pair)
 ### Example 2: Automatic Alignment with awesome-align
 
 ```python
-from bhaashik_py_align import AwesomeAlignWrapper
+from bhaashik.align import AwesomeAlignWrapper
 
 # Initialize neural aligner (downloads model on first use)
 aligner = AwesomeAlignWrapper()
@@ -214,7 +214,7 @@ pair_hi_bho = aligner.align_sentences("मैं घर जाता हूं",
 ### Example 3: Automatic Alignment with fast_align (statistical)
 
 ```python
-from bhaashik_py_align import FastAlignWrapper
+from bhaashik.align import FastAlignWrapper
 import os
 
 # Point to your compiled fast_align binary (defaults to FAST_ALIGN_BIN env var or 'fast_align' on PATH)

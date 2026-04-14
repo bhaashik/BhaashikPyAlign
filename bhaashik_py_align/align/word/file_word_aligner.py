@@ -8,7 +8,7 @@ import logging
 from pathlib import Path
 from typing import Optional, Tuple
 
-from bhaashik_py_align import GIZAPPA3FinalFile
+from bhaashik.align import GIZAPPA3FinalFile
 
 from .word_aligner import WordAligner
 

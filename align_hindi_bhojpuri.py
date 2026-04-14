@@ -22,7 +22,7 @@ from typing import List, Tuple, Dict
 from tqdm import tqdm
 
 # Import BhaashikPyAlign modules
-from bhaashik_py_align import (
+from bhaashik.align import (
     AwesomeAlignWrapper,
     WordAlignedSentenceStringPair,
     GIZAPPA3FinalFile,

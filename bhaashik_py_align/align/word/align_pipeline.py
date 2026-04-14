@@ -13,7 +13,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Iterable, List, Optional, Tuple
 
-from bhaashik_py_align import (
+from bhaashik.align import (
     AwesomeAlignWrapper,
     FastAlignWrapper,
     GIZAPPA3FinalFile,

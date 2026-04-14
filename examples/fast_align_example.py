@@ -9,7 +9,7 @@ Prerequisite:
 import os
 from pathlib import Path
 
-from bhaashik_py_align import FastAlignWrapper
+from bhaashik.align import FastAlignWrapper
 
 
 def main():

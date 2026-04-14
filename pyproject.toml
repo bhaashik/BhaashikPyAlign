@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 # setup.py is retained for backward compatibility with legacy tooling.
 # ---------------------------------------------------------------------------
 [project]
-name            = "bhaashik-py-align"
+name            = "bhaashik-align"
 version         = "0.5.0"
 description     = "Python API library for alignment of linguistic units based on parallel data"
 readme          = "README.md"
@@ -54,7 +54,7 @@ docs = [
     "sphinx-argparse>=0.4.0",
 ]
 all = [
-    "bhaashik-py-align[neural,indic,dev,docs]",
+    "bhaashik-align[neural,indic,dev,docs]",
 ]
 
 [project.urls]
@@ -63,7 +63,9 @@ Repository = "https://github.com/bhaashik/BhaashikPyAlign"
 Issues     = "https://github.com/bhaashik/BhaashikPyAlign/issues"
 
 [project.scripts]
-bhaashik-align = "bhaashik_py_align.align.word.cli:main"
+bhaashik-align = "bhaashik.align.align.word.cli:main"
+bhaashik-pyalign = "bhaashik.align.align.word.cli:main"
+bhaashik-py-align = "bhaashik.align.align.word.cli:main"
 
 # ---------------------------------------------------------------------------
 # Package discovery — same as find_packages() in setup.py but explicit.

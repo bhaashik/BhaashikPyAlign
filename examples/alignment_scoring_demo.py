@@ -12,7 +12,7 @@ Features demonstrated:
 - Comparing forward and backward alignments
 """
 
-from bhaashik_py_align import (
+from bhaashik.align import (
     WordAligner,
     WordAlignmentModel,
     AlignmentScorer,

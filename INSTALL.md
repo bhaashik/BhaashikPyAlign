@@ -219,7 +219,7 @@ pip install indic-nlp-library
 bhaashik-align --help
 
 # Check Python API
-python -c "from bhaashik_py_align import WordAligner; print('OK')"
+python -c "from bhaashik.align import WordAligner; print('OK')"
 
 # Check CUDA support (GPU only)
 python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}')"
@@ -250,7 +250,7 @@ nvidia-smi  # Check VRAM usage
 pytest tests/
 
 # Run with coverage
-pytest --cov=bhaashik_py_align tests/
+pytest --cov=bhaashik.align --cov=bhaashik_py_align tests/
 
 # Run specific test
 pytest tests/test_basic.py -v

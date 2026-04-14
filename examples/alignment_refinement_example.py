@@ -11,7 +11,7 @@ from pathlib import Path
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from bhaashik_py_align import (
+from bhaashik.align import (
     AlignmentRefiner,
     TreebankLoader,
     SentenceMatchingStrategy,
@@ -114,7 +114,7 @@ def example_available_heuristics():
     print("Example 3: Available Heuristics")
     print("=" * 70)
 
-    from bhaashik_py_align import AVAILABLE_HEURISTICS
+    from bhaashik.align import AVAILABLE_HEURISTICS
 
     print("\nAvailable refinement heuristics:")
     for idx, heuristic in enumerate(AVAILABLE_HEURISTICS, 1):

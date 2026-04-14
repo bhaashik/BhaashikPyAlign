@@ -13,7 +13,7 @@ Main components:
 - CoNLLUWriter: Writes sentences to CoNLL-U files
 
 Example usage:
-    >>> from bhaashik_py_align import CoNLLUParser, CoNLLUWriter
+    >>> from bhaashik.align import CoNLLUParser, CoNLLUWriter
     >>>
     >>> # Parse a CoNLL-U file
     >>> parser = CoNLLUParser()

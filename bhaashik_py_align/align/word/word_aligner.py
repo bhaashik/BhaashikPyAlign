@@ -8,7 +8,7 @@ import logging
 import os
 from typing import Iterable, Optional, Tuple
 
-from bhaashik_py_align import (
+from bhaashik.align import (
     AwesomeAlignWrapper,
     FastAlignWrapper,
     GIZAPPUtils,
@@ -157,7 +157,7 @@ class WordAligner:
                 logger.debug(f"transformers config: model={awesome_model}, layer={align_layer}, "
                             f"threshold={softmax_threshold}, device={device}")
                 try:
-                    from bhaashik_py_align.utils.transformers_align_wrapper import (
+                    from bhaashik.align.utils.transformers_align_wrapper import (
                         TransformersAlignWrapper,
                     )
 

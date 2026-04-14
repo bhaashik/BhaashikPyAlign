@@ -10,7 +10,7 @@ Main components:
 - HeuristicTransfer: Core transfer engine
 
 Example usage:
-    >>> from bhaashik_py_align import (
+    >>> from bhaashik.align import (
     ...     HeuristicTransfer, TransferConfig,
     ...     CoNLLUParser, WordAlignedSentenceStringPair
     ... )

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from bhaashik_py_align.align.preprocessing import TokenizerChoice, Tokenizer, FilePreprocessor
+from bhaashik.align.align.preprocessing import TokenizerChoice, Tokenizer, FilePreprocessor
 
 from .word_alignment_model import WordAlignmentModel
 from .word_aligner import WordAligner
@@ -443,7 +443,7 @@ class WordAlignmentCLI:
 
     def _cmd_refine(self, args) -> int:
         """Handle refine command."""
-        from bhaashik_py_align import AlignmentRefiner, SentenceMatchingStrategy, is_ssf_available
+        from bhaashik.align import AlignmentRefiner, SentenceMatchingStrategy, is_ssf_available
 
         # Check SSF availability
         if not is_ssf_available():
