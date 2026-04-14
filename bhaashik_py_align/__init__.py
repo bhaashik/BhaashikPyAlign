@@ -18,28 +18,73 @@ from .dto.datastr.conllu import CoNLLUToken, CoNLLUSentence, CoNLLUParser, CoNLL
 from .transfer import TransferConfig, AlignmentStrategy, HeuristicTransfer
 from .utils.gizapp_utils import GIZAPPUtils
 from .utils.file_utils import FileUtils
-from .utils.awesome_align_wrapper import AwesomeAlignWrapper
-from .utils.fast_align_wrapper import FastAlignWrapper
-from .utils.transformers_align_wrapper import TransformersAlignWrapper
+
+# Optional neural alignment dependencies (awesome-align requires PyTorch ~3GB)
+try:
+    from .utils.awesome_align_wrapper import AwesomeAlignWrapper
+    AWESOME_ALIGN_AVAILABLE = True
+except ImportError:
+    AwesomeAlignWrapper = None
+    AWESOME_ALIGN_AVAILABLE = False
+
+# Optional statistical alignment (fast_align requires compilation)
+try:
+    from .utils.fast_align_wrapper import FastAlignWrapper
+    FAST_ALIGN_AVAILABLE = True
+except ImportError:
+    FastAlignWrapper = None
+    FAST_ALIGN_AVAILABLE = False
+
+# Optional transformers alignment
+try:
+    from .utils.transformers_align_wrapper import TransformersAlignWrapper
+    TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    TransformersAlignWrapper = None
+    TRANSFORMERS_AVAILABLE = False
+
 from .utils.alignment_scorer import AlignmentScorer, GIZAPPAlignmentScorer
 from .utils.alignment_refiner import AlignmentRefiner, AVAILABLE_HEURISTICS
 from .utils.treebank_loader import TreebankLoader, SentenceMatchingStrategy, is_ssf_available
 from .utils.ssf_alignment_mapper import SSFAlignmentMapper
-from .align import (
-    TokenizerChoice,
-    Tokenizer,
-    FilePreprocessor,
-    WordAlignmentModel,
-    WordAligner,
-    FileWordAligner,
-    DirectoryWordAligner,
-    WordAlignmentCLI,
-)
+
+# Optional CLI (depends on neural alignment)
+try:
+    from .align import (
+        TokenizerChoice,
+        Tokenizer,
+        FilePreprocessor,
+        WordAlignmentModel,
+        WordAligner,
+        FileWordAligner,
+        DirectoryWordAligner,
+        WordAlignmentCLI,
+    )
+    ALIGN_CLI_AVAILABLE = True
+except ImportError:
+    TokenizerChoice = None
+    Tokenizer = None
+    FilePreprocessor = None
+    WordAlignmentModel = None
+    WordAligner = None
+    FileWordAligner = None
+    DirectoryWordAligner = None
+    WordAlignmentCLI = None
+    ALIGN_CLI_AVAILABLE = False
 
 # Backwards compatibility alias
-WordTokenizer = Tokenizer
+if Tokenizer is not None:
+    WordTokenizer = Tokenizer
+else:
+    WordTokenizer = None
 
+# Feature availability flags
 __all__ = [
+    # Feature flags
+    "AWESOME_ALIGN_AVAILABLE",
+    "FAST_ALIGN_AVAILABLE",
+    "TRANSFORMERS_AVAILABLE",
+    "ALIGN_CLI_AVAILABLE",
     # Core data structures
     "AlignmentDataStructure",
     "AlignmentBlock",

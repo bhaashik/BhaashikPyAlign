@@ -71,7 +71,7 @@ bhaashik-align = "bhaashik_py_align.align.word.cli:main"
 # ---------------------------------------------------------------------------
 [tool.setuptools.packages.find]
 where   = ["."]
-include = ["bhaashik_py_align*"]
+include = ["bhaashik*", "bhaashik_py_align*", "bhaashik_pyalign*", "bhaashik_align*"]
 exclude = ["tests*"]
 
 # ---------------------------------------------------------------------------
