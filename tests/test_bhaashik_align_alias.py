@@ -34,3 +34,9 @@ def test_legacy_bhaashik_align_imports() -> None:
 
     assert older_alias.__version__ == __version__
     assert find_spec("bhaashik_align.align") is not None
+
+
+def test_bhaashik_align_top_level_cli_module_is_importable() -> None:
+    cli_module = import_module("bhaashik.align.cli")
+
+    assert cli_module.main is not None

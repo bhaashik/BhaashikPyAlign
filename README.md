@@ -231,7 +231,7 @@ See `examples/` directory for more examples.
 
 ### CLI: Word Alignment (sentences, files, directories)
 
-The CLI is available as `bhaashik-align` after install. It supports four commands: **tokenize**, **sentence**, **file**, and **dir**.
+The canonical CLI is available as `bhaashik-align` after install, backed by `bhaashik.align.cli`. It supports four commands: **tokenize**, **sentence**, **file**, and **dir**.
 
 ```bash
 # Quick test - align a single sentence pair

@@ -63,9 +63,9 @@ Repository = "https://github.com/bhaashik/BhaashikPyAlign"
 Issues     = "https://github.com/bhaashik/BhaashikPyAlign/issues"
 
 [project.scripts]
-bhaashik-align = "bhaashik.align.align.word.cli:main"
-bhaashik-pyalign = "bhaashik.align.align.word.cli:main"
-bhaashik-py-align = "bhaashik.align.align.word.cli:main"
+bhaashik-align = "bhaashik.align.cli:main"
+bhaashik-pyalign = "bhaashik.align.cli:main"
+bhaashik-py-align = "bhaashik.align.cli:main"
 
 # ---------------------------------------------------------------------------
 # Package discovery — same as find_packages() in setup.py but explicit.
