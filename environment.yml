@@ -2,7 +2,7 @@
 # Create with: conda env create -f environment.yml
 # Update with: conda env update -f environment.yml --prune
 
-name: bhaashik_py_align
+name: bhaashik-pyalign
 channels:
   - defaults
   - conda-forge

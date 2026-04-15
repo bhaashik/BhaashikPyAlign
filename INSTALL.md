@@ -178,8 +178,8 @@ git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # 2. Create conda environment manually
-conda create -n bhaashik_py_align python=3.12 -y
-conda activate bhaashik_py_align
+conda create -n bhaashik-pyalign python=3.12 -y
+conda activate bhaashik-pyalign
 
 # 3. Install core dependencies
 pip install sortedcontainers>=2.4.0

@@ -74,7 +74,7 @@ Future improvements you might want:
 ```bash
 # Create environment with all dependencies (PyTorch, transformers, ~3GB)
 conda env create -f environment.yml
-conda activate bhaashik_py_align
+conda activate bhaashik-pyalign
 
 # Install package in development mode
 pip install -e .
@@ -87,7 +87,7 @@ python -c "import bhaashik.align; print(f'Version: {bhaashik.align.__version__}'
 ```bash
 # Lightweight installation (~100MB, no PyTorch)
 conda env create -f environment-minimal.yml
-conda activate bhaashik_py_align
+conda activate bhaashik-pyalign
 
 # Install package
 pip install -e .
@@ -300,8 +300,8 @@ See [USAGE.md](USAGE.md) for complete CLI reference and [LOGGING_GUIDE.md](LOGGI
 ```bash
 git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
 cd BhaashikPyAlign
-conda create -n bhaashik_py_align python=3.12 -y
-conda activate bhaashik_py_align
+conda create -n bhaashik-pyalign python=3.12 -y
+conda activate bhaashik-pyalign
 pip install -e .
 pip install sortedcontainers pytest pytest-cov
 # Optional neural: pip install awesome-align
@@ -385,7 +385,9 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ```
 BhaashikPyAlign/
-├── bhaashik_py_align/              # Main library
+├── bhaashik/                       # Canonical namespace package
+│   └── align/                     # Canonical public API
+├── bhaashik_py_align/              # Legacy compatibility package
 │   ├── dto/datastr/                # Core data structures
 │   │   ├── alignment_data_structure.py
 │   │   ├── word_aligned_sentence_string_pair.py
