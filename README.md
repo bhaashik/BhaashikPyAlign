@@ -27,6 +27,9 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 
 See [TEST_REPORT.md](TEST_REPORT.md) for test results.
 
+See [docs/ROOT-CLASSIFICATION.md](docs/ROOT-CLASSIFICATION.md) for the current
+root classification and compatibility split.
+
 ### Completed Components
 
 **Core Alignment**
