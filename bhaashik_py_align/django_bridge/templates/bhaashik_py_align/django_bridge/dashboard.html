@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bhaashik PyAlign Bridge</title>
+  <style>
+    body {
+      font-family: "Noto Sans", sans-serif;
+      margin: 2rem;
+      line-height: 1.5;
+      color: #17202a;
+      background: #f8fbfd;
+    }
+    h1, h2 { margin-bottom: 0.4rem; }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #d5e3ea;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 8px 24px rgba(23, 32, 42, 0.05);
+    }
+    code { background: #eef5f8; padding: 0.1rem 0.25rem; border-radius: 4px; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 0.75rem;
+    }
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid #e4edf1;
+      padding: 0.45rem 0.5rem;
+      vertical-align: top;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bhaashik PyAlign Bridge</h1>
+  <p>This Django-mounted bridge exposes alignment sample views for the generic host while desktop wrapping remains owned by <strong>{{ bridge.desktop_wrapper_owner }}</strong>.</p>
+
+  <div class="panel">
+    <h2>Bridge Overview</h2>
+    <p><strong>Bridge:</strong> <code>{{ bridge.bridge }}</code></p>
+    <p><strong>Host role:</strong> {{ bridge.web_host_role }}</p>
+    <p><strong>Core API available:</strong> {{ bridge.core_api_ok }}</p>
+    <p><strong>Detail:</strong> <code>{{ bridge.core_api_detail }}</code></p>
+    <p><a href="{{ routes.overview_json }}">Overview JSON</a></p>
+  </div>
+
+  <div class="panel">
+    <h2>Sample Alignment</h2>
+    <p><strong>Source:</strong> {{ sample_alignment.source_sentence }}</p>
+    <p><strong>Target:</strong> {{ sample_alignment.target_sentence }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th>Target Words</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in sample_alignment.alignment_pairs %}
+        <tr>
+          <td>{{ row.source_index }}: {{ row.source_word }}</td>
+          <td>{{ row.target_words|join:", " }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ routes.sample_alignment_json }}">Sample alignment JSON</a></p>
+  </div>
+
+  <div class="panel">
+    <h2>Corpus Preview</h2>
+    <p><strong>Input sample present:</strong> {{ corpus_preview.input_a3_final_exists }}</p>
+    <p><strong>Output sample present:</strong> {{ corpus_preview.output_a3_final_exists }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Sentence Pair</th>
+          <th>Source Preview</th>
+          <th>Target Preview</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in corpus_preview.output_sentence_pairs_preview %}
+        <tr>
+          <td>{{ row.sentence_pair_position }}</td>
+          <td>{{ row.source_preview }}</td>
+          <td>{{ row.target_preview }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ routes.corpus_preview_json }}">Corpus preview JSON</a></p>
+  </div>
+</body>
+</html>
+

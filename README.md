@@ -12,7 +12,7 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 2. **Object-Oriented Design**: Use OOP principles while remaining Pythonic
 3. **awesome-align Integration**: Extend with Python's awesome-align library for word alignment
 4. **Deep Learning Ready**: Serve as basis for DL models at various linguistic granularities
-5. **Web Frontend Support**: Backend for React-based manual alignment correction tools
+5. **Web Frontend Support**: Backend for React-based manual alignment correction tools and Django-hosted bridge views
 
 ## Current Status
 
@@ -54,6 +54,18 @@ See [TEST_REPORT.md](TEST_REPORT.md) for test results.
 - ✅ Comprehensive testing (57/57 unit tests passing)
 - ✅ Example scripts and documentation
 - ✅ CLI for alignment workflows
+
+### Django Host Integration
+
+The project now includes a lightweight Django plugin bridge for
+`DjangoCoreExtensibleProject`:
+
+- app: `bhaashik_py_align.django_bridge`
+- urls: `bhaashik_py_align.django_bridge.urls`
+- docs: `Django/README.md`
+
+This keeps generic multi-app web hosting in Django while leaving standalone
+desktop packaging to `BhaashikPyClient`.
 
 ### Optional Enhancements
 
