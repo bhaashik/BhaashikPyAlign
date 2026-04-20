@@ -88,7 +88,7 @@ Future improvements you might want:
 **Option 1: Full Installation with Neural Alignment**
 ```bash
 # Create environment with all dependencies (PyTorch, transformers, ~3GB)
-conda env create -f environment.yml
+conda env create -f config/current/environment.yml
 conda activate bhaashik-pyalign
 
 # Install package in development mode
@@ -101,7 +101,7 @@ python -c "import bhaashik.align; print(f'Version: {bhaashik.align.__version__}'
 **Option 2: Minimal Installation (No Neural Alignment)**
 ```bash
 # Lightweight installation (~100MB, no PyTorch)
-conda env create -f environment-minimal.yml
+conda env create -f config/current/environment-minimal.yml
 conda activate bhaashik-pyalign
 
 # Install package
@@ -119,25 +119,23 @@ This minimal installation supports:
 
 **Minimal Installation:**
 ```bash
-pip install -r requirements.txt
 pip install -e .
 ```
 
 **With Neural Alignment Support:**
 ```bash
-pip install -r requirements.txt
-pip install -r requirements-optional.txt
-pip install -e .
+pip install -e ".[neural]"
 ```
 
 **Development Installation:**
 ```bash
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
-pip install -e .
+pip install -e ".[dev]"
 ```
 
-### Using setup.py extras
+Legacy `requirements*.txt` files are retained under `config/legacy/` only for
+transition and audit purposes. Use `pyproject.toml` extras for new installs.
+
+### Using pyproject extras
 
 ```bash
 # Minimal installation
@@ -172,7 +170,8 @@ make
 export FAST_ALIGN_BIN=/path/to/fast_align/build/fast_align
 ```
 
-See [INSTALL.md](INSTALL.md) for detailed installation options and GPU setup.
+See [docs/current/INSTALL.md](docs/current/INSTALL.md) for detailed installation
+options and GPU setup.
 
 ## Quick Examples
 
@@ -258,7 +257,7 @@ bhaashik-align sentence \
 bhaashik-align --log-level INFO sentence \
   --src "the cat" --tgt "le chat"
 
-# Using different BERT models (see USAGE.md for full list)
+# Using different BERT models (see docs/legacy/USAGE.md for historical examples)
 bhaashik-align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model xlm-roberta-base \
@@ -308,7 +307,8 @@ bhaashik-align tokenize \
 --log-file alignment.log                          # Write logs to file
 ```
 
-See [USAGE.md](USAGE.md) for complete CLI reference and [LOGGING_GUIDE.md](LOGGING_GUIDE.md) for logging examples.
+See [docs/legacy/USAGE.md](docs/legacy/USAGE.md) for the historical CLI reference and
+[docs/legacy/LOGGING_GUIDE.md](docs/legacy/LOGGING_GUIDE.md) for logging examples.
 
 ## Recreate on Another Machine (summary)
 
@@ -354,11 +354,12 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ### Quick Start
 - [README.md](README.md) - This file (overview and quick examples)
-- [INSTALL.md](INSTALL.md) - Installation guide for all environments
-- [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) - **Legacy GPU setup (GTX 1070, 1060, etc.)**
-- [USAGE.md](USAGE.md) - **Complete CLI reference and usage guide**
-- [LOGGING_GUIDE.md](LOGGING_GUIDE.md) - **Logging examples and troubleshooting**
-- [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) - **Sentence-level alignment scores (GIZA++ style)**
+- [docs/current/INSTALL.md](docs/current/INSTALL.md) - Installation guide for current environments
+- [docs/current/DEPENDENCIES.md](docs/current/DEPENDENCIES.md) - Current dependency notes
+- [docs/legacy/INSTALL-LEGACY-GPU.md](docs/legacy/INSTALL-LEGACY-GPU.md) - **Legacy GPU setup (GTX 1070, 1060, etc.)**
+- [docs/legacy/USAGE.md](docs/legacy/USAGE.md) - **Historical CLI reference and usage guide**
+- [docs/legacy/LOGGING_GUIDE.md](docs/legacy/LOGGING_GUIDE.md) - **Historical logging examples and troubleshooting**
+- [docs/legacy/ALIGNMENT_SCORING.md](docs/legacy/ALIGNMENT_SCORING.md) - **Historical sentence-level alignment scores guide**
 
 ### Interactive Tutorials
 - [notebooks/](notebooks/) - Jupyter tutorials for Google Colab
@@ -367,20 +368,22 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - [examples/](examples/) - Python example scripts
 
 ### Detailed Guides
-- [AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md) - Complete neural alignment guide
-- [BERT_MODEL_SUPPORT.md](BERT_MODEL_SUPPORT.md) - **Universal BERT model support (ANY model from HuggingFace)**
-- [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) - **Sentence-level alignment scores (GIZA++ style)**
-- [CLAUDE.md](CLAUDE.md) - Architecture and porting guide
-- [DOCUMENTATION.md](DOCUMENTATION.md) - Complete documentation index
+- [docs/legacy/AWESOME_ALIGN_INTEGRATION.md](docs/legacy/AWESOME_ALIGN_INTEGRATION.md) - Historical neural alignment guide
+- [docs/legacy/BERT_MODEL_SUPPORT.md](docs/legacy/BERT_MODEL_SUPPORT.md) - **Universal BERT model support context**
+- [docs/legacy/ALIGNMENT_SCORING.md](docs/legacy/ALIGNMENT_SCORING.md) - **Historical sentence-level alignment scores guide**
+- [docs/legacy/CLAUDE.md](docs/legacy/CLAUDE.md) - Historical architecture and porting guide
+- [docs/legacy/DOCUMENTATION.md](docs/legacy/DOCUMENTATION.md) - Historical documentation index
 
 ### Reference
-- [TEST_REPORT.md](TEST_REPORT.md) - Test results and coverage
-- [PORTING_STATUS.md](PORTING_STATUS.md) - Java → Python mapping
+- [docs/legacy/TEST_REPORT.md](docs/legacy/TEST_REPORT.md) - Historical test results and coverage
+- [docs/legacy/PORTING_STATUS.md](docs/legacy/PORTING_STATUS.md) - Java -> Python mapping
 - `../BhaashikAlignmentAPI/` - Original Java library
 
 ### Environment Files
-- `environment.yml` - Modern GPUs (CUDA 12.x, PyTorch 2.9+)
-- `environment-legacy-gpu.yml` - **Legacy GPUs with complete CLI documentation** (CUDA 11.7, PyTorch 1.13)
+- `config/current/environment.yml` - Current full Conda environment
+- `config/current/environment-minimal.yml` - Current minimal Conda environment
+- `config/legacy/environment-legacy-gpu.yml` - Legacy GPU environment context
+- `config/legacy/requirements*.txt` - Legacy pip requirements retained for transition only
 
 ## Requirements
 
@@ -403,11 +406,18 @@ BhaashikPyAlign/
 ├── src/
 │   ├── bhaashik/                   # Canonical namespace package
 │   │   └── align/                  # Canonical public API
-│   ├── bhaashik_py_align/          # Legacy compatibility package
-│   │   ├── dto/datastr/            # Core data structures
-│   │   └── utils/                  # Utility classes
+│   ├── bhaashik_py_align/          # Thin legacy compatibility shim
 │   ├── bhaashik_align/             # Older compatibility alias
-│   └── bhaashik_pyalign/           # Normalized flat compatibility alias
+│   ├── bhaashik_pyalign/           # Normalized flat compatibility alias
+│   └── legacy/
+│       └── bhaashik_py_align/      # Legacy implementation during migration
+├── config/
+│   ├── current/                    # Current Conda environment manifests
+│   └── legacy/                     # Legacy requirements/env manifests
+├── scripts/
+│   └── current/                    # Current standalone workflow scripts
+├── packaging/
+│   └── legacy/                     # Old setup.py/Dockerfile context
 ├── notebooks/                      # Jupyter tutorials
 │   ├── BhaashikPyAlign_API_Tutorial.ipynb
 │   ├── BhaashikPyAlign_AutoAlign_Tutorial.ipynb
@@ -417,9 +427,11 @@ BhaashikPyAlign/
 │   └── awesome_align_example.py
 ├── tests/                          # Test suite
 │   └── test_basic.py
-└── docs/                           # Current docs plus legacy context
-    ├── ROOT-CLASSIFICATION.md
-    └── legacy/                     # Historical notes, handoffs, audits
+├── docs/                           # Current docs plus legacy context
+│   ├── current/                    # Current install/dependency docs
+│   ├── ROOT-CLASSIFICATION.md
+│   └── legacy/                     # Historical notes, handoffs, audits
+└── scratch/                        # Local-only retained scratch material
 ```
 
 ## License

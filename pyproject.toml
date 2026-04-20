@@ -3,8 +3,8 @@ requires      = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 # ---------------------------------------------------------------------------
-# Project metadata — kept in sync with setup.py.
-# setup.py is retained for backward compatibility with legacy tooling.
+# Project metadata. The old setup.py is retained under packaging/legacy/ for
+# historical context; pyproject.toml is the canonical packaging entry point.
 # ---------------------------------------------------------------------------
 [project]
 name            = "bhaashik-align"
@@ -72,15 +72,15 @@ bhaashik-pyalign = "bhaashik.align.cli:main"
 bhaashik-py-align = "bhaashik.align.cli:main"
 
 # ---------------------------------------------------------------------------
-# Package discovery — same as find_packages() in setup.py but explicit.
-# Excludes tests so the test suite is not installed as a package.
+# Package discovery. Excludes tests so the test suite is not installed as a
+# package, while preserving legacy import shims during the namespace migration.
 # ---------------------------------------------------------------------------
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where   = ["src"]
-include = ["bhaashik*", "bhaashik_py_align*", "bhaashik_pyalign*", "bhaashik_align*"]
+include = ["bhaashik*", "bhaashik_py_align*", "bhaashik_pyalign*", "bhaashik_align*", "legacy*"]
 exclude = ["tests*"]
 
 # ---------------------------------------------------------------------------

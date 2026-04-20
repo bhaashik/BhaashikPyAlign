@@ -12,5 +12,6 @@ dist/
 htmlcov/
 tmp/
 output/
+scratch/
 alignment_log.txt
 *.pyc
