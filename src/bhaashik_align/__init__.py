@@ -2,13 +2,20 @@ from __future__ import annotations
 
 from importlib import import_module
 from pathlib import Path
+from warnings import warn
 
 __all__: list[str] = []
 __author__ = "Bhaashik Team"
 __version__ = "0.5.0"
 
+warn(
+    "Importing 'bhaashik_align' is deprecated; use 'bhaashik.align' instead.",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 _package_dir = Path(__file__).resolve().parent
-_legacy_package_dir = _package_dir.parent / "bhaashik_py_align"
+_legacy_package_dir = _package_dir.parent / "legacy" / "bhaashik_py_align"
 __path__ = [str(_package_dir), str(_legacy_package_dir)]
 
 
