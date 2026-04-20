@@ -15,7 +15,7 @@ Example host wiring:
 ```bash
 export DCE_PLUGIN_APPS="bhaashik_py_align.django_bridge"
 export DCE_PLUGIN_URLS="tools/align=bhaashik_py_align.django_bridge.urls"
-export PYTHONPATH="../BhaashikPyAlign${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="../BhaashikPyAlign/src${PYTHONPATH:+:$PYTHONPATH}"
 python manage.py runserver
 ```
 
@@ -28,4 +28,3 @@ This bridge exposes:
 
 Desktop wrapping remains a `BhaashikPyClient` responsibility. The Django host
 is for web aggregation; the desktop shell should keep going through PyClient.
-

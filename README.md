@@ -25,7 +25,7 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 - ✅ **CoNLL-U format support**
 - ✅ **UD annotation transfer engine**
 
-See [TEST_REPORT.md](TEST_REPORT.md) for test results.
+See [docs/legacy/TEST_REPORT.md](docs/legacy/TEST_REPORT.md) for historical test results.
 
 See [docs/ROOT-CLASSIFICATION.md](docs/ROOT-CLASSIFICATION.md) for the current
 root classification and compatibility split.
@@ -400,18 +400,14 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ```
 BhaashikPyAlign/
-├── bhaashik/                       # Canonical namespace package
-│   └── align/                     # Canonical public API
-├── bhaashik_py_align/              # Legacy compatibility package
-│   ├── dto/datastr/                # Core data structures
-│   │   ├── alignment_data_structure.py
-│   │   ├── word_aligned_sentence_string_pair.py
-│   │   ├── gizappa3_final_file.py
-│   │   ├── pair.py
-│   │   └── utils/functions/        # Function abstractions
-│   └── utils/                      # Utility classes
-│       ├── gizapp_utils.py         # GDFA symmetrization
-│       └── awesome_align_wrapper.py # Neural alignment
+├── src/
+│   ├── bhaashik/                   # Canonical namespace package
+│   │   └── align/                  # Canonical public API
+│   ├── bhaashik_py_align/          # Legacy compatibility package
+│   │   ├── dto/datastr/            # Core data structures
+│   │   └── utils/                  # Utility classes
+│   ├── bhaashik_align/             # Older compatibility alias
+│   └── bhaashik_pyalign/           # Normalized flat compatibility alias
 ├── notebooks/                      # Jupyter tutorials
 │   ├── BhaashikPyAlign_API_Tutorial.ipynb
 │   ├── BhaashikPyAlign_AutoAlign_Tutorial.ipynb
@@ -421,11 +417,9 @@ BhaashikPyAlign/
 │   └── awesome_align_example.py
 ├── tests/                          # Test suite
 │   └── test_basic.py
-└── docs/                           # Documentation
-    ├── README.md
-    ├── CLAUDE.md
-    ├── AWESOME_ALIGN_INTEGRATION.md
-    └── ... (11 markdown files total)
+└── docs/                           # Current docs plus legacy context
+    ├── ROOT-CLASSIFICATION.md
+    └── legacy/                     # Historical notes, handoffs, audits
 ```
 
 ## License

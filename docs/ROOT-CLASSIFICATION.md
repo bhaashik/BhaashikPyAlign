@@ -11,6 +11,10 @@ PyAlign is an active alignment library, so the current shape is already mostly
 usable. The consolidation work here is primarily about naming clarity and
 current-vs-legacy separation.
 
+The package code has now been moved to the standard `src/` layout. Running from
+an editable checkout should therefore use either `pip install -e .` or
+`PYTHONPATH=src`.
+
 ## Current Supported Roots
 
 These roots belong to the current supported PyAlign surface:
@@ -28,6 +32,8 @@ These roots belong to the current supported PyAlign surface:
 - `input/`
   - sample alignment inputs used by examples and tests
 - `README.md`
+- `INSTALL.md`
+- `DEPENDENCIES.md`
 - `pyproject.toml`
 - `setup.py`
 - `LICENSE`
@@ -52,24 +58,9 @@ they are not the long-term canonical surface:
 - `environment.yml`
 - `environment-minimal.yml`
 - `environment-legacy-gpu.yml`
-- `CLAUDE.md`
-- `ALIGNMENT_SCORING.md`
-- `AWESOME_ALIGN_INTEGRATION.md`
-- `BERT_MODEL_SUPPORT.md`
-- `DEPENDENCIES.md`
-- `DOCUMENTATION.md`
-- `HANDOFF.md`
-- `INSTALL.md`
-- `INSTALL-LEGACY-GPU.md`
-- `INTEGRATION_COMPLETE.md`
-- `INTEGRATION_PLAN.md`
-- `LOGGING_GUIDE.md`
-- `PORTING_STATUS.md`
-- `SESSION_COMPLETE.md`
-- `SESSION_NOTES.md`
-- `TEST_REPORT.md`
-- `USAGE.md`
-- `VERIFIED.md`
+- `docs/legacy/`
+  - historical integration notes, handoff material, session notes, old test
+    reports, and retained implementation context
 
 ## Local-Only And Scratch Material
 
@@ -115,4 +106,3 @@ The next cleanup steps for this repo are:
 2. keep the compatibility namespaces isolated and warning-enabled
 3. treat the old dependency files and environment files as transition support
 4. keep build and output artifacts out of the current product surface
-

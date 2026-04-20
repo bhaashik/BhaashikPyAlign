@@ -53,6 +53,10 @@ docs = [
     "sphinx-rtd-theme>=2.0.0",
     "sphinx-argparse>=0.4.0",
 ]
+# Note: --aligner transformer also requires the bilingual-embeddings package,
+# which is not on PyPI.  Install from source before using that backend:
+#   pip install -e /path/to/BilingualEmbeddings
+# No pip extra is needed — the import is done lazily at runtime.
 all = [
     "bhaashik-align[neural,indic,dev,docs]",
 ]
@@ -71,8 +75,11 @@ bhaashik-py-align = "bhaashik.align.cli:main"
 # Package discovery — same as find_packages() in setup.py but explicit.
 # Excludes tests so the test suite is not installed as a package.
 # ---------------------------------------------------------------------------
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
-where   = ["."]
+where   = ["src"]
 include = ["bhaashik*", "bhaashik_py_align*", "bhaashik_pyalign*", "bhaashik_align*"]
 exclude = ["tests*"]
 

@@ -1,6 +1,7 @@
 .claude/
 .codex
 .coverage
+.idea/
 .pytest_cache/
 .ruff_cache/
 __pycache__/
@@ -11,4 +12,5 @@ dist/
 htmlcov/
 tmp/
 output/
+alignment_log.txt
 *.pyc

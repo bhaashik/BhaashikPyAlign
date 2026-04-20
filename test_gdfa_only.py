@@ -6,7 +6,11 @@ Test script to run only GDFA symmetrization using existing alignment files.
 import sys
 from pathlib import Path
 from typing import List, Tuple, Dict
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except ImportError:  # pragma: no cover - exercised only in minimal envs
+    def tqdm(iterable, **_kwargs):
+        return iterable
 
 from bhaashik.align import (
     GIZAPPA3FinalFile,
