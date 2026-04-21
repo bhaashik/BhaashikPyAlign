@@ -21,14 +21,15 @@ def _setup_ssf_api_import():
         import bhaashik_ssf
         return True
     except ImportError:
-        # Try to find BhaashikSSFPyAPI in parent directory
+        # File is at src/legacy/bhaashik_py_align/utils/treebank_loader.py
+        # Go up 5 levels to reach the Bhaashik-Projects-Shortlist parent
         current_dir = Path(__file__).resolve().parent
-        bhaashik_root = current_dir.parent.parent.parent
-        ssf_api_path = bhaashik_root / "BhaashikSSFPyAPI"
+        shortlist_dir = current_dir.parents[4]  # .../Bhaashik-Projects-Shortlist/
+        ssf_api_src = shortlist_dir / "BhaashikSSFPyAPI" / "src"
 
-        if ssf_api_path.exists():
-            sys.path.insert(0, str(ssf_api_path))
-            logger.info(f"Added BhaashikSSFPyAPI to path: {ssf_api_path}")
+        if ssf_api_src.exists():
+            sys.path.insert(0, str(ssf_api_src))
+            logger.info(f"Added BhaashikSSFPyAPI to path: {ssf_api_src}")
             try:
                 import bhaashik_ssf
                 return True
@@ -36,7 +37,7 @@ def _setup_ssf_api_import():
                 logger.error(f"Failed to import bhaashik_ssf after adding to path: {e}")
                 return False
         else:
-            logger.error(f"BhaashikSSFPyAPI not found at: {ssf_api_path}")
+            logger.error(f"BhaashikSSFPyAPI not found at: {ssf_api_src}")
             return False
 
 

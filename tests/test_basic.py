@@ -18,13 +18,13 @@ from bhaashik.align import (
 )
 
 # Use the old API from align_pipeline (handles tokenization internally)
-from bhaashik.align.align.word.align_pipeline import (
+from bhaashik.align.api.pipeline import (
     WordAlignmentModel,
     WordAligner,
     FileWordAligner,
     DirectoryWordAligner,
 )
-from bhaashik.align.align.word.tokenizer import WordTokenizer, TokenizerChoice
+from bhaashik.align.preprocess.tokenizer import WordTokenizer, TokenizerChoice
 
 
 class TestWordAlignedSentenceStringPair:

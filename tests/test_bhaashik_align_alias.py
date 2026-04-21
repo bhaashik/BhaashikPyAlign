@@ -10,8 +10,8 @@ from bhaashik.align import __path__, __version__
 def test_bhaashik_align_namespace_alias_package_and_submodule_resolution() -> None:
     assert __version__
     assert __path__
-    assert find_spec("bhaashik.align.align") is not None
-    assert find_spec("bhaashik.align.dto") is not None
+    assert find_spec("bhaashik.align.api") is not None
+    assert find_spec("bhaashik.align.core") is not None
 
 
 def test_bhaashik_pyalign_flat_alias_imports() -> None:

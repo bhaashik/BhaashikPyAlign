@@ -1,4 +1,4 @@
-from bhaashik_py_align.django_bridge.payloads import (
+from bhaashik.align.web.django.payloads import (
     build_bridge_home_payload,
     build_bridge_page_context,
     build_corpus_preview_payload,
@@ -9,7 +9,7 @@ from bhaashik_py_align.django_bridge.payloads import (
 def test_align_django_bridge_home_payload_exposes_bridge_metadata() -> None:
     payload = build_bridge_home_payload()
 
-    assert payload["bridge"] == "bhaashik_py_align.django_bridge"
+    assert payload["bridge"] == "bhaashik.align.web.django"
     assert payload["web_host_role"] == "DjangoCoreExtensibleProject"
     assert payload["desktop_wrapper_owner"] == "BhaashikPyClient"
     assert "sample_assets" in payload
@@ -33,7 +33,7 @@ def test_align_django_bridge_corpus_preview_payload_is_structured() -> None:
 def test_align_django_bridge_page_context_is_structured() -> None:
     context = build_bridge_page_context()
 
-    assert context["bridge"]["bridge"] == "bhaashik_py_align.django_bridge"
+    assert context["bridge"]["bridge"] == "bhaashik.align.web.django"
     assert "sample_alignment" in context
     assert "corpus_preview" in context
     assert "routes" in context
