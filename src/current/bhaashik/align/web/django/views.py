@@ -14,7 +14,7 @@ from bhaashik.align.web.django.payloads import (
 def bridge_dashboard(request):
     return render(
         request,
-        "bhaashik_py_align/django_bridge/dashboard.html",
+        "bhaashik/align/web/django/dashboard.html",
         build_bridge_page_context(),
     )
 

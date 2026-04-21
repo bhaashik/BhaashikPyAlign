@@ -2,7 +2,7 @@
 # Create with: conda env create -f environment-minimal.yml
 # This is a lightweight installation without PyTorch/transformers (~100MB vs ~3GB)
 
-name: bhaashik_py_align
+name: bhaashik-pyalign
 channels:
   - defaults
   - conda-forge

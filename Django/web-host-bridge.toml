@@ -1,8 +1,8 @@
 [host]
 repository = "../DjangoCoreExtensibleProject"
 role = "plugin-web-surface"
-plugin_app = "bhaashik_py_align.django_bridge"
-plugin_urls = "bhaashik_py_align.django_bridge.urls"
+plugin_app = "bhaashik.align.web.django"
+plugin_urls = "bhaashik.align.web.django.urls"
 mount_prefix = "tools/align"
 
 [desktop]

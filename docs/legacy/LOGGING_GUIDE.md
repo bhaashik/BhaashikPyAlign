@@ -1,3 +1,7 @@
+> **Legacy reference** — Import paths in this document use `bhaashik_py_align` which is
+> deprecated. The canonical path is `bhaashik.align`. All examples still work via the
+> compatibility shim but should be migrated.
+
 # Logging Guide for BhaashikPyAlign
 
 This guide explains how to use the logging features to debug and monitor alignment operations.

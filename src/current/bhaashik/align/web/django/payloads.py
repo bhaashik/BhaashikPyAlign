@@ -13,9 +13,9 @@ _DJANGO_BRIDGE = _REPO_ROOT / "Django" / "web-host-bridge.toml"
 
 def _core_import_status() -> tuple[bool, str]:
     try:
-        from bhaashik_py_align import ALIGN_CLI_AVAILABLE, CORE_API_AVAILABLE, CORE_API_IMPORT_ERROR  # type: ignore
+        from bhaashik.align import ALIGN_CLI_AVAILABLE, CORE_API_AVAILABLE, CORE_API_IMPORT_ERROR
 
-        detail = f"bhaashik_py_align import ok (core_api_available={CORE_API_AVAILABLE}, cli_available={ALIGN_CLI_AVAILABLE})"
+        detail = f"bhaashik.align import ok (core_api_available={CORE_API_AVAILABLE}, cli_available={ALIGN_CLI_AVAILABLE})"
         if not CORE_API_AVAILABLE and CORE_API_IMPORT_ERROR:
             detail = f"{detail}; core_api_import_error={CORE_API_IMPORT_ERROR}"
         return True, detail

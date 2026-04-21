@@ -6,16 +6,16 @@ library itself.
 
 Current plugin app:
 
-- app: `bhaashik_py_align.django_bridge`
-- urls: `bhaashik_py_align.django_bridge.urls`
+- app: `bhaashik.align.web.django`
+- urls: `bhaashik.align.web.django.urls`
 - recommended mount prefix: `tools/align`
 
 Example host wiring:
 
 ```bash
-export DCE_PLUGIN_APPS="bhaashik_py_align.django_bridge"
-export DCE_PLUGIN_URLS="tools/align=bhaashik_py_align.django_bridge.urls"
-export PYTHONPATH="../BhaashikPyAlign/src${PYTHONPATH:+:$PYTHONPATH}"
+export DCE_PLUGIN_APPS="bhaashik.align.web.django"
+export DCE_PLUGIN_URLS="tools/align=bhaashik.align.web.django.urls"
+export PYTHONPATH="../BhaashikPyAlign/src/current:../BhaashikPyAlign/src/legacy${PYTHONPATH:+:$PYTHONPATH}"
 python manage.py runserver
 ```
 
