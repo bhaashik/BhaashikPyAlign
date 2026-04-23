@@ -52,23 +52,22 @@ Sub-commands: `tokenize`, `sentence`, `file`, `dir`
 
 ```
 src/
-  current/                           ← setuptools root ("" = "src/current")
-    bhaashik/
-      __init__.py                    ← pkgutil.extend_path namespace package
-      align/                         ← canonical implementation (import from here)
-        core/         ds, block, pair, align_pair, hash_map, pair_factory, pair_meta
-        formats/      giza.py (GIZAPPA3FinalFile + GIZAPPUtils merged), conllu/
-        transfer/     config, strategy, heuristic
-        utils/        files, scorer, refiner, heuristics, treebank, ssf
-        backends/     awesome, fast, transformers, bilingual (all optional)
-        preprocess/   tokenizer (Tokenizer + WordTokenizer), preprocessor
-        api/          model, aligner, file_aligner, dir_aligner, pipeline, cli
-        web/django/   apps, payloads, views, urls
-        cli.py        → api/cli:main
-        __main__.py   guarded by __name__ == "__main__"
-    bhaashik_py_align/               ← shim, deprecated warning → bhaashik.align
-    bhaashik_pyalign/                ← shim, deprecated warning → bhaashik.align
-    bhaashik_align/                  ← shim, deprecated warning → bhaashik.align
+  bhaashik/
+    __init__.py                    ← pkgutil.extend_path namespace package
+    align/                         ← canonical implementation (import from here)
+      core/         ds, block, pair, align_pair, hash_map, pair_factory, pair_meta
+      formats/      giza.py (GIZAPPA3FinalFile + GIZAPPUtils merged), conllu/
+      transfer/     config, strategy, heuristic
+      utils/        files, scorer, refiner, heuristics, treebank, ssf
+      backends/     awesome, fast, transformers, bilingual (all optional)
+      preprocess/   tokenizer (Tokenizer + WordTokenizer), preprocessor
+      api/          model, aligner, file_aligner, dir_aligner, pipeline, cli
+      web/django/   apps, payloads, views, urls
+      cli.py        → api/cli:main
+      __main__.py   guarded by __name__ == "__main__"
+  bhaashik_py_align/               ← shim, deprecated warning → bhaashik.align
+  bhaashik_pyalign/                ← shim, deprecated warning → bhaashik.align
+  bhaashik_align/                  ← shim, deprecated warning → bhaashik.align
   legacy/
     bhaashik_py_align/               ← legacy shim; __init__.py re-exports bhaashik.align
       dto/datastr/                   ← legacy source files (kept for deep backward compat)
@@ -81,7 +80,9 @@ src/
 
 ### setuptools configuration
 
-`pyproject.toml` uses `package-dir = {"" = "src/current"}` with `packages.find.where = ["src/current", "src/legacy"]`. Pytest `pythonpath = ["src/current", "src/legacy"]` ensures both roots are on the path during tests.
+`pyproject.toml` uses `package-dir = {"" = "src"}` with
+`packages.find.where = ["src", "src/legacy"]`. Pytest `pythonpath = ["src",
+"src/legacy"]` ensures both roots are on the path during tests.
 
 ### Core data flow
 

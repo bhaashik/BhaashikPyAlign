@@ -76,15 +76,15 @@ bhaashik-py-align = "bhaashik.align.cli:main"
 # package, while preserving legacy import shims during the namespace migration.
 # ---------------------------------------------------------------------------
 [tool.setuptools]
-package-dir = {"" = "src/current"}
+package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
-where   = ["src/current", "src/legacy"]
+where   = ["src", "src/legacy"]
 include = ["bhaashik*", "bhaashik_py_align*", "bhaashik_align*", "bhaashik_pyalign*"]
 exclude = ["tests*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src/current", "src/legacy"]
+pythonpath = ["src", "src/legacy"]
 
 # ---------------------------------------------------------------------------
 # Tool configuration

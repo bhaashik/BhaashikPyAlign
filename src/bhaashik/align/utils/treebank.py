@@ -21,7 +21,7 @@ def _setup_ssf_api_import():
         import bhaashik_ssf
         return True
     except ImportError:
-        # File is at src/current/bhaashik/align/utils/treebank.py
+        # File is at src/bhaashik/align/utils/treebank.py
         # Go up 6 levels to reach the Bhaashik-Projects-Shortlist parent
         current_dir = Path(__file__).resolve().parent
         shortlist_dir = current_dir.parents[5]  # .../Bhaashik-Projects-Shortlist/

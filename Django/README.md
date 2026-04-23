@@ -15,7 +15,7 @@ Example host wiring:
 ```bash
 export DCE_PLUGIN_APPS="bhaashik.align.web.django"
 export DCE_PLUGIN_URLS="tools/align=bhaashik.align.web.django.urls"
-export PYTHONPATH="../BhaashikPyAlign/src/current:../BhaashikPyAlign/src/legacy${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="../BhaashikPyAlign/src:../BhaashikPyAlign/src/legacy${PYTHONPATH:+:$PYTHONPATH}"
 python manage.py runserver
 ```
 
