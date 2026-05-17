@@ -335,6 +335,13 @@ class WordAlignmentCLI:
         p_refine.add_argument("--src-treebank", help="Source language treebank file (SSF format)")
         p_refine.add_argument("--tgt-treebank", help="Target language treebank file (SSF format)")
         p_refine.add_argument(
+            "--ssf-api-path",
+            help=(
+                "Path to BhaashikSSFPyAPI source/package root. If omitted, "
+                "uses BHAASHIK_SSF_API_PATH, installed bhaashik_ssf, or a sibling checkout."
+            ),
+        )
+        p_refine.add_argument(
             "--heuristics",
             default="chunk_boundary,head_dependent,postposition,compound",
             help="Comma-separated list of heuristics to apply (default: all)",
@@ -611,16 +618,24 @@ class WordAlignmentCLI:
                 logger.error(f"Local-group refinement failed: {exc}", exc_info=True)
                 return 1
 
-        from bhaashik.align import AlignmentRefiner, SentenceMatchingStrategy, is_ssf_available
+        from bhaashik.align.utils.treebank import (
+            configure_ssf_api_path,
+            is_ssf_available,
+        )
+        from bhaashik.align import AlignmentRefiner, SentenceMatchingStrategy
 
         # Check SSF availability for treebank refinement.
+        if args.ssf_api_path:
+            configure_ssf_api_path(args.ssf_api_path)
+
         if not is_ssf_available():
             print(
                 "Error: BhaashikSSFPyAPI not available. Cannot use SSF treebank refinement.",
                 file=sys.stderr,
             )
             print(
-                "Please ensure BhaashikSSFPyAPI is installed or available in the parent directory.",
+                "Install bhaashik_ssf, set BHAASHIK_SSF_API_PATH, pass --ssf-api-path, "
+                "or place BhaashikSSFPyAPI beside this project.",
                 file=sys.stderr,
             )
             return 1

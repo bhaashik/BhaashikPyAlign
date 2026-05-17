@@ -6,6 +6,7 @@ sentence matching strategies.
 """
 
 import logging
+import os
 import sys
 from enum import Enum
 from pathlib import Path
@@ -14,35 +15,78 @@ from typing import Dict, List, Optional, Union
 logger = logging.getLogger(__name__)
 
 
+SSF_API_ENV_VAR = "BHAASHIK_SSF_API_PATH"
+
+
+def _candidate_ssf_api_paths(explicit_path: Optional[Union[str, Path]] = None) -> List[Path]:
+    """Return candidate BhaashikSSFPyAPI source/package paths."""
+    candidates: List[Path] = []
+
+    if explicit_path:
+        candidates.append(Path(explicit_path).expanduser())
+
+    env_path = os.getenv(SSF_API_ENV_VAR)
+    if env_path:
+        candidates.append(Path(env_path).expanduser())
+
+    current_dir = Path(__file__).resolve().parent
+    for parent in current_dir.parents:
+        candidates.append(parent / "BhaashikSSFPyAPI" / "src")
+        candidates.append(parent / "BhaashikSSFPyAPI")
+
+    unique_candidates: List[Path] = []
+    seen: set[Path] = set()
+    for candidate in candidates:
+        resolved = candidate.resolve() if candidate.exists() else candidate
+        if resolved not in seen:
+            unique_candidates.append(candidate)
+            seen.add(resolved)
+
+    return unique_candidates
+
+
+def _try_import_ssf_from_path(path: Path) -> bool:
+    """Add a candidate path to sys.path and try importing bhaashik_ssf."""
+    candidate = path / "src" if (path / "src").exists() else path
+    if not candidate.exists():
+        return False
+
+    sys.path.insert(0, str(candidate))
+    logger.info(f"Added BhaashikSSFPyAPI candidate to path: {candidate}")
+    try:
+        import bhaashik
+        from pkgutil import extend_path
+
+        bhaashik.__path__ = extend_path(bhaashik.__path__, bhaashik.__name__)
+        import bhaashik_ssf
+
+        return True
+    except ImportError as exc:
+        logger.debug(f"Failed to import bhaashik_ssf from {candidate}: {exc}")
+        try:
+            sys.path.remove(str(candidate))
+        except ValueError:
+            pass
+        return False
+
+
 # Add BhaashikSSFPyAPI to path if not already available
-def _setup_ssf_api_import():
+def _setup_ssf_api_import(explicit_path: Optional[Union[str, Path]] = None) -> bool:
     """Add BhaashikSSFPyAPI to Python path if needed."""
+    for path in _candidate_ssf_api_paths(explicit_path):
+        if _try_import_ssf_from_path(path):
+            return True
+
     try:
         import bhaashik_ssf
         return True
     except ImportError:
-        # File is at src/bhaashik/align/utils/treebank.py
-        # Go up 6 levels to reach the Bhaashik-Projects-Shortlist parent
-        current_dir = Path(__file__).resolve().parent
-        shortlist_dir = current_dir.parents[5]  # .../Bhaashik-Projects-Shortlist/
-        ssf_api_src = shortlist_dir / "BhaashikSSFPyAPI" / "src"
-
-        if ssf_api_src.exists():
-            sys.path.insert(0, str(ssf_api_src))
-            logger.info(f"Added BhaashikSSFPyAPI to path: {ssf_api_src}")
-            try:
-                # Extend bhaashik namespace so bhaashik.ssf is resolvable
-                import bhaashik
-                from pkgutil import extend_path
-                bhaashik.__path__ = extend_path(bhaashik.__path__, bhaashik.__name__)
-                import bhaashik_ssf
-                return True
-            except ImportError as e:
-                logger.error(f"Failed to import bhaashik_ssf after adding to path: {e}")
-                return False
-        else:
-            logger.error(f"BhaashikSSFPyAPI not found at: {ssf_api_src}")
-            return False
+        logger.info(
+            "BhaashikSSFPyAPI not found. Install bhaashik_ssf, set %s, "
+            "pass --ssf-api-path, or place BhaashikSSFPyAPI beside this project.",
+            SSF_API_ENV_VAR,
+        )
+        return False
 
 
 # Try to import SSF API
@@ -323,6 +367,25 @@ class TreebankLoader:
             .build()
 
         return root
+
+
+def configure_ssf_api_path(path: Union[str, Path]) -> bool:
+    """Configure an explicit BhaashikSSFPyAPI path at runtime."""
+    global _SSF_AVAILABLE, SSFReader, SSFNode, SSFParseException
+
+    _SSF_AVAILABLE = _setup_ssf_api_import(path)
+    if _SSF_AVAILABLE:
+        from bhaashik_ssf import (
+            SSFReader as _SSFReader,
+            SSFNode as _SSFNode,
+            SSFParseException as _SSFParseException,
+        )
+
+        SSFReader = _SSFReader
+        SSFNode = _SSFNode
+        SSFParseException = _SSFParseException
+
+    return _SSF_AVAILABLE
 
 
 def is_ssf_available() -> bool:
