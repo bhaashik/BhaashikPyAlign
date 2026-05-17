@@ -21,6 +21,7 @@ from awesome_align import modeling
 
 from ..core.align_pair import WordAlignedSentenceStringPair
 from ..utils.scorer import AlignmentScorer
+from .device import assert_torch_device_usable
 
 
 class AwesomeAlignWrapper:
@@ -70,6 +71,7 @@ class AwesomeAlignWrapper:
             self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         else:
             self.device = torch.device(device)
+        assert_torch_device_usable(torch, self.device)
 
         # Alignment parameters
         self.align_layer = align_layer
