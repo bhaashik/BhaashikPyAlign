@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -36,6 +37,7 @@ FILE_MARKER_PREFIX = "<<<BHAASHIK_ALIGN_FILE_BOUNDARY_91D4C0BA::"
 MARKER_SUFFIX = "::BHAASHIK_ALIGN_BOUNDARY>>>"
 ALIGNER_CHOICES = ("awesome", "fast", "transformer")
 TOKENIZER_CHOICES = ("indicnlp", "whitespace", "none")
+SSF_API_ENV_VAR = "BHAASHIK_SSF_API_PATH"
 
 LANGUAGE_ALIASES: dict[str, tuple[str, ...]] = {
     "hin": ("hin", "hi", "hindi"),
@@ -741,6 +743,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--missing", choices=["skip", "error"], default="skip")
     parser.add_argument("--allow-length-mismatch", action="store_true")
     parser.add_argument("--encoding", default="utf-8")
+    parser.add_argument(
+        "--ssf-api-path",
+        help=(
+            "Path to BhaashikSSFPyAPI source/package root. Stored in "
+            "BHAASHIK_SSF_API_PATH for SSF-aware refinement code."
+        ),
+    )
     parser.add_argument("--concat-only", action="store_true")
     parser.add_argument("--tokenize-only", action="store_true")
     parser.add_argument(
@@ -775,6 +784,15 @@ def run(args: argparse.Namespace) -> int:
     concat_root = Path(args.concat_root)
     output_root = Path(args.output_root)
     strict = not args.allow_length_mismatch
+
+    if args.ssf_api_path:
+        ssf_api_path = Path(args.ssf_api_path).expanduser()
+        os.environ[SSF_API_ENV_VAR] = str(ssf_api_path)
+        if not ssf_api_path.exists():
+            print(
+                f"[warn] --ssf-api-path does not exist: {ssf_api_path}",
+                file=sys.stderr,
+            )
 
     selected_pairs = list(iter_selected_pairs(args))
     if not selected_pairs:

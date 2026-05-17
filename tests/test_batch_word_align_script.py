@@ -127,3 +127,25 @@ def test_language_name_pair_normalizes_to_iso3():
     assert pair.src == "hin"
     assert pair.tgt == "bho"
     assert "hindi-bhojpuri" in module.candidate_pair_dir_names(pair)
+
+
+def test_batch_parser_accepts_ssf_api_path(tmp_path: Path):
+    module = _load_batch_script()
+    parser = module.build_parser()
+
+    args = parser.parse_args(
+        [
+            "--data-root",
+            str(tmp_path / "data"),
+            "--concat-root",
+            str(tmp_path / "concat"),
+            "--output-root",
+            str(tmp_path / "out"),
+            "--ssf-api-path",
+            str(tmp_path / "BhaashikSSFPyAPI"),
+            "--pairs",
+            "hin-bho",
+        ]
+    )
+
+    assert args.ssf_api_path == str(tmp_path / "BhaashikSSFPyAPI")
