@@ -20,7 +20,7 @@ from awesome_align.tokenization_bert import BertTokenizer
 from awesome_align import modeling
 
 from ..core.align_pair import WordAlignedSentenceStringPair
-from .alignment_scorer import AlignmentScorer
+from ..utils.scorer import AlignmentScorer
 
 
 class AwesomeAlignWrapper:

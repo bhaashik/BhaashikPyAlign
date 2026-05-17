@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from bhaashik.align.api import aligner as aligner_module
@@ -20,3 +22,15 @@ def test_missing_awesome_backend_raises_actionable_error(monkeypatch):
     assert "awesome-align backend is not available" in message
     assert "awesome-align, torch, and transformers" in message
     assert "No module named 'awesome_align'" in message
+
+
+def test_neural_backends_import_shared_scorer_from_utils():
+    aligner_path = Path(aligner_module.__file__)
+    project_root = aligner_path.parents[4]
+    for relative_path in [
+        "src/bhaashik/align/backends/awesome.py",
+        "src/bhaashik/align/backends/transformers.py",
+    ]:
+        text = (project_root / relative_path).read_text(encoding="utf-8")
+        assert "from ..utils.scorer import AlignmentScorer" in text
+        assert "from .alignment_scorer import AlignmentScorer" not in text
