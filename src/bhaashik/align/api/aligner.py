@@ -9,6 +9,8 @@ import os
 from typing import Iterable, Optional, Tuple
 
 from bhaashik.align import (
+    AWESOME_ALIGN_IMPORT_ERROR,
+    FAST_ALIGN_IMPORT_ERROR,
     AwesomeAlignWrapper,
     FastAlignWrapper,
     GIZAPPUtils,
@@ -33,6 +35,17 @@ AWESOME_ALIGN_SUPPORTED_MODELS = {
     "bert-base-finnish-cased-v1", "bert-base-finnish-uncased-v1",
     "bert-base-dutch-cased",
 }
+
+
+def _backend_unavailable_message(
+    backend_name: str,
+    install_hint: str,
+    import_error: str,
+) -> str:
+    message = f"{backend_name} backend is not available. {install_hint}"
+    if import_error:
+        message = f"{message} Original import error: {import_error}"
+    return message
 
 
 def _create_symmetrized_pair(
@@ -149,6 +162,18 @@ class WordAligner:
             logger.info("Alignment scoring: disabled")
 
         if model == WordAlignmentModel.AWESOME_ALIGN:
+            if AwesomeAlignWrapper is None:
+                raise ImportError(
+                    _backend_unavailable_message(
+                        "awesome-align",
+                        (
+                            "Install the GPU environment from "
+                            "config/current/environment-gpu.yml or install "
+                            "awesome-align, torch, and transformers in this environment."
+                        ),
+                        AWESOME_ALIGN_IMPORT_ERROR,
+                    )
+                )
             # Check if model is supported by awesome-align
             if awesome_model in AWESOME_ALIGN_SUPPORTED_MODELS:
                 # Use native awesome-align
@@ -195,6 +220,14 @@ class WordAligner:
                     logger.error(f"Failed to initialize Transformers aligner: {e}", exc_info=True)
                     raise
         elif model == WordAlignmentModel.FAST_ALIGN:
+            if FastAlignWrapper is None:
+                raise ImportError(
+                    _backend_unavailable_message(
+                        "fast_align",
+                        "Install the fast_align backend dependencies for this environment.",
+                        FAST_ALIGN_IMPORT_ERROR,
+                    )
+                )
             binary_path = fast_align_bin or os.getenv("FAST_ALIGN_BIN", "fast_align")
             logger.debug(f"fast_align config: binary={binary_path}, args={fast_align_args}")
             try:

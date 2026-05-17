@@ -149,3 +149,5 @@ def test_batch_parser_accepts_ssf_api_path(tmp_path: Path):
     )
 
     assert args.ssf_api_path == str(tmp_path / "BhaashikSSFPyAPI")
+    assert args.aligner == "awesome"
+    assert args.awesome_model == "bert-base-multilingual-cased"

@@ -40,16 +40,20 @@ except ImportError as exc:
 try:
     from .backends.awesome import AwesomeAlignWrapper
     AWESOME_ALIGN_AVAILABLE = True
-except ImportError:
+    AWESOME_ALIGN_IMPORT_ERROR = ""
+except ImportError as exc:
     AwesomeAlignWrapper = None
     AWESOME_ALIGN_AVAILABLE = False
+    AWESOME_ALIGN_IMPORT_ERROR = f"{exc.__class__.__name__}: {exc}"
 
 try:
     from .backends.fast import FastAlignWrapper
     FAST_ALIGN_AVAILABLE = True
-except ImportError:
+    FAST_ALIGN_IMPORT_ERROR = ""
+except ImportError as exc:
     FastAlignWrapper = None
     FAST_ALIGN_AVAILABLE = False
+    FAST_ALIGN_IMPORT_ERROR = f"{exc.__class__.__name__}: {exc}"
 
 try:
     from .backends.transformers import TransformersAlignWrapper
