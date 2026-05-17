@@ -287,11 +287,51 @@ class WordAlignmentCLI:
         # Refine command
         p_refine = subparsers.add_parser(
             "refine",
-            help="Refine alignments using UD treebank heuristics",
-            description="Refine existing word alignments using linguistic heuristics from UD treebanks (SSF format)",
+            help="Refine alignments using local-word-group or treebank heuristics",
+            description=(
+                "Refine existing GIZA++ A3.final alignments. Without treebank "
+                "arguments this applies token-level local-word-group heuristics; "
+                "with --src-treebank or --tgt-treebank it uses the SSF treebank refiner."
+            ),
         )
-        p_refine.add_argument("--alignment-file", required=True, help="Input GIZA++ A3.final alignment file")
-        p_refine.add_argument("--output-file", required=True, help="Output refined GIZA++ A3.final file")
+        p_refine.add_argument(
+            "--alignment-file",
+            required=True,
+            help="Input GIZA++ A3.final alignment file",
+        )
+        p_refine.add_argument(
+            "--output-file",
+            required=True,
+            help="Output refined GIZA++ A3.final file",
+        )
+        p_refine.add_argument(
+            "--backward-file",
+            help=(
+                "Optional reverse-direction A3.final file. When provided, "
+                "output-file is a symmetrized A3.final file."
+            ),
+        )
+        p_refine.add_argument(
+            "--src-lang",
+            help="Source language code/name for local-word-group heuristics",
+        )
+        p_refine.add_argument(
+            "--tgt-lang",
+            help="Target language code/name for local-word-group heuristics",
+        )
+        p_refine.add_argument(
+            "--forward-output-file",
+            help="Optional refined forward A3.final output",
+        )
+        p_refine.add_argument(
+            "--backward-output-file",
+            help="Optional refined backward A3.final output",
+        )
+        p_refine.add_argument(
+            "--keep-null-alignments",
+            action="store_true",
+            help="Keep resolved NULL alignments instead of removing them",
+        )
         p_refine.add_argument("--src-treebank", help="Source language treebank file (SSF format)")
         p_refine.add_argument("--tgt-treebank", help="Target language treebank file (SSF format)")
         p_refine.add_argument(
@@ -485,23 +525,9 @@ class WordAlignmentCLI:
 
     def _cmd_refine(self, args) -> int:
         """Handle refine command."""
-        from bhaashik.align import AlignmentRefiner, SentenceMatchingStrategy, is_ssf_available
-
-        # Check SSF availability
-        if not is_ssf_available():
-            print("Error: BhaashikSSFPyAPI not available. Cannot refine alignments without SSF support.", file=sys.stderr)
-            print("Please ensure BhaashikSSFPyAPI is installed or available in the parent directory.", file=sys.stderr)
-            return 1
-
-        # Validate inputs
         alignment_file = Path(args.alignment_file)
         if not alignment_file.exists():
             print(f"Error: Alignment file not found: {alignment_file}", file=sys.stderr)
-            return 1
-
-        # At least one treebank must be provided
-        if not args.src_treebank and not args.tgt_treebank:
-            print("Error: At least one treebank (--src-treebank or --tgt-treebank) must be provided", file=sys.stderr)
             return 1
 
         src_treebank_path = Path(args.src_treebank) if args.src_treebank else None
@@ -516,6 +542,88 @@ class WordAlignmentCLI:
             return 1
 
         output_file = Path(args.output_file)
+
+        # Token-level local-word-group refinement, with optional bidirectional
+        # symmetrization. This is the default path and does not require SSF.
+        if src_treebank_path is None and tgt_treebank_path is None:
+            from bhaashik.align import LocalGroupAlignmentRefiner, refine_bidirectional_files
+
+            try:
+                if args.backward_file:
+                    backward_file = Path(args.backward_file)
+                    if not backward_file.exists():
+                        print(f"Error: Backward file not found: {backward_file}", file=sys.stderr)
+                        return 1
+
+                    _, fwd_out, bwd_out, stats = refine_bidirectional_files(
+                        alignment_file,
+                        backward_file,
+                        sym_output_file=output_file,
+                        src_lang=args.src_lang,
+                        tgt_lang=args.tgt_lang,
+                        forward_output_file=Path(args.forward_output_file)
+                        if args.forward_output_file
+                        else None,
+                        backward_output_file=Path(args.backward_output_file)
+                        if args.backward_output_file
+                        else None,
+                        encoding=args.encoding,
+                        remove_null_alignments=not args.keep_null_alignments,
+                    )
+                    print(f"Symmetrized refinement complete: {output_file}")
+                    if fwd_out:
+                        print(f"Created: {fwd_out}")
+                    if bwd_out:
+                        print(f"Created: {bwd_out}")
+                    print(
+                        "Stats: "
+                        f"forward added={stats['forward'].alignments_added}, "
+                        f"forward null_removed={stats['forward'].null_alignments_removed}, "
+                        f"backward added={stats['backward'].alignments_added}, "
+                        f"backward null_removed={stats['backward'].null_alignments_removed}"
+                    )
+                    return 0
+
+                refiner = LocalGroupAlignmentRefiner(
+                    args.src_lang,
+                    args.tgt_lang,
+                    remove_null_alignments=not args.keep_null_alignments,
+                )
+                stats = refiner.refine_file(
+                    alignment_file,
+                    output_file,
+                    src_lang=args.src_lang,
+                    tgt_lang=args.tgt_lang,
+                    encoding=args.encoding,
+                )
+                print(f"Refinement complete: {output_file}")
+                print(
+                    "Stats: "
+                    f"sentences={stats.sentence_pairs}, "
+                    f"source_groups={stats.source_groups}, "
+                    f"target_groups={stats.target_groups}, "
+                    f"added={stats.alignments_added}, "
+                    f"null_removed={stats.null_alignments_removed}"
+                )
+                return 0
+            except Exception as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                logger.error(f"Local-group refinement failed: {exc}", exc_info=True)
+                return 1
+
+        from bhaashik.align import AlignmentRefiner, SentenceMatchingStrategy, is_ssf_available
+
+        # Check SSF availability for treebank refinement.
+        if not is_ssf_available():
+            print(
+                "Error: BhaashikSSFPyAPI not available. Cannot use SSF treebank refinement.",
+                file=sys.stderr,
+            )
+            print(
+                "Please ensure BhaashikSSFPyAPI is installed or available in the parent directory.",
+                file=sys.stderr,
+            )
+            return 1
 
         # Parse heuristics
         heuristics = [h.strip() for h in args.heuristics.split(",")]

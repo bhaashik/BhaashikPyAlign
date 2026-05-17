@@ -68,6 +68,16 @@ except ImportError:
 try:
     from .utils.scorer import AlignmentScorer, GIZAPPAlignmentScorer
     from .utils.refiner import AlignmentRefiner, AVAILABLE_HEURISTICS
+    from .utils.local_groups import (
+        DEFAULT_PROFILES,
+        LanguageHeuristicProfile,
+        LocalGroupAlignmentRefiner,
+        RefinementStats,
+        find_local_word_groups,
+        get_profile,
+        refine_bidirectional_files,
+        symmetrize_refined_pair,
+    )
     from .utils.treebank import TreebankLoader, SentenceMatchingStrategy, is_ssf_available
     from .utils.ssf import SSFAlignmentMapper
 except ImportError:
@@ -75,6 +85,14 @@ except ImportError:
     GIZAPPAlignmentScorer = None
     AlignmentRefiner = None
     AVAILABLE_HEURISTICS = None
+    DEFAULT_PROFILES = None
+    LanguageHeuristicProfile = None
+    LocalGroupAlignmentRefiner = None
+    RefinementStats = None
+    find_local_word_groups = None
+    get_profile = None
+    refine_bidirectional_files = None
+    symmetrize_refined_pair = None
     TreebankLoader = None
     SentenceMatchingStrategy = None
     SSFAlignmentMapper = None
@@ -137,6 +155,14 @@ __all__ = [
     "GIZAPPAlignmentScorer",
     "AlignmentRefiner",
     "AVAILABLE_HEURISTICS",
+    "DEFAULT_PROFILES",
+    "LanguageHeuristicProfile",
+    "LocalGroupAlignmentRefiner",
+    "RefinementStats",
+    "find_local_word_groups",
+    "get_profile",
+    "refine_bidirectional_files",
+    "symmetrize_refined_pair",
     "TreebankLoader",
     "SentenceMatchingStrategy",
     "SSFAlignmentMapper",

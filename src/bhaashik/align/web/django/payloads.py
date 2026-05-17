@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_REPO_ROOT = Path(__file__).resolve().parents[6]
+_REPO_ROOT = Path(__file__).resolve().parents[5]
 _SAMPLE_INPUT = _REPO_ROOT / "input" / "hin-bho.A3.final"
 _SAMPLE_OUTPUT = _REPO_ROOT / "output" / "hindi_bhojpuri.A3.final"
 _README = _REPO_ROOT / "README.md"

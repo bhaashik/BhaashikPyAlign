@@ -1,0 +1,21 @@
+# Reproducible Conda environment for this development/test checkout.
+#
+# Create from the repository root with:
+#   conda env create -f config/current/environment-repro.yml
+#   conda activate BhaashikPyAlign
+#
+# This file intentionally omits the machine-specific `prefix` emitted by
+# `conda env export`, so it can be used on another system.
+
+name: BhaashikPyAlign
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.12.13
+  - pip=26.0.1
+  - pytest=9.0.3
+  - pip:
+      - sortedcontainers==2.4.0
+      - tqdm==4.67.3
+      - -e ../..

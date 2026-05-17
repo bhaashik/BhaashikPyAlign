@@ -1,0 +1,129 @@
+import importlib.util
+import sys
+from pathlib import Path
+
+
+def _load_batch_script():
+    script_path = Path(__file__).resolve().parents[1] / "scripts/current/batch_word_align.py"
+    spec = importlib.util.spec_from_file_location("batch_word_align", script_path)
+    assert spec is not None
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_requested_preset_expands_expected_pair_count():
+    module = _load_batch_script()
+
+    pairs = module.expand_pair_presets(["requested"])
+    names = {pair.name for pair in pairs}
+
+    assert len(names) == 46
+    assert "hin-bho" in names
+    assert "bho-hin" in names
+    assert "hin-mwr" in names
+    assert "ben-mal" in names
+    assert "mal-ben" in names
+
+
+def test_hindi_low_resource_presets_are_directional():
+    module = _load_batch_script()
+
+    hindi_to_low = {pair.name for pair in module.expand_pair_presets(["hindi-low-resource"])}
+    low_to_hindi = {
+        pair.name for pair in module.expand_pair_presets(["low-resource-to-hindi"])
+    }
+
+    assert len(hindi_to_low) == 8
+    assert len(low_to_hindi) == 8
+    assert "hin-bho" in hindi_to_low
+    assert "bho-hin" not in hindi_to_low
+    assert "bho-hin" in low_to_hindi
+    assert "hin-bho" not in low_to_hindi
+
+
+def test_concat_walks_language_roots_and_writes_distinct_markers(tmp_path: Path):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "bho")
+    pair_dir = tmp_path / "data" / pair.name
+    src_domain_dir = pair_dir / "Hindi" / "agriculture" / "set1"
+    tgt_domain_dir = pair_dir / "Bhojpuri" / "agriculture" / "set1"
+    src_domain_dir.mkdir(parents=True)
+    tgt_domain_dir.mkdir(parents=True)
+    (src_domain_dir / "sample").write_text(
+        "राम ने खाया\nसीता गई\n",
+        encoding="utf-8",
+    )
+    (tgt_domain_dir / "sample").write_text(
+        "राम खइलन\nसीता गइल\n",
+        encoding="utf-8",
+    )
+    audit = module.AuditRecorder(tmp_path / "audit.jsonl")
+    stats = module.RunStats(pair=pair.name)
+
+    file_pairs = module.concatenate_pair_data(
+        pair_dir,
+        pair,
+        tmp_path / "concat" / pair.name,
+        encoding="utf-8",
+        strict=True,
+        audit=audit,
+        stats=stats,
+    )
+
+    assert len(file_pairs) == 1
+    assert file_pairs[0].domain == "agriculture/set1"
+    src_concat = (tmp_path / "concat" / pair.name / "hin-bho.hin").read_text(
+        encoding="utf-8"
+    )
+    manifest = tmp_path / "concat" / pair.name / "hin-bho.manifest.json"
+
+    assert module.DOMAIN_MARKER_PREFIX in src_concat
+    assert module.FILE_MARKER_PREFIX in src_concat
+    assert "राम ने खाया" in src_concat
+    assert manifest.exists()
+    assert stats.files_concatenated == 1
+    assert stats.source_lines == 2
+
+
+def test_tokenize_preserves_metadata_and_writes_lng_tok_files(tmp_path: Path):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "bho")
+    file_pair = module.FilePair(
+        src_rel_path="domain/sample",
+        tgt_rel_path="domain/sample",
+        output_rel_path="domain/sample",
+        domain="domain",
+        src_lines=["राम ने खाया"],
+        tgt_lines=["राम खइलन"],
+    )
+    stats = module.RunStats(pair=pair.name)
+
+    module.tokenize_pair_data(
+        [file_pair],
+        pair,
+        tmp_path,
+        tokenizer_choice="whitespace",
+        encoding="utf-8",
+        stats=stats,
+    )
+
+    src_tok = (tmp_path / "hin-bho.hin.tok").read_text(encoding="utf-8")
+
+    assert module.DOMAIN_MARKER_PREFIX in src_tok
+    assert module.FILE_MARKER_PREFIX in src_tok
+    assert "राम ने खाया" in src_tok
+    assert file_pair.src_tok_lines == ["राम ने खाया"]
+    assert stats.tokenized_source_lines == 1
+
+
+def test_language_name_pair_normalizes_to_iso3():
+    module = _load_batch_script()
+
+    pair = module.parse_pair("Hindi-Bhojpuri")
+
+    assert pair.src == "hin"
+    assert pair.tgt == "bho"
+    assert "hindi-bhojpuri" in module.candidate_pair_dir_names(pair)

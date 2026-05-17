@@ -1,0 +1,25 @@
+# GPU Conda environment for running BhaashikPyAlign neural word alignment.
+#
+# Create from the repository root with:
+#   conda env create -f config/current/environment-gpu.yml
+#   conda activate bhaashik-pyalign-gpu
+#
+# If your GPU host uses a different CUDA runtime, adjust pytorch-cuda according
+# to https://pytorch.org/get-started/locally/.
+
+name: bhaashik-pyalign-gpu
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pip>=24.0
+  - pytorch>=2.2
+  - pytorch-cuda=12.1
+  - pip:
+      - -e .[neural,indic]
+      - tqdm>=4.66.0
+      - pytest>=7.4.0
+
