@@ -268,6 +268,67 @@ def output_base_relative_path(src_rel_path: str) -> Path:
     return Path(src_rel_path)
 
 
+def candidate_target_relative_paths(src_rel_path: Path, pair: PairSpec) -> list[Path]:
+    candidates = [src_rel_path]
+    src_aliases = aliases_for(pair.src)
+    tgt_aliases = aliases_for(pair.tgt)
+    rel_text = src_rel_path.as_posix()
+    rel_variants = [rel_text]
+
+    for src_alias in src_aliases:
+        for tgt_alias in tgt_aliases:
+            if src_alias == tgt_alias:
+                continue
+            for pattern, replacement in (
+                (f"-{src_alias}_", f"-{tgt_alias}_"),
+                (f"_{src_alias}_", f"_{tgt_alias}_"),
+                (f"-{src_alias}-", f"-{tgt_alias}-"),
+                (f"_{src_alias}-", f"_{tgt_alias}-"),
+                (f"-{src_alias}.", f"-{tgt_alias}."),
+                (f"_{src_alias}.", f"_{tgt_alias}."),
+            ):
+                if pattern in rel_text:
+                    rel_variants.append(rel_text.replace(pattern, replacement))
+
+    for variant in rel_variants:
+        variant_path = Path(variant)
+        candidates.append(variant_path)
+        if variant_path.suffix.lower() == ".conllu":
+            candidates.append(variant_path.with_suffix(".txt"))
+        elif variant_path.suffix.lower() == ".txt":
+            candidates.append(variant_path.with_suffix(".conllu"))
+
+    return list(dict.fromkeys(candidates))
+
+
+def find_target_file(
+    tgt_root: Path,
+    src_rel_path: Path,
+    pair: PairSpec,
+) -> tuple[Optional[Path], Path]:
+    candidate_rels = candidate_target_relative_paths(src_rel_path, pair)
+    for tgt_rel_path in candidate_rels:
+        tgt_path = tgt_root / tgt_rel_path
+        if tgt_path.exists() and tgt_path.is_file():
+            return tgt_path, tgt_rel_path
+    return None, candidate_rels[-1]
+
+
+def should_skip_source_file(src_path: Path) -> bool:
+    return src_path.suffix.lower() == ".txt" and src_path.with_suffix(".conllu").exists()
+
+
+def _read_plain_or_conllu_lines(path: Path, *, encoding: str) -> list[str]:
+    if path.suffix.lower() != ".conllu":
+        return [line.strip() for line in path.read_text(encoding=encoding).splitlines()]
+
+    from bhaashik.align.formats.conllu import CoNLLUParser
+
+    parser = CoNLLUParser()
+    sentences = parser.parse_file(str(path))
+    return [sentence.get_text().strip() for sentence in sentences]
+
+
 def find_parallel_files(
     pair_dir: Path,
     pair: PairSpec,
@@ -291,17 +352,19 @@ def find_parallel_files(
     for src_path in sorted(src_root.rglob("*")):
         if not src_path.is_file():
             continue
+        if should_skip_source_file(src_path):
+            continue
         src_rel_path = src_path.relative_to(src_root)
-        tgt_path = tgt_root / src_rel_path
-        if tgt_path.exists() and tgt_path.is_file():
-            candidates.append((src_path, tgt_path, src_rel_path, src_rel_path))
+        tgt_path, tgt_rel_path = find_target_file(tgt_root, src_rel_path, pair)
+        if tgt_path is not None:
+            candidates.append((src_path, tgt_path, src_rel_path, tgt_rel_path))
         elif audit is not None:
             audit.record(
                 "missing-translation-file",
                 f"Missing target file for {src_path}",
                 pair=pair.name,
                 source=str(src_path),
-                expected_target=str(tgt_path),
+                expected_target=str(tgt_root / tgt_rel_path),
             )
     return candidates
 
@@ -315,12 +378,8 @@ def _read_parallel_lines(
     audit: AuditRecorder,
     pair: PairSpec,
 ) -> tuple[list[str], list[str]]:
-    src_raw = [
-        line.strip() for line in src_path.read_text(encoding=encoding).splitlines()
-    ]
-    tgt_raw = [
-        line.strip() for line in tgt_path.read_text(encoding=encoding).splitlines()
-    ]
+    src_raw = _read_plain_or_conllu_lines(src_path, encoding=encoding)
+    tgt_raw = _read_plain_or_conllu_lines(tgt_path, encoding=encoding)
     if len(src_raw) != len(tgt_raw):
         message = (
             f"Line count mismatch for {src_path} and {tgt_path}: "

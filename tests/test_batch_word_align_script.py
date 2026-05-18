@@ -88,6 +88,124 @@ def test_concat_walks_language_roots_and_writes_distinct_markers(tmp_path: Path)
     assert stats.source_lines == 2
 
 
+def test_parallel_file_matching_rewrites_language_code_in_filename(tmp_path: Path):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "ben")
+    pair_dir = tmp_path / "hin-ben"
+    src_domain_dir = pair_dir / "hin" / "AGRICULTURE"
+    tgt_domain_dir = pair_dir / "ben" / "AGRICULTURE"
+    src_domain_dir.mkdir(parents=True)
+    tgt_domain_dir.mkdir(parents=True)
+    src_file = src_domain_dir / "mor-hin_agriculture_set6-pos-chunk-1-50-posn-name.conllu"
+    tgt_file = tgt_domain_dir / "mor-ben_agriculture_set6-pos-chunk-1-50-posn-name.conllu"
+    src_file.write_text("राम\n", encoding="utf-8")
+    tgt_file.write_text("রাম\n", encoding="utf-8")
+    audit = module.AuditRecorder(tmp_path / "audit.jsonl")
+
+    files = module.find_parallel_files(pair_dir, pair, audit=audit)
+
+    assert files == [
+        (
+            src_file,
+            tgt_file,
+            Path("AGRICULTURE/mor-hin_agriculture_set6-pos-chunk-1-50-posn-name.conllu"),
+            Path("AGRICULTURE/mor-ben_agriculture_set6-pos-chunk-1-50-posn-name.conllu"),
+        )
+    ]
+    assert audit.count == 0
+
+
+def test_parallel_file_matching_allows_conllu_to_text_target(tmp_path: Path):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "ben")
+    pair_dir = tmp_path / "hin-ben"
+    src_domain_dir = pair_dir / "hin" / "AGRICULTURE"
+    tgt_domain_dir = pair_dir / "ben" / "AGRICULTURE"
+    src_domain_dir.mkdir(parents=True)
+    tgt_domain_dir.mkdir(parents=True)
+    src_file = src_domain_dir / "mor-hin_agriculture_set6-pos-chunk-1-50-posn-name.conllu"
+    tgt_file = tgt_domain_dir / "mor-hin_agriculture_set6-pos-chunk-1-50-posn-name.txt"
+    src_file.write_text(
+        "# sent_id = 1\n"
+        "# text = राम आया\n"
+        "1\tराम\tराम\tPROPN\tNNP\t_\t2\tnsubj\t_\t_\n"
+        "2\tआया\tआ\tVERB\tVM\t_\t0\troot\t_\t_\n",
+        encoding="utf-8",
+    )
+    tgt_file.write_text("রাম এসেছে\n", encoding="utf-8")
+    audit = module.AuditRecorder(tmp_path / "audit.jsonl")
+
+    files = module.find_parallel_files(pair_dir, pair, audit=audit)
+
+    assert files[0][0] == src_file
+    assert files[0][1] == tgt_file
+    assert audit.count == 0
+
+
+def test_parallel_file_matching_prefers_source_conllu_over_sibling_text(tmp_path: Path):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "ben")
+    pair_dir = tmp_path / "hin-ben"
+    src_domain_dir = pair_dir / "hin" / "AGRICULTURE"
+    tgt_domain_dir = pair_dir / "ben" / "AGRICULTURE"
+    src_domain_dir.mkdir(parents=True)
+    tgt_domain_dir.mkdir(parents=True)
+    src_conllu = src_domain_dir / "sample.conllu"
+    src_txt = src_domain_dir / "sample.txt"
+    tgt_txt = tgt_domain_dir / "sample.txt"
+    src_conllu.write_text(
+        "# text = राम आया\n"
+        "1\tराम\tराम\tPROPN\tNNP\t_\t2\tnsubj\t_\t_\n"
+        "2\tआया\tआ\tVERB\tVM\t_\t0\troot\t_\t_\n",
+        encoding="utf-8",
+    )
+    src_txt.write_text("राम आया\n", encoding="utf-8")
+    tgt_txt.write_text("রাম এসেছে\n", encoding="utf-8")
+
+    files = module.find_parallel_files(pair_dir, pair)
+
+    assert files == [
+        (
+            src_conllu,
+            tgt_txt,
+            Path("AGRICULTURE/sample.conllu"),
+            Path("AGRICULTURE/sample.txt"),
+        )
+    ]
+
+
+def test_read_parallel_lines_converts_conllu_to_plain_text(tmp_path: Path):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "ben")
+    src_file = tmp_path / "src.conllu"
+    tgt_file = tmp_path / "tgt.txt"
+    src_file.write_text(
+        "# sent_id = 1\n"
+        "# text = राम आया\n"
+        "1\tराम\tराम\tPROPN\tNNP\t_\t2\tnsubj\t_\t_\n"
+        "2\tआया\tआ\tVERB\tVM\t_\t0\troot\t_\t_\n\n"
+        "# sent_id = 2\n"
+        "1\tसीता\tसीता\tPROPN\tNNP\t_\t2\tnsubj\t_\t_\n"
+        "2\tगई\tजा\tVERB\tVM\t_\t0\troot\t_\t_\n",
+        encoding="utf-8",
+    )
+    tgt_file.write_text("রাম এসেছে\nসীতা গেছে\n", encoding="utf-8")
+    audit = module.AuditRecorder(tmp_path / "audit.jsonl")
+
+    src_lines, tgt_lines = module._read_parallel_lines(
+        src_file,
+        tgt_file,
+        encoding="utf-8",
+        strict=True,
+        audit=audit,
+        pair=pair,
+    )
+
+    assert src_lines == ["राम आया", "सीता गई"]
+    assert tgt_lines == ["রাম এসেছে", "সীতা গেছে"]
+    assert audit.count == 0
+
+
 def test_tokenize_preserves_metadata_and_writes_lng_tok_files(tmp_path: Path):
     module = _load_batch_script()
     pair = module.PairSpec("hin", "bho")
