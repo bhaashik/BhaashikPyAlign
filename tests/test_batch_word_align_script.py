@@ -151,3 +151,85 @@ def test_batch_parser_accepts_ssf_api_path(tmp_path: Path):
     assert args.ssf_api_path == str(tmp_path / "BhaashikSSFPyAPI")
     assert args.aligner == "awesome"
     assert args.awesome_model == "bert-base-multilingual-cased"
+
+
+def test_align_pair_files_streams_concatenated_outputs(tmp_path: Path, monkeypatch):
+    module = _load_batch_script()
+    pair = module.PairSpec("hin", "bho")
+
+    class _FakeAlignedPair:
+        src_sentence_length = 1
+        tgt_sentence_length = 1
+
+        def __init__(self, label: str) -> None:
+            self.label = label
+
+        def get_aligned_indices_for_sentence_pair(self):
+            return {self.label}
+
+        def write_sentence_pair(self, writer) -> None:
+            writer.write(f"{self.label}\n")
+
+    class _FakeAligner:
+        def align_bidirectional(self, src_line, tgt_line, position):
+            return (
+                _FakeAlignedPair(f"fwd-{position}"),
+                _FakeAlignedPair(f"bwd-{position}"),
+                _FakeAlignedPair(f"sym-{position}"),
+            )
+
+    def fake_save_giza(path, pairs):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as writer:
+            module._append_giza_pairs(writer, pairs)
+
+    monkeypatch.setattr(module, "_save_giza", fake_save_giza)
+    file_pairs = [
+        module.FilePair(
+            src_rel_path="domain/a.txt",
+            tgt_rel_path="domain/a.txt",
+            output_rel_path="domain/a.txt",
+            domain="domain",
+            src_lines=["a"],
+            tgt_lines=["x"],
+            src_tok_lines=["a"],
+            tgt_tok_lines=["x"],
+        ),
+        module.FilePair(
+            src_rel_path="domain/b.txt",
+            tgt_rel_path="domain/b.txt",
+            output_rel_path="domain/b.txt",
+            domain="domain",
+            src_lines=["b"],
+            tgt_lines=["y"],
+            src_tok_lines=["b"],
+            tgt_tok_lines=["y"],
+        ),
+    ]
+    stats = module.RunStats(pair=pair.name)
+    audit = module.AuditRecorder(tmp_path / "audit.jsonl")
+
+    module.align_pair_files(
+        pair,
+        file_pairs,
+        tmp_path / "concat" / pair.name,
+        tmp_path / "out" / pair.name,
+        _FakeAligner(),
+        refine_local_groups=False,
+        write_sym=True,
+        audit=audit,
+        stats=stats,
+    )
+
+    assert (tmp_path / "concat" / pair.name / "hin-bho.tok.A3.final").read_text(
+        encoding="utf-8"
+    ) == "fwd-1\nfwd-2\n"
+    assert (tmp_path / "concat" / pair.name / "bho-hin.tok.A3.final").read_text(
+        encoding="utf-8"
+    ) == "bwd-1\nbwd-2\n"
+    assert (tmp_path / "concat" / pair.name / "hin-bho.sym.tok.A3.final").read_text(
+        encoding="utf-8"
+    ) == "sym-1\nsym-2\n"
+    assert stats.aligned_sentence_pairs == 2
+    assert stats.reconstructed_forward_files == 2
+    assert stats.reconstructed_backward_files == 2

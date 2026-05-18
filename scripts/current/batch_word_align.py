@@ -513,6 +513,11 @@ def _save_giza(path: Path, pairs: list[tuple[int, object]]) -> None:
         raise RuntimeError(f"Could not write {path}")
 
 
+def _append_giza_pairs(writer, pairs: list[tuple[int, object]]) -> None:
+    for _, pair in pairs:
+        pair.write_sentence_pair(writer)
+
+
 def _make_aligner(args: argparse.Namespace) -> object:
     from bhaashik.align.api.aligner import WordAligner
     from bhaashik.align.api.model import WordAlignmentModel
@@ -565,9 +570,8 @@ def align_pair_files(
     stats: RunStats,
 ) -> None:
     forward_concat_path, backward_concat_path = alignment_paths(concat_pair_dir, pair)
-    full_forward: list[tuple[int, object]] = []
-    full_backward: list[tuple[int, object]] = []
-    full_sym: list[tuple[int, object]] = []
+    forward_concat_path.parent.mkdir(parents=True, exist_ok=True)
+    sym_concat_path = concat_pair_dir / f"{pair.name}.sym.tok.A3.final"
     global_idx = 1
     refiner = None
     reverse_refiner = None
@@ -586,95 +590,103 @@ def align_pair_files(
     total_lines = sum(file_pair.line_count for file_pair in file_pairs)
     start = time.monotonic()
 
-    for file_pair in file_pairs:
-        file_forward: list[tuple[int, object]] = []
-        file_backward: list[tuple[int, object]] = []
-        file_sym: list[tuple[int, object]] = []
+    with (
+        forward_concat_path.open("w", encoding="utf-8") as forward_concat,
+        backward_concat_path.open("w", encoding="utf-8") as backward_concat,
+    ):
+        sym_concat = sym_concat_path.open("w", encoding="utf-8") if write_sym else None
+        try:
+            for file_pair in file_pairs:
+                file_forward: list[tuple[int, object]] = []
+                file_backward: list[tuple[int, object]] = []
+                file_sym: list[tuple[int, object]] = []
 
-        zipped = zip(file_pair.src_tok_lines, file_pair.tgt_tok_lines)
-        for src_line, tgt_line in iter_progress(
-            zipped,
-            total=file_pair.line_count,
-            desc=f"align {pair.name}:{file_pair.output_rel_path}",
-        ):
-            try:
-                forward, backward, sym = aligner.align_bidirectional(
-                    src_line,
-                    tgt_line,
-                    position=global_idx,
+                zipped = zip(file_pair.src_tok_lines, file_pair.tgt_tok_lines)
+                for src_line, tgt_line in iter_progress(
+                    zipped,
+                    total=file_pair.line_count,
+                    desc=f"align {pair.name}:{file_pair.output_rel_path}",
+                ):
+                    try:
+                        forward, backward, sym = aligner.align_bidirectional(
+                            src_line,
+                            tgt_line,
+                            position=global_idx,
+                        )
+                        if (
+                            refiner is not None
+                            and reverse_refiner is not None
+                            and symmetrize is not None
+                        ):
+                            forward, _ = refiner.refine_pair(forward)
+                            backward, _ = reverse_refiner.refine_pair(backward)
+                            sym = symmetrize(forward, backward)
+
+                        for issue in validate_alignment_pair(forward, src_line, tgt_line):
+                            audit.record(
+                                issue,
+                                f"Suspicious forward alignment at sentence {global_idx}",
+                                pair=pair.name,
+                                file=file_pair.output_rel_path,
+                                sentence=global_idx,
+                            )
+                            stats.warnings += 1
+
+                        file_forward.append((global_idx, forward))
+                        file_backward.append((global_idx, backward))
+                        file_sym.append((global_idx, sym))
+                        stats.aligned_sentence_pairs += 1
+                    except Exception as exc:
+                        stats.errors += 1
+                        audit.record(
+                            "alignment-error",
+                            str(exc),
+                            pair=pair.name,
+                            file=file_pair.output_rel_path,
+                            sentence=global_idx,
+                        )
+                    finally:
+                        global_idx += 1
+
+                fwd_out = reconstructed_output_path(
+                    output_pair_dir,
+                    pair.name,
+                    file_pair.output_rel_path,
+                    f".{pair.name}.tok.A3.final",
                 )
-                if refiner is not None and reverse_refiner is not None and symmetrize is not None:
-                    forward, _ = refiner.refine_pair(forward)
-                    backward, _ = reverse_refiner.refine_pair(backward)
-                    sym = symmetrize(forward, backward)
+                bwd_out = reconstructed_output_path(
+                    output_pair_dir,
+                    pair.reverse_name,
+                    file_pair.output_rel_path,
+                    f".{pair.reverse_name}.tok.A3.final",
+                )
+                _save_giza(fwd_out, file_forward)
+                _save_giza(bwd_out, file_backward)
+                _append_giza_pairs(forward_concat, file_forward)
+                _append_giza_pairs(backward_concat, file_backward)
+                stats.reconstructed_forward_files += 1
+                stats.reconstructed_backward_files += 1
 
-                for issue in validate_alignment_pair(forward, src_line, tgt_line):
-                    audit.record(
-                        issue,
-                        f"Suspicious forward alignment at sentence {global_idx}",
-                        pair=pair.name,
-                        file=file_pair.output_rel_path,
-                        sentence=global_idx,
-                    )
-                    stats.warnings += 1
-
-                file_forward.append((global_idx, forward))
-                file_backward.append((global_idx, backward))
-                file_sym.append((global_idx, sym))
-                full_forward.append((global_idx, forward))
-                full_backward.append((global_idx, backward))
                 if write_sym:
-                    full_sym.append((global_idx, sym))
-                stats.aligned_sentence_pairs += 1
-            except Exception as exc:
-                stats.errors += 1
-                audit.record(
-                    "alignment-error",
-                    str(exc),
-                    pair=pair.name,
-                    file=file_pair.output_rel_path,
-                    sentence=global_idx,
-                )
-            finally:
-                global_idx += 1
+                    sym_out = reconstructed_output_path(
+                        output_pair_dir,
+                        f"{pair.name}.sym",
+                        file_pair.output_rel_path,
+                        f".{pair.name}.sym.tok.A3.final",
+                    )
+                    _save_giza(sym_out, file_sym)
+                    assert sym_concat is not None
+                    _append_giza_pairs(sym_concat, file_sym)
 
-        fwd_out = reconstructed_output_path(
-            output_pair_dir,
-            pair.name,
-            file_pair.output_rel_path,
-            f".{pair.name}.tok.A3.final",
-        )
-        bwd_out = reconstructed_output_path(
-            output_pair_dir,
-            pair.reverse_name,
-            file_pair.output_rel_path,
-            f".{pair.reverse_name}.tok.A3.final",
-        )
-        _save_giza(fwd_out, file_forward)
-        _save_giza(bwd_out, file_backward)
-        stats.reconstructed_forward_files += 1
-        stats.reconstructed_backward_files += 1
-
-        if write_sym:
-            sym_out = reconstructed_output_path(
-                output_pair_dir,
-                f"{pair.name}.sym",
-                file_pair.output_rel_path,
-                f".{pair.name}.sym.tok.A3.final",
-            )
-            _save_giza(sym_out, file_sym)
-
-        elapsed = max(time.monotonic() - start, 0.001)
-        if stats.aligned_sentence_pairs and total_lines:
-            rate = stats.aligned_sentence_pairs / elapsed
-            remaining = max(total_lines - stats.aligned_sentence_pairs, 0)
-            eta = remaining / rate if rate else 0
-            print(f"[eta] {pair.name}: about {eta / 60:.1f} min remaining")
-
-    _save_giza(forward_concat_path, full_forward)
-    _save_giza(backward_concat_path, full_backward)
-    if write_sym:
-        _save_giza(concat_pair_dir / f"{pair.name}.sym.tok.A3.final", full_sym)
+                elapsed = max(time.monotonic() - start, 0.001)
+                if stats.aligned_sentence_pairs and total_lines:
+                    rate = stats.aligned_sentence_pairs / elapsed
+                    remaining = max(total_lines - stats.aligned_sentence_pairs, 0)
+                    eta = remaining / rate if rate else 0
+                    print(f"[eta] {pair.name}: about {eta / 60:.1f} min remaining")
+        finally:
+            if sym_concat is not None:
+                sym_concat.close()
 
 
 def iter_selected_pairs(args: argparse.Namespace) -> Iterator[PairSpec]:
