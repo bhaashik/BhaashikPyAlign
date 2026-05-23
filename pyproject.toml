@@ -68,8 +68,6 @@ Issues     = "https://github.com/bhaashik/BhaashikPyAlign/issues"
 
 [project.scripts]
 bhaashik-align = "bhaashik.align.cli:main"
-bhaashik-pyalign = "bhaashik.align.cli:main"
-bhaashik-py-align = "bhaashik.align.cli:main"
 
 # ---------------------------------------------------------------------------
 # Package discovery. Excludes tests so the test suite is not installed as a
@@ -80,8 +78,9 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where   = ["src", "src/legacy"]
-include = ["bhaashik*", "bhaashik_py_align*", "bhaashik_align*", "bhaashik_pyalign*"]
+include = ["bhaashik*"]
 exclude = ["tests*"]
+namespaces = false
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "src/legacy"]

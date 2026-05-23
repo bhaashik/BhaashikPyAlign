@@ -18,7 +18,7 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 
 ✅ **Version 0.5.0 - PRODUCTION READY** - All core functionality ported and verified!
 
-- ✅ **57/57 unit tests passing**
+- ✅ **92/92 unit tests passing**
 - ✅ All examples working
 - ✅ UTF-8/Indic languages tested
 - ✅ GDFA symmetrization verified
@@ -54,7 +54,7 @@ root classification and compatibility split.
 - ✅ Configurable transfer options (TransferConfig)
 
 **Testing & Documentation**
-- ✅ Comprehensive testing (57/57 unit tests passing)
+- ✅ Comprehensive testing (92/92 unit tests passing)
 - ✅ Example scripts and documentation
 - ✅ CLI for alignment workflows
 
@@ -63,8 +63,8 @@ root classification and compatibility split.
 The project now includes a lightweight Django plugin bridge for
 `DjangoCoreExtensibleProject`:
 
-- app: `bhaashik_py_align.django_bridge`
-- urls: `bhaashik_py_align.django_bridge.urls`
+- app: `bhaashik.align.web.django`
+- urls: `bhaashik.align.web.django.urls`
 - docs: `Django/README.md`
 
 This keeps generic multi-app web hosting in Django while leaving standalone
@@ -406,11 +406,7 @@ BhaashikPyAlign/
 ├── src/
 │   ├── bhaashik/                   # Canonical namespace package
 │   │   └── align/                  # Canonical public API
-│   ├── bhaashik_py_align/          # Thin legacy compatibility shim
-│   ├── bhaashik_align/             # Older compatibility alias
-│   ├── bhaashik_pyalign/           # Normalized flat compatibility alias
-│   └── legacy/
-│       └── bhaashik_py_align/      # Legacy implementation during migration
+│   └── legacy/                     # Historical context retained outside runtime
 ├── config/
 │   ├── current/                    # Current Conda environment manifests
 │   └── legacy/                     # Legacy requirements/env manifests

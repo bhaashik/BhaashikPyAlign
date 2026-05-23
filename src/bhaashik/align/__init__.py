@@ -84,6 +84,12 @@ try:
     )
     from .utils.treebank import TreebankLoader, SentenceMatchingStrategy, is_ssf_available
     from .utils.ssf import SSFAlignmentMapper
+    from .utils.frequent_collocations import (
+        FrequentAlignment,
+        FrequentCollocationExtractor,
+        PairFrequentAlignmentReport,
+        PairSpec,
+    )
 except ImportError:
     AlignmentScorer = None
     GIZAPPAlignmentScorer = None
@@ -101,6 +107,10 @@ except ImportError:
     SentenceMatchingStrategy = None
     SSFAlignmentMapper = None
     is_ssf_available = None
+    FrequentAlignment = None
+    FrequentCollocationExtractor = None
+    PairFrequentAlignmentReport = None
+    PairSpec = None
 
 try:
     from .api import (
@@ -171,6 +181,10 @@ __all__ = [
     "SentenceMatchingStrategy",
     "SSFAlignmentMapper",
     "is_ssf_available",
+    "FrequentAlignment",
+    "FrequentCollocationExtractor",
+    "PairFrequentAlignmentReport",
+    "PairSpec",
     "TokenizerChoice",
     "Tokenizer",
     "WordTokenizer",

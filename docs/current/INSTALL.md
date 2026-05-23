@@ -250,7 +250,7 @@ nvidia-smi  # Check VRAM usage
 pytest tests/
 
 # Run with coverage
-pytest --cov=bhaashik.align --cov=bhaashik_py_align tests/
+pytest --cov=bhaashik.align tests/
 
 # Run specific test
 pytest tests/test_basic.py -v

@@ -286,7 +286,7 @@ bhaashik-py-align
 - Use fast_align (statistical, no GPU needed)
 
 ### Import errors after installation
-- Verify installation: `python -c "import bhaashik_py_align; print(bhaashik_py_align.__version__)"`
+- Verify installation: `python -c "import bhaashik.align; print(bhaashik.align.__version__)"`
 - Reinstall in development mode: `pip install -e .`
 - Check dependencies: `pip list | grep -E "(sortedcontainers|awesome-align|torch)"`
 

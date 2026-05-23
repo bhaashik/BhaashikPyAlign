@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-BhaashikPyAlign is a Python word-alignment library for parallel corpora — a port of the Java BhaashikAlignmentAPI, extended with neural (awesome-align) and statistical (fast_align) backends. Version 0.5.0, 67/67 tests passing.
+BhaashikPyAlign is a Python word-alignment library for parallel corpora — a port of the Java BhaashikAlignmentAPI, extended with neural (awesome-align) and statistical (fast_align) backends. Version 0.5.0, 92/92 tests passing.
 
 ## Commands
 
@@ -65,15 +65,7 @@ src/
       web/django/   apps, payloads, views, urls
       cli.py        → api/cli:main
       __main__.py   guarded by __name__ == "__main__"
-  bhaashik_py_align/               ← shim, deprecated warning → bhaashik.align
-  bhaashik_pyalign/                ← shim, deprecated warning → bhaashik.align
-  bhaashik_align/                  ← shim, deprecated warning → bhaashik.align
-  legacy/
-    bhaashik_py_align/               ← legacy shim; __init__.py re-exports bhaashik.align
-      dto/datastr/                   ← legacy source files (kept for deep backward compat)
-      align/word/
-      transfer/
-      utils/
+  legacy/                          ← retained historical context outside runtime
 ```
 
 **Important**: `bhaashik` is a pkgutil namespace package shared with `BhaashikSSFPyAPI` (sibling project). When `BhaashikSSFPyAPI/src` is added to sys.path by `treebank.py`, `bhaashik.__path__` is extended so that `bhaashik.ssf` resolves correctly.
