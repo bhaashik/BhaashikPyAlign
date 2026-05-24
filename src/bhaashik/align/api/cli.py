@@ -87,7 +87,16 @@ class WordAlignmentCLI:
         parser = argparse.ArgumentParser(
             prog="bhaashik-align",
             description=(
-                "Word alignment for parallel corpora.\n\n"
+                "Word alignment, alignment-output auditing, and collocation extraction "
+                "for parallel corpora.\n\n"
+                "Core commands:\n"
+                "  tokenize      Tokenize parallel files or directory trees\n"
+                "  sentence      Align one tokenized sentence pair\n"
+                "  file          Align one parallel file pair\n"
+                "  dir           Align nested parallel directory trees\n"
+                "  refine        Refine existing GIZA++ A3.final alignments\n"
+                "  coverage      Audit reconstructed A3.final output coverage\n"
+                "  collocations  Extract frequent aligned words and word groups\n\n"
                 "Backends:\n"
                 "  awesome   — neural, via awesome-align / HuggingFace Transformers\n"
                 "  fast      — statistical IBM model via fast_align binary\n"
@@ -95,7 +104,14 @@ class WordAlignmentCLI:
                 "               (requires BilingualEmbeddings checkpoint from be-train)"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            epilog="For detailed help on a command, use: bhaashik-align <command> --help",
+            epilog=(
+                "Examples:\n"
+                "  bhaashik-align sentence --src \"the cat\" --tgt \"le chat\"\n"
+                "  bhaashik-align file --src-file data/hin.tok --tgt-file data/ben.tok --output-dir out\n"
+                "  bhaashik-align coverage --data-root data --output-root out --pairs hin-ben --expect-sym\n"
+                "  bhaashik-align collocations --alignment-root out --output-root collocations --pairs hin-ben\n\n"
+                "For detailed help on a command, use: bhaashik-align <command> --help"
+            ),
         )
 
         # Global logging arguments
@@ -204,6 +220,14 @@ class WordAlignmentCLI:
             "tokenize",
             help="Tokenize parallel files or directories",
             description="Tokenize parallel files, creating .tok files alongside originals",
+            epilog=(
+                "Examples:\n"
+                "  bhaashik-align tokenize --src-file data/corpus.hin --tgt-file data/corpus.ben "
+                "--src-lang hin --tgt-lang ben\n"
+                "  bhaashik-align tokenize --src-dir data/hin --tgt-dir data/ben "
+                "--src-lang hin --tgt-lang ben --tokenizer indicnlp --verbose"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         p_tokenize.add_argument(
             "--tokenizer",
@@ -232,6 +256,13 @@ class WordAlignmentCLI:
             parents=[align_common],
             help="Align a single sentence pair",
             description="Align a single tokenized sentence pair and print results",
+            epilog=(
+                "Examples:\n"
+                "  bhaashik-align sentence --src \"राम आया\" --tgt \"রাম এসেছে\" --device cpu\n"
+                "  bhaashik-align sentence --src \"the cat\" --tgt \"le chat\" "
+                "--aligner fast --fast-align-bin /path/to/fast_align"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         p_sentence.add_argument("--src", required=True, help="Source sentence (tokenized)")
         p_sentence.add_argument("--tgt", required=True, help="Target sentence (tokenized)")
@@ -242,6 +273,12 @@ class WordAlignmentCLI:
             parents=[align_common],
             help="Align a parallel file pair",
             description="Align a parallel file pair (one sentence per line, parallel by line number)",
+            epilog=(
+                "Example:\n"
+                "  bhaashik-align --log-level INFO file --src-file data/hin.tok "
+                "--tgt-file data/ben.tok --output-dir out --basename hin-ben"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         p_file.add_argument("--src-file", required=True, help="Source file path")
         p_file.add_argument("--tgt-file", required=True, help="Target file path")
@@ -261,6 +298,12 @@ class WordAlignmentCLI:
             parents=[align_common],
             help="Align nested parallel directories",
             description="Align all parallel files in nested directory structures, preserving hierarchy",
+            epilog=(
+                "Example:\n"
+                "  bhaashik-align dir --src-dir data/hin --tgt-dir data/ben "
+                "--output-root out --src-lang hin --tgt-lang ben --verbose"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         p_dir.add_argument("--src-dir", required=True, help="Source directory root")
         p_dir.add_argument("--tgt-dir", required=True, help="Target directory root")
@@ -293,6 +336,14 @@ class WordAlignmentCLI:
                 "arguments this applies token-level local-word-group heuristics; "
                 "with --src-treebank or --tgt-treebank it uses the SSF treebank refiner."
             ),
+            epilog=(
+                "Examples:\n"
+                "  bhaashik-align refine --alignment-file out/hin-ben.tok.A3.final "
+                "--output-file out/hin-ben.refined.A3.final --src-lang hin --tgt-lang ben\n"
+                "  bhaashik-align refine --alignment-file out/hin-ben.tok.A3.final "
+                "--backward-file out/ben-hin.tok.A3.final --output-file out/hin-ben.sym.A3.final"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         p_refine.add_argument(
             "--alignment-file",
@@ -354,6 +405,106 @@ class WordAlignmentCLI:
         )
         p_refine.add_argument("--encoding", default="utf-8", help="File encoding (default: utf-8)")
         p_refine.add_argument("--verbose", action="store_true", help="Print progress messages")
+
+        # Coverage command
+        p_coverage = subparsers.add_parser(
+            "coverage",
+            help="Audit reconstructed word-alignment output coverage",
+            description=(
+                "Compare source/target input trees with reconstructed .A3.final "
+                "output trees and report missing, incomplete, or malformed alignments. "
+                "Use this after batch alignment to confirm every expected sentence pair "
+                "has forward/backward output, and optionally symmetrized output."
+            ),
+            epilog=(
+                "Expected layout:\n"
+                "  data-root/hin-ben/hin/<domain>/<file>.conllu or .txt\n"
+                "  data-root/hin-ben/ben/<domain>/<matching-file>.conllu or .txt\n"
+                "  output-root/hin-ben/hin-ben/<domain>/<file>.hin-ben.tok.A3.final\n"
+                "  output-root/hin-ben/ben-hin/<domain>/<file>.ben-hin.tok.A3.final\n\n"
+                "Examples:\n"
+                "  bhaashik-align coverage --data-root data --output-root aligned "
+                "--pairs hin-ben --expect-sym\n"
+                "  bhaashik-align coverage --data-root data --output-root aligned "
+                "--preset scheduled-all --report-json coverage.json "
+                "--report-jsonl issues.jsonl --pair-csv pairs.csv --missing-csv missing.csv"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        from bhaashik.align.utils.coverage import add_coverage_arguments
+
+        add_coverage_arguments(p_coverage)
+
+        # Collocations command
+        p_collocations = subparsers.add_parser(
+            "collocations",
+            help="Extract frequent aligned words and word groups from A3.final files",
+            description=(
+                "Scan forward and/or backward reconstructed .A3.final files and "
+                "count connected alignment components. Outputs per-pair CSVs for all "
+                "frequent alignments, bidirectional alignments, direction-specific "
+                "alignments, and a short Markdown report."
+            ),
+            epilog=(
+                "Expected alignment layout:\n"
+                "  alignment-root/hin-ben/hin-ben/**/*.A3.final\n"
+                "  alignment-root/hin-ben/ben-hin/**/*.A3.final\n\n"
+                "Output files per pair:\n"
+                "  frequent_collocations.csv\n"
+                "  bidirectional_collocations.csv\n"
+                "  direction_specific_collocations.csv\n"
+                "  report.md\n\n"
+                "Examples:\n"
+                "  bhaashik-align collocations --alignment-root aligned --output-root collocations "
+                "--pairs hin-ben --threshold 5\n"
+                "  bhaashik-align collocations --alignment-root aligned --output-root collocations "
+                "--preset low-resource-to-hindi --direction both --threshold 10"
+            ),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        from bhaashik.align.utils.frequent_collocations import parse_pair
+
+        p_collocations.add_argument(
+            "--alignment-root",
+            required=True,
+            help="Root containing per-pair reconstructed word-aligned output directories",
+        )
+        p_collocations.add_argument(
+            "--output-root",
+            required=True,
+            help="Directory where per-pair collocation CSVs and reports will be written",
+        )
+        p_collocations.add_argument(
+            "--preset",
+            action="append",
+            choices=[
+                "requested",
+                "hindi-low-resource",
+                "low-resource-to-hindi",
+                "scheduled-all",
+            ],
+            default=None,
+            help="Pair preset to extract. Default is 'requested'.",
+        )
+        p_collocations.add_argument(
+            "--pairs",
+            nargs="*",
+            type=parse_pair,
+            help="Explicit src-tgt pairs, e.g. hin-ben bho-hin.",
+        )
+        p_collocations.add_argument(
+            "--threshold",
+            type=int,
+            default=5,
+            help="Minimum total occurrence count required in output CSVs (default: 5)",
+        )
+        p_collocations.add_argument(
+            "--direction",
+            choices=["forward", "backward", "both"],
+            default="both",
+            help="Direction(s) to parse; backward is normalized to src-tgt order (default: both)",
+        )
+        p_collocations.add_argument("--quiet", action="store_true", help="Suppress per-pair summary output")
 
         return parser
 
@@ -673,6 +824,61 @@ class WordAlignmentCLI:
             logger.error(f"Refinement failed: {exc}", exc_info=True)
             return 1
 
+    def _cmd_coverage(self, args) -> int:
+        """Handle coverage command."""
+        from bhaashik.align.utils.coverage import run as run_coverage
+
+        try:
+            return run_coverage(args)
+        except Exception as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            logger.error(f"Coverage audit failed: {exc}", exc_info=True)
+            return 1
+
+    def _cmd_collocations(self, args) -> int:
+        """Handle collocations command."""
+        from bhaashik.align.utils.frequent_collocations import (
+            FrequentCollocationExtractor,
+            PairSpec,
+            expand_pair_presets,
+        )
+
+        def selected_pairs() -> list[PairSpec]:
+            pairs: list[PairSpec] = []
+            if args.preset:
+                pairs.extend(expand_pair_presets(args.preset))
+            if args.pairs:
+                pairs.extend(args.pairs)
+            if not pairs:
+                pairs.extend(expand_pair_presets(["requested"]))
+
+            unique: dict[str, PairSpec] = {}
+            for pair in pairs:
+                unique[pair.name] = pair
+            return list(unique.values())
+
+        try:
+            extractor = FrequentCollocationExtractor(threshold=args.threshold)
+            output_root = Path(args.output_root)
+            reports = extractor.extract_all(
+                Path(args.alignment_root),
+                selected_pairs(),
+                direction=args.direction,
+            )
+            for report in reports:
+                extractor.write_pair_outputs(report, output_root)
+                if not args.quiet:
+                    print(
+                        f"[{report.pair.name}] {len(report.alignments)} frequent, "
+                        f"{len(report.bidirectional_alignments)} bidirectional, "
+                        f"{len(report.direction_specific_alignments)} direction-specific"
+                    )
+            return 0
+        except Exception as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            logger.error(f"Collocation extraction failed: {exc}", exc_info=True)
+            return 1
+
     def run(self, argv: Optional[List[str]] = None) -> int:
         """
         Run CLI.
@@ -702,6 +908,10 @@ class WordAlignmentCLI:
             return self._cmd_dir(args)
         elif args.command == "refine":
             return self._cmd_refine(args)
+        elif args.command == "coverage":
+            return self._cmd_coverage(args)
+        elif args.command == "collocations":
+            return self._cmd_collocations(args)
         else:
             logger.error(f"Unknown command: {args.command}")
             print(f"Error: Unknown command: {args.command}", file=sys.stderr)

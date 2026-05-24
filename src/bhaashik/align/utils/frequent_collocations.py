@@ -124,6 +124,10 @@ def normalize_lang(value: str) -> str:
     return ALIAS_TO_ISO3.get(key, key)
 
 
+def aliases_for(lang: str) -> tuple[str, ...]:
+    return LANGUAGE_ALIASES.get(normalize_lang(lang), (normalize_lang(lang),))
+
+
 def parse_pair(value: str) -> PairSpec:
     match = re.fullmatch(r"([A-Za-z0-9_-]+)-([A-Za-z0-9_-]+)", value.strip())
     if not match:

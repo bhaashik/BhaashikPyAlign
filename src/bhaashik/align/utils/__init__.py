@@ -9,6 +9,7 @@ from .frequent_collocations import (
     PairFrequentAlignmentReport,
     PairSpec,
 )
+from .coverage import FileCoverage, Issue, PairCoverage, check_pair, inspect_a3_file
 
 __all__ = [
     "FileUtils",
@@ -20,4 +21,9 @@ __all__ = [
     "FrequentCollocationExtractor",
     "PairFrequentAlignmentReport",
     "PairSpec",
+    "FileCoverage",
+    "Issue",
+    "PairCoverage",
+    "check_pair",
+    "inspect_a3_file",
 ]

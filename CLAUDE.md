@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-BhaashikPyAlign is a Python word-alignment library for parallel corpora — a port of the Java BhaashikAlignmentAPI, extended with neural (awesome-align) and statistical (fast_align) backends. Version 0.5.0, 92/92 tests passing.
+BhaashikPyAlign is a Python word-alignment library for parallel corpora — a port of the Java BhaashikAlignmentAPI, extended with neural (awesome-align) and statistical (fast_align) backends. Version 0.5.0, 96/96 tests passing.
 
 ## Commands
 

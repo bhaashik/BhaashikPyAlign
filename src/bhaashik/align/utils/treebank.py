@@ -58,7 +58,7 @@ def _try_import_ssf_from_path(path: Path) -> bool:
         from pkgutil import extend_path
 
         bhaashik.__path__ = extend_path(bhaashik.__path__, bhaashik.__name__)
-        import bhaashik_ssf
+        from bhaashik_ssf import SSFParseException, SSFReader, SSFNode  # noqa: F401
 
         return True
     except ImportError as exc:
@@ -78,7 +78,7 @@ def _setup_ssf_api_import(explicit_path: Optional[Union[str, Path]] = None) -> b
             return True
 
     try:
-        import bhaashik_ssf
+        from bhaashik_ssf import SSFParseException, SSFReader, SSFNode  # noqa: F401
         return True
     except ImportError:
         logger.info(

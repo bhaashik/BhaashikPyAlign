@@ -18,7 +18,7 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 
 ✅ **Version 0.5.0 - PRODUCTION READY** - All core functionality ported and verified!
 
-- ✅ **92/92 unit tests passing**
+- ✅ **96/96 unit tests passing**
 - ✅ All examples working
 - ✅ UTF-8/Indic languages tested
 - ✅ GDFA symmetrization verified
@@ -54,7 +54,7 @@ root classification and compatibility split.
 - ✅ Configurable transfer options (TransferConfig)
 
 **Testing & Documentation**
-- ✅ Comprehensive testing (92/92 unit tests passing)
+- ✅ Comprehensive testing (96/96 unit tests passing)
 - ✅ Example scripts and documentation
 - ✅ CLI for alignment workflows
 
@@ -243,11 +243,18 @@ See `examples/` directory for more examples.
 
 **FastAlign example script**: `examples/fast_align_example.py` (requires compiled `fast_align` binary).
 
-### CLI: Word Alignment (sentences, files, directories)
+### CLI: Alignment, Coverage Audits, Collocations
 
-The canonical CLI is available as `bhaashik-align` after install, backed by `bhaashik.align.cli`. It supports four commands: **tokenize**, **sentence**, **file**, and **dir**.
+The canonical CLI is available as `bhaashik-align` after install, backed by
+`bhaashik.align.cli`. It supports tokenization, sentence/file/directory
+alignment, refinement, coverage audits, and frequent collocation extraction.
 
 ```bash
+# Show command map and detailed command help
+bhaashik-align --help
+bhaashik-align coverage --help
+bhaashik-align collocations --help
+
 # Quick test - align a single sentence pair
 bhaashik-align sentence \
   --src "the cat sat on the mat" \
@@ -287,6 +294,24 @@ bhaashik-align tokenize \
   --src-file data/corpus.eng --tgt-file data/corpus.fra \
   --src-lang eng --tgt-lang fra \
   --verbose
+
+# Audit reconstructed A3.final coverage after a batch run
+bhaashik-align coverage \
+  --data-root data \
+  --output-root aligned \
+  --pairs hin-ben \
+  --expect-sym \
+  --report-json coverage-report.json \
+  --pair-csv coverage-pairs.csv \
+  --missing-csv coverage-missing.csv
+
+# Extract frequent aligned words and word groups
+bhaashik-align collocations \
+  --alignment-root aligned \
+  --output-root collocations \
+  --pairs hin-ben \
+  --threshold 5 \
+  --direction both
 ```
 
 **GPU Options:**
@@ -307,7 +332,9 @@ bhaashik-align tokenize \
 --log-file alignment.log                          # Write logs to file
 ```
 
-See [docs/legacy/USAGE.md](docs/legacy/USAGE.md) for the historical CLI reference and
+See [docs/current/CLI.md](docs/current/CLI.md) for the current CLI quickstart,
+common usage scenarios, and detailed coverage/collocation examples. See
+[docs/legacy/USAGE.md](docs/legacy/USAGE.md) for the historical CLI reference and
 [docs/legacy/LOGGING_GUIDE.md](docs/legacy/LOGGING_GUIDE.md) for logging examples.
 
 ## Recreate on Another Machine (summary)

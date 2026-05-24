@@ -13,6 +13,7 @@ Complete installation instructions for BhaashikPyAlign on all platforms.
 - [Optional Dependencies](#optional-dependencies)
 - [Docker Installation](#docker-installation)
 - [Troubleshooting](#troubleshooting)
+- [CLI Guide](CLI.md)
 
 ---
 
@@ -565,6 +566,7 @@ Choose the appropriate environment for your hardware.
 
 ### Documentation
 - [README.md](README.md) - Project overview and quick examples
+- [CLI.md](CLI.md) - Current CLI quickstart, coverage audits, and collocation extraction
 - [USAGE.md](USAGE.md) - **Complete CLI and API reference**
 - [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) - **Legacy GPU guide**
 - [LOGGING_GUIDE.md](LOGGING_GUIDE.md) - Logging and debugging
@@ -574,6 +576,9 @@ Choose the appropriate environment for your hardware.
 bhaashik-align --help
 bhaashik-align <command> --help
 ```
+
+Use `bhaashik-align coverage --help` and `bhaashik-align collocations --help`
+for the new audit and collocation workflows.
 
 ### Support
 - GitHub Issues: https://github.com/YOUR_USERNAME/BhaashikPyAlign/issues
