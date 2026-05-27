@@ -1,6 +1,7 @@
-> **Legacy reference** — Import paths in this document use `bhaashik_py_align` which is
-> deprecated. The canonical path is `bhaashik.align`. All examples still work via the
-> compatibility shim but should be migrated.
+> **Legacy reference** — Import paths in this document reflect the retired
+> `bhaashik_py_align` package. The canonical path is `bhaashik.align`. The old
+> compatibility shims are no longer shipped; these examples are retained for
+> historical context only.
 
 # BhaashikPyAlign Usage Guide
 
@@ -48,14 +49,14 @@ See [INSTALL.md](INSTALL.md) and [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) 
 
 ```bash
 # Verify installation
-bhaashik-align --help
+python -m bhaashik.align --help
 
 # Verify GPU (if using CUDA)
 python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
 nvidia-smi  # Check VRAM
 
 # Quick alignment test
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat"
 ```
 
@@ -63,7 +64,7 @@ bhaashik-align sentence \
 
 ## CLI Commands
 
-The `bhaashik-align` command provides four main operations:
+The `python -m bhaashik.align` command provides four main operations:
 
 1. **tokenize** - Preprocess raw text files
 2. **sentence** - Align a single sentence pair
@@ -75,7 +76,7 @@ The `bhaashik-align` command provides four main operations:
 These options apply to all commands and should come **before** the command name:
 
 ```bash
-bhaashik-align [GLOBAL_OPTIONS] <command> [COMMAND_OPTIONS]
+python -m bhaashik.align [GLOBAL_OPTIONS] <command> [COMMAND_OPTIONS]
 ```
 
 | Option | Values | Default | Description |
@@ -86,13 +87,13 @@ bhaashik-align [GLOBAL_OPTIONS] <command> [COMMAND_OPTIONS]
 **Examples:**
 ```bash
 # Show all operations (DEBUG)
-bhaashik-align --log-level DEBUG sentence --src "test" --tgt "test"
+python -m bhaashik.align --log-level DEBUG sentence --src "test" --tgt "test"
 
 # Show progress (INFO)
-bhaashik-align --log-level INFO file --src-file a.txt --tgt-file b.txt --output-dir out
+python -m bhaashik.align --log-level INFO file --src-file a.txt --tgt-file b.txt --output-dir out
 
 # Log to file
-bhaashik-align --log-level DEBUG --log-file debug.log file ...
+python -m bhaashik.align --log-level DEBUG --log-file debug.log file ...
 ```
 
 See [LOGGING_GUIDE.md](LOGGING_GUIDE.md) for logging examples and troubleshooting.
@@ -105,7 +106,7 @@ Tokenizes raw text files, creating `.tok` files alongside originals.
 
 **File Mode:**
 ```bash
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng \
   --tgt-file data/corpus.fra \
   --src-lang eng \
@@ -116,7 +117,7 @@ bhaashik-align tokenize \
 
 **Directory Mode:**
 ```bash
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-dir data/eng \
   --tgt-dir data/fra \
   --src-lang eng \
@@ -149,13 +150,13 @@ bhaashik-align tokenize \
 **Examples:**
 ```bash
 # Tokenize English-French files
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/bible.eng --tgt-file data/bible.fra \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # Tokenize directory with Indic tokenizer
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-dir data/eng --tgt-dir data/hin \
   --src-lang eng --tgt-lang hin \
   --tokenizer indicnlp \
@@ -169,7 +170,7 @@ bhaashik-align tokenize \
 Aligns one source-target sentence pair and prints results.
 
 ```bash
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat sat on the mat" \
   --tgt "le chat était sur le tapis" \
   [--aligner {awesome,fast}] \
@@ -220,41 +221,41 @@ See [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) for details on alignment scorin
 **Examples:**
 ```bash
 # Default (awesome-align with mBERT)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat"
 
 # Use XLM-RoBERTa (higher quality)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model xlm-roberta-base
 
 # Use DistilBERT (lower memory for old GPUs)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model distilbert-base-multilingual-cased
 
 # Use fast_align (statistical)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align
 
 # CPU mode (no GPU)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --device cpu
 
 # Debug with logging
-bhaashik-align --log-level DEBUG sentence \
+python -m bhaashik.align --log-level DEBUG sentence \
   --src "the cat" --tgt "le chat"
 
 # Use geometric mean scoring
-bhaashik-align --log-level INFO sentence \
+python -m bhaashik.align --log-level INFO sentence \
   --src "the cat sat" --tgt "le chat assis" \
   --scoring-method geometric_mean
 
 # Disable alignment scoring (for speed)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --no-compute-scores
 ```
@@ -272,7 +273,7 @@ Prints three alignments:
 Aligns two parallel files (one sentence per line, parallel by line number).
 
 ```bash
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file corpus.eng.tok \
   --tgt-file corpus.fra.tok \
   --output-dir output \
@@ -303,13 +304,13 @@ Creates three GIZA++ A3.final files in output directory:
 **Examples:**
 ```bash
 # Basic file alignment with progress logging
-bhaashik-align --log-level INFO file \
+python -m bhaashik.align --log-level INFO file \
   --src-file data/bible.eng.tok \
   --tgt-file data/bible.fra.tok \
   --output-dir output
 
 # Use DistilBERT for old GPU (GTX 1070)
-bhaashik-align --log-level INFO --log-file align.log file \
+python -m bhaashik.align --log-level INFO --log-file align.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \
@@ -317,7 +318,7 @@ bhaashik-align --log-level INFO --log-file align.log file \
   --device cuda
 
 # Use fast_align (faster for large corpora)
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \
@@ -335,7 +336,7 @@ tail -f align.log | grep "Progress:"
 Traverses parallel directory structures, aligning all matching file pairs.
 
 ```bash
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng \
   --tgt-dir data/fra \
   --output-root output \
@@ -382,14 +383,14 @@ output/
 **Examples:**
 ```bash
 # Basic directory alignment
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng --tgt-dir data/fra \
   --output-root output \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # With file extensions
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng --tgt-dir data/fra \
   --output-root output \
   --src-lang eng --tgt-lang fra \
@@ -397,7 +398,7 @@ bhaashik-align dir \
   --verbose
 
 # Preview without writing
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng --tgt-dir data/fra \
   --output-root output \
   --src-lang eng --tgt-lang fra \
@@ -485,27 +486,27 @@ Browse HuggingFace Hub: https://huggingface.co/models
 
 ```bash
 # Using XLM-RoBERTa (higher quality)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model xlm-roberta-base \
   --device cuda
 
 # Using DistilBERT (lower memory)
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file corpus.eng.tok --tgt-file corpus.hin.tok \
   --output-dir output \
   --awesome-model distilbert-base-multilingual-cased \
   --device cuda
 
 # Using Indic-BERT for Hindi-English
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file corpus.eng.tok --tgt-file corpus.hin.tok \
   --output-dir output \
   --awesome-model ai4bharat/indic-bert \
   --device cuda
 
 # Cache models locally
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "test" --tgt "test" \
   --awesome-model bert-base-multilingual-cased \
   --cache-dir ./models
@@ -537,13 +538,13 @@ cmake .. && make
 **Usage:**
 ```bash
 # Single sentence
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align/build/fast_align
 
 # File alignment
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file corpus.eng.tok --tgt-file corpus.fra.tok \
   --output-dir output \
   --aligner fast \
@@ -551,7 +552,7 @@ bhaashik-align file \
   --fast-align-args "-v -d -o"  # Recommended flags (default)
 
 # Debug fast_align execution
-bhaashik-align --log-level DEBUG --log-file fast.log sentence \
+python -m bhaashik.align --log-level DEBUG --log-file fast.log sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast
 ```
@@ -585,7 +586,7 @@ Make it executable and use it:
 ```bash
 chmod +x my_aligner.py
 
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin ./my_aligner.py
@@ -613,7 +614,7 @@ pip install -e .
 python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
 
 # Use default settings
-bhaashik-align sentence --src "test" --tgt "test" --device cuda
+python -m bhaashik.align sentence --src "test" --tgt "test" --device cuda
 ```
 
 ### Legacy GPUs (GTX 1070, 1060, 980, etc.)
@@ -629,7 +630,7 @@ python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
 nvidia-smi  # Check VRAM usage
 
 # Use smaller model for limited VRAM
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "test" --tgt "test" \
   --awesome-model distilbert-base-multilingual-cased \
   --device cuda
@@ -801,13 +802,13 @@ pair = aligner.align_sentences("a_b_c", "x_y_z")
 conda activate BhaashikPyAlign
 
 # Step 2: Tokenize raw files
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/bible.eng --tgt-file data/bible.fra \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # Step 3: Align with logging
-bhaashik-align --log-level INFO --log-file align.log file \
+python -m bhaashik.align --log-level INFO --log-file align.log file \
   --src-file data/bible.eng.tok \
   --tgt-file data/bible.fra.tok \
   --output-dir output
@@ -831,7 +832,7 @@ nvidia-smi
 python -c "import torch; print(torch.cuda.is_available())"
 
 # Step 3: Align with smaller model
-bhaashik-align --log-level INFO --log-file align.log file \
+python -m bhaashik.align --log-level INFO --log-file align.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \
@@ -846,14 +847,14 @@ watch -n 1 nvidia-smi
 
 ```bash
 # Step 1: Tokenize with IndicNLP
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng --tgt-file data/corpus.hin \
   --src-lang eng --tgt-lang hin \
   --tokenizer indicnlp \
   --verbose
 
 # Step 2: Align with Indic-BERT
-bhaashik-align --log-level INFO file \
+python -m bhaashik.align --log-level INFO file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.hin.tok \
   --output-dir output \
@@ -865,12 +866,12 @@ bhaashik-align --log-level INFO file \
 
 ```bash
 # Step 1: Tokenize
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/large.eng --tgt-file data/large.fra \
   --src-lang eng --tgt-lang fra
 
 # Step 2: Align with fast_align (faster, less memory)
-bhaashik-align --log-level INFO file \
+python -m bhaashik.align --log-level INFO file \
   --src-file data/large.eng.tok \
   --tgt-file data/large.fra.tok \
   --output-dir output \
@@ -887,7 +888,7 @@ bhaashik-align --log-level INFO file \
 # data/fra/bible/genesis.fra.txt
 # data/fra/bible/exodus.fra.txt
 
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng --tgt-dir data/fra \
   --output-root output \
   --src-lang eng --tgt-lang fra \
@@ -1009,11 +1010,11 @@ bhaashik-align dir \
 
 ### CLI Help
 ```bash
-bhaashik-align --help
-bhaashik-align tokenize --help
-bhaashik-align sentence --help
-bhaashik-align file --help
-bhaashik-align dir --help
+python -m bhaashik.align --help
+python -m bhaashik.align tokenize --help
+python -m bhaashik.align sentence --help
+python -m bhaashik.align file --help
+python -m bhaashik.align dir --help
 ```
 
 ### Examples

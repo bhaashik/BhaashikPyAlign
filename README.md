@@ -245,58 +245,59 @@ See `examples/` directory for more examples.
 
 ### CLI: Alignment, Coverage Audits, Collocations
 
-The canonical CLI is available as `bhaashik-align` after install, backed by
-`bhaashik.align.cli`. It supports tokenization, sentence/file/directory
-alignment, refinement, coverage audits, and frequent collocation extraction.
+Use the module CLI with `python -m bhaashik.align`, or the script CLI in
+`scripts/current/run_word_aligner.py`. Both paths support tokenization,
+sentence/file/directory alignment, refinement, coverage audits, and frequent
+collocation extraction.
 
 ```bash
 # Show command map and detailed command help
-bhaashik-align --help
-bhaashik-align coverage --help
-bhaashik-align collocations --help
+python -m bhaashik.align --help
+python -m bhaashik.align coverage --help
+python -m bhaashik.align collocations --help
 
 # Quick test - align a single sentence pair
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat sat on the mat" \
   --tgt "le chat était sur le tapis"
 
 # With logging (recommended for debugging)
-bhaashik-align --log-level INFO sentence \
+python -m bhaashik.align --log-level INFO sentence \
   --src "the cat" --tgt "le chat"
 
 # Using different BERT models (see docs/legacy/USAGE.md for historical examples)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model xlm-roberta-base \
   --device cuda
 
 # Align file pair with progress logging
-bhaashik-align --log-level INFO --log-file alignment.log file \
+python -m bhaashik.align --log-level INFO --log-file alignment.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output
 
 # Align nested directories (mirrors structure)
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng --tgt-dir data/fra \
   --output-root output \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # Using fast_align (statistical, external binary)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align
 
 # Tokenize raw files (preprocessing step)
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng --tgt-file data/corpus.fra \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # Audit reconstructed A3.final coverage after a batch run
-bhaashik-align coverage \
+python -m bhaashik.align coverage \
   --data-root data \
   --output-root aligned \
   --pairs hin-ben \
@@ -306,7 +307,7 @@ bhaashik-align coverage \
   --missing-csv coverage-missing.csv
 
 # Extract frequent aligned words and word groups
-bhaashik-align collocations \
+python -m bhaashik.align collocations \
   --alignment-root aligned \
   --output-root collocations \
   --pairs hin-ben \

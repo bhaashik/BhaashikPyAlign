@@ -66,9 +66,6 @@ Homepage   = "https://github.com/bhaashik/BhaashikPyAlign"
 Repository = "https://github.com/bhaashik/BhaashikPyAlign"
 Issues     = "https://github.com/bhaashik/BhaashikPyAlign/issues"
 
-[project.scripts]
-bhaashik-align = "bhaashik.align.cli:main"
-
 # ---------------------------------------------------------------------------
 # Package discovery. Excludes tests so the test suite is not installed as a
 # package, while preserving legacy import shims during the namespace migration.

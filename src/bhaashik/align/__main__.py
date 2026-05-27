@@ -1,4 +1,4 @@
-from bhaashik.align.cli import main
+from bhaashik.align.api.cli import main
 
 if __name__ == "__main__":
     main()

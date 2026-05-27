@@ -85,7 +85,7 @@ class WordAlignmentCLI:
     def _build_parser(self) -> argparse.ArgumentParser:
         """Build argument parser."""
         parser = argparse.ArgumentParser(
-            prog="bhaashik-align",
+            prog="python -m bhaashik.align",
             description=(
                 "Word alignment, alignment-output auditing, and collocation extraction "
                 "for parallel corpora.\n\n"
@@ -106,11 +106,11 @@ class WordAlignmentCLI:
             formatter_class=argparse.RawDescriptionHelpFormatter,
             epilog=(
                 "Examples:\n"
-                "  bhaashik-align sentence --src \"the cat\" --tgt \"le chat\"\n"
-                "  bhaashik-align file --src-file data/hin.tok --tgt-file data/ben.tok --output-dir out\n"
-                "  bhaashik-align coverage --data-root data --output-root out --pairs hin-ben --expect-sym\n"
-                "  bhaashik-align collocations --alignment-root out --output-root collocations --pairs hin-ben\n\n"
-                "For detailed help on a command, use: bhaashik-align <command> --help"
+                "  python -m bhaashik.align sentence --src \"the cat\" --tgt \"le chat\"\n"
+                "  python -m bhaashik.align file --src-file data/hin.tok --tgt-file data/ben.tok --output-dir out\n"
+                "  python -m bhaashik.align coverage --data-root data --output-root out --pairs hin-ben --expect-sym\n"
+                "  python -m bhaashik.align collocations --alignment-root out --output-root collocations --pairs hin-ben\n\n"
+                "For detailed help on a command, use: python -m bhaashik.align <command> --help"
             ),
         )
 
@@ -222,9 +222,9 @@ class WordAlignmentCLI:
             description="Tokenize parallel files, creating .tok files alongside originals",
             epilog=(
                 "Examples:\n"
-                "  bhaashik-align tokenize --src-file data/corpus.hin --tgt-file data/corpus.ben "
+                "  python -m bhaashik.align tokenize --src-file data/corpus.hin --tgt-file data/corpus.ben "
                 "--src-lang hin --tgt-lang ben\n"
-                "  bhaashik-align tokenize --src-dir data/hin --tgt-dir data/ben "
+                "  python -m bhaashik.align tokenize --src-dir data/hin --tgt-dir data/ben "
                 "--src-lang hin --tgt-lang ben --tokenizer indicnlp --verbose"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -258,8 +258,8 @@ class WordAlignmentCLI:
             description="Align a single tokenized sentence pair and print results",
             epilog=(
                 "Examples:\n"
-                "  bhaashik-align sentence --src \"राम आया\" --tgt \"রাম এসেছে\" --device cpu\n"
-                "  bhaashik-align sentence --src \"the cat\" --tgt \"le chat\" "
+                "  python -m bhaashik.align sentence --src \"राम आया\" --tgt \"রাম এসেছে\" --device cpu\n"
+                "  python -m bhaashik.align sentence --src \"the cat\" --tgt \"le chat\" "
                 "--aligner fast --fast-align-bin /path/to/fast_align"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -275,7 +275,7 @@ class WordAlignmentCLI:
             description="Align a parallel file pair (one sentence per line, parallel by line number)",
             epilog=(
                 "Example:\n"
-                "  bhaashik-align --log-level INFO file --src-file data/hin.tok "
+                "  python -m bhaashik.align --log-level INFO file --src-file data/hin.tok "
                 "--tgt-file data/ben.tok --output-dir out --basename hin-ben"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -300,7 +300,7 @@ class WordAlignmentCLI:
             description="Align all parallel files in nested directory structures, preserving hierarchy",
             epilog=(
                 "Example:\n"
-                "  bhaashik-align dir --src-dir data/hin --tgt-dir data/ben "
+                "  python -m bhaashik.align dir --src-dir data/hin --tgt-dir data/ben "
                 "--output-root out --src-lang hin --tgt-lang ben --verbose"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -338,9 +338,9 @@ class WordAlignmentCLI:
             ),
             epilog=(
                 "Examples:\n"
-                "  bhaashik-align refine --alignment-file out/hin-ben.tok.A3.final "
+                "  python -m bhaashik.align refine --alignment-file out/hin-ben.tok.A3.final "
                 "--output-file out/hin-ben.refined.A3.final --src-lang hin --tgt-lang ben\n"
-                "  bhaashik-align refine --alignment-file out/hin-ben.tok.A3.final "
+                "  python -m bhaashik.align refine --alignment-file out/hin-ben.tok.A3.final "
                 "--backward-file out/ben-hin.tok.A3.final --output-file out/hin-ben.sym.A3.final"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -423,9 +423,9 @@ class WordAlignmentCLI:
                 "  output-root/hin-ben/hin-ben/<domain>/<file>.hin-ben.tok.A3.final\n"
                 "  output-root/hin-ben/ben-hin/<domain>/<file>.ben-hin.tok.A3.final\n\n"
                 "Examples:\n"
-                "  bhaashik-align coverage --data-root data --output-root aligned "
+                "  python -m bhaashik.align coverage --data-root data --output-root aligned "
                 "--pairs hin-ben --expect-sym\n"
-                "  bhaashik-align coverage --data-root data --output-root aligned "
+                "  python -m bhaashik.align coverage --data-root data --output-root aligned "
                 "--preset scheduled-all --report-json coverage.json "
                 "--report-jsonl issues.jsonl --pair-csv pairs.csv --missing-csv missing.csv"
             ),
@@ -455,9 +455,9 @@ class WordAlignmentCLI:
                 "  direction_specific_collocations.csv\n"
                 "  report.md\n\n"
                 "Examples:\n"
-                "  bhaashik-align collocations --alignment-root aligned --output-root collocations "
+                "  python -m bhaashik.align collocations --alignment-root aligned --output-root collocations "
                 "--pairs hin-ben --threshold 5\n"
-                "  bhaashik-align collocations --alignment-root aligned --output-root collocations "
+                "  python -m bhaashik.align collocations --alignment-root aligned --output-root collocations "
                 "--preset low-resource-to-hindi --direction both --threshold 10"
             ),
             formatter_class=argparse.RawDescriptionHelpFormatter,

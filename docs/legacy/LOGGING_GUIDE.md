@@ -1,6 +1,7 @@
-> **Legacy reference** — Import paths in this document use `bhaashik_py_align` which is
-> deprecated. The canonical path is `bhaashik.align`. All examples still work via the
-> compatibility shim but should be migrated.
+> **Legacy reference** — Import paths in this document reflect the retired
+> `bhaashik_py_align` package. The canonical path is `bhaashik.align`. The old
+> compatibility shims are no longer shipped; these examples are retained for
+> historical context only.
 
 # Logging Guide for BhaashikPyAlign
 
@@ -12,16 +13,16 @@ This guide explains how to use the logging features to debug and monitor alignme
 
 ```bash
 # Default: WARNING level (only errors and warnings to stderr)
-bhaashik-align sentence --src "the cat" --tgt "le chat"
+python -m bhaashik.align sentence --src "the cat" --tgt "le chat"
 
 # INFO level: Show progress information
-bhaashik-align --log-level INFO file \
+python -m bhaashik.align --log-level INFO file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output
 
 # DEBUG level: Show detailed debugging information
-bhaashik-align --log-level DEBUG sentence \
+python -m bhaashik.align --log-level DEBUG sentence \
   --src "the cat" --tgt "le chat"
 ```
 
@@ -29,7 +30,7 @@ bhaashik-align --log-level DEBUG sentence \
 
 ```bash
 # Log to file (append mode)
-bhaashik-align --log-level DEBUG --log-file alignment.log sentence \
+python -m bhaashik.align --log-level DEBUG --log-file alignment.log sentence \
   --src "the cat" --tgt "le chat"
 
 # View the log file
@@ -57,7 +58,7 @@ Use when:
 
 Example:
 ```bash
-bhaashik-align --log-level DEBUG --log-file debug.log file \
+python -m bhaashik.align --log-level DEBUG --log-file debug.log file \
   --src-file data/test.eng.tok \
   --tgt-file data/test.fra.tok \
   --output-dir output
@@ -92,7 +93,7 @@ Use when:
 
 Example:
 ```bash
-bhaashik-align --log-level INFO --log-file progress.log dir \
+python -m bhaashik.align --log-level INFO --log-file progress.log dir \
   --src-dir data/eng \
   --tgt-dir data/fra \
   --output-root output \
@@ -148,7 +149,7 @@ Use when:
 
 ```bash
 # Use DEBUG to see what files are being searched
-bhaashik-align --log-level DEBUG --log-file search.log dir \
+python -m bhaashik.align --log-level DEBUG --log-file search.log dir \
   --src-dir data/eng \
   --tgt-dir data/fra \
   --output-root output \
@@ -168,7 +169,7 @@ grep "Found .* parallel file pairs" search.log
 
 ```bash
 # Use DEBUG to see which sentence pair fails
-bhaashik-align --log-level DEBUG --log-file failure.log file \
+python -m bhaashik.align --log-level DEBUG --log-file failure.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output
@@ -182,7 +183,7 @@ grep "Failed to align" failure.log
 
 ```bash
 # Use INFO to see progress
-bhaashik-align --log-level INFO --log-file perf.log file \
+python -m bhaashik.align --log-level INFO --log-file perf.log file \
   --src-file data/large.eng.tok \
   --tgt-file data/large.fra.tok \
   --output-dir output
@@ -195,7 +196,7 @@ tail -f perf.log | grep "Progress:"
 
 ```bash
 # Use DEBUG to see model initialization
-bhaashik-align --log-level DEBUG --log-file model.log sentence \
+python -m bhaashik.align --log-level DEBUG --log-file model.log sentence \
   --src "test" --tgt "test" \
   --aligner awesome \
   --device cuda
@@ -209,7 +210,7 @@ grep "initialized successfully" model.log
 
 ```bash
 # Use DEBUG to see fast_align command and I/O
-bhaashik-align --log-level DEBUG --log-file fast_align.log sentence \
+python -m bhaashik.align --log-level DEBUG --log-file fast_align.log sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align
@@ -236,7 +237,7 @@ DEBUG: fast_align output: 0-0 1-1
 ```bash
 # Include date/time in filename
 DATE=$(date +%Y%m%d_%H%M%S)
-bhaashik-align --log-level INFO --log-file "alignment_${DATE}.log" ...
+python -m bhaashik.align --log-level INFO --log-file "alignment_${DATE}.log" ...
 ```
 
 ### 2. Rotate Large Log Files
@@ -247,7 +248,7 @@ ls -lh alignment.log
 
 # Start fresh if too large
 rm alignment.log
-bhaashik-align --log-level INFO --log-file alignment.log ...
+python -m bhaashik.align --log-level INFO --log-file alignment.log ...
 ```
 
 ### 3. Filter Logs for Specific Information
@@ -268,7 +269,7 @@ grep "file_word_aligner" alignment.log
 ```bash
 # Logs go to file (DEBUG level)
 # Warnings/errors also go to stderr
-bhaashik-align --log-level DEBUG --log-file debug.log file \
+python -m bhaashik.align --log-level DEBUG --log-file debug.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \

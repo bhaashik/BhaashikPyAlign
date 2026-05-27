@@ -1,15 +1,15 @@
 # BhaashikPyAlign CLI
 
-`bhaashik-align` is the canonical command-line entry point for tokenization,
-word alignment, alignment refinement, output coverage checks, and frequent
-collocation extraction.
+`python -m bhaashik.align` is the canonical command-line entry point for
+tokenization, word alignment, alignment refinement, output coverage checks,
+and frequent collocation extraction.
 
 Run command-specific help for the full option list:
 
 ```bash
-bhaashik-align --help
-bhaashik-align coverage --help
-bhaashik-align collocations --help
+python -m bhaashik.align --help
+python -m bhaashik.align coverage --help
+python -m bhaashik.align collocations --help
 ```
 
 ## Quickstart
@@ -23,7 +23,7 @@ pip install -e .
 Align one tokenized sentence pair:
 
 ```bash
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "राम आया" \
   --tgt "রাম এসেছে" \
   --device cpu
@@ -32,7 +32,7 @@ bhaashik-align sentence \
 Align one tokenized file pair:
 
 ```bash
-bhaashik-align --log-level INFO file \
+python -m bhaashik.align --log-level INFO file \
   --src-file data/hin.tok \
   --tgt-file data/ben.tok \
   --output-dir aligned \
@@ -42,7 +42,7 @@ bhaashik-align --log-level INFO file \
 Validate reconstructed output coverage:
 
 ```bash
-bhaashik-align coverage \
+python -m bhaashik.align coverage \
   --data-root data \
   --output-root aligned \
   --pairs hin-ben \
@@ -56,7 +56,7 @@ bhaashik-align coverage \
 Extract frequent aligned words and word groups:
 
 ```bash
-bhaashik-align collocations \
+python -m bhaashik.align collocations \
   --alignment-root aligned \
   --output-root collocations \
   --pairs hin-ben \
@@ -108,7 +108,7 @@ aligned/
 First, run coverage:
 
 ```bash
-bhaashik-align coverage \
+python -m bhaashik.align coverage \
   --data-root data \
   --output-root aligned \
   --concat-root concat \
@@ -126,7 +126,7 @@ least one pair has missing, incomplete, malformed, or mismatched output.
 Then extract collocations:
 
 ```bash
-bhaashik-align collocations \
+python -m bhaashik.align collocations \
   --alignment-root aligned \
   --output-root collocations \
   --pairs hin-ben \
@@ -146,18 +146,18 @@ Both `coverage` and `collocations` accept explicit pairs and presets.
 
 ```bash
 # One or more explicit pairs
-bhaashik-align coverage --data-root data --output-root aligned --pairs hin-ben bho-hin
+python -m bhaashik.align coverage --data-root data --output-root aligned --pairs hin-ben bho-hin
 
 # Hindi to low-resource languages
-bhaashik-align collocations --alignment-root aligned --output-root collocations \
+python -m bhaashik.align collocations --alignment-root aligned --output-root collocations \
   --preset hindi-low-resource
 
 # Low-resource languages to Hindi
-bhaashik-align collocations --alignment-root aligned --output-root collocations \
+python -m bhaashik.align collocations --alignment-root aligned --output-root collocations \
   --preset low-resource-to-hindi
 
 # All ordered scheduled-language pairs
-bhaashik-align coverage --data-root data --output-root aligned --preset scheduled-all
+python -m bhaashik.align coverage --data-root data --output-root aligned --preset scheduled-all
 ```
 
 The default preset is `requested`, which expands to Hindi-to-low-resource,
@@ -201,11 +201,11 @@ Alignment commands share backend options:
 
 ```bash
 # Neural awesome-align backend
-bhaashik-align sentence --src "the cat" --tgt "le chat" \
+python -m bhaashik.align sentence --src "the cat" --tgt "le chat" \
   --aligner awesome --awesome-model bert-base-multilingual-cased --device cuda
 
 # Statistical fast_align backend
-bhaashik-align sentence --src "the cat" --tgt "le chat" \
+python -m bhaashik.align sentence --src "the cat" --tgt "le chat" \
   --aligner fast --fast-align-bin /path/to/fast_align
 ```
 

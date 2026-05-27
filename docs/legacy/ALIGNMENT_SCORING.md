@@ -1,6 +1,7 @@
-> **Legacy reference** — Import paths in this document use `bhaashik_py_align` which is
-> deprecated. The canonical path is `bhaashik.align`. All examples still work via the
-> compatibility shim but should be migrated.
+> **Legacy reference** — Import paths in this document reflect the retired
+> `bhaashik_py_align` package. The canonical path is `bhaashik.align`. The old
+> compatibility shims are no longer shipped; these examples are retained for
+> historical context only.
 
 # Alignment Scoring
 
@@ -252,7 +253,7 @@ Different models produce different score ranges:
 Alignment scores are automatically computed and displayed in CLI output:
 
 ```bash
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat sat" \
   --tgt "le chat assis" \
   --awesome-model bert-base-multilingual-cased \

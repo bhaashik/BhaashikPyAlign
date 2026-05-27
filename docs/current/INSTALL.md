@@ -45,7 +45,7 @@ python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
 python -c "import torch; print(f'GPU: {torch.cuda.get_device_name(0)}')"
 
 # Test installation
-bhaashik-align sentence --src "the cat" --tgt "le chat"
+python -m bhaashik.align sentence --src "the cat" --tgt "le chat"
 ```
 
 **Environment Specifications:**
@@ -90,7 +90,7 @@ python -c "import torch; print(f'GPU: {torch.cuda.get_device_name(0)}')"
 nvidia-smi  # Check VRAM usage
 
 # Test with recommended model for 6GB VRAM
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model distilbert-base-multilingual-cased \
   --device cuda
@@ -141,7 +141,7 @@ conda activate BhaashikPyAlign
 pip install -e .
 
 # Test with CPU mode
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --device cpu
 ```
@@ -217,7 +217,7 @@ pip install indic-nlp-library
 
 ```bash
 # Check CLI is available
-bhaashik-align --help
+python -m bhaashik.align --help
 
 # Check Python API
 python -c "from bhaashik.align import WordAligner; print('OK')"
@@ -232,13 +232,13 @@ python -c "import torch; print(f'GPU: {torch.cuda.get_device_name(0) if torch.cu
 
 ```bash
 # Test alignment (downloads ~700MB model on first run)
-bhaashik-align sentence --src "the cat" --tgt "le chat"
+python -m bhaashik.align sentence --src "the cat" --tgt "le chat"
 
 # Test with logging
-bhaashik-align --log-level INFO sentence --src "hello" --tgt "bonjour"
+python -m bhaashik.align --log-level INFO sentence --src "hello" --tgt "bonjour"
 
 # Test GPU usage (if available)
-bhaashik-align sentence --src "test" --tgt "test" --device cuda
+python -m bhaashik.align sentence --src "test" --tgt "test" --device cuda
 
 # Monitor GPU during test
 nvidia-smi  # Check VRAM usage
@@ -279,7 +279,7 @@ make
 export FAST_ALIGN_BIN=/path/to/fast_align/build/fast_align
 
 # Or use full path in commands
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align/build/fast_align
@@ -297,7 +297,7 @@ bhaashik-align sentence \
 pip install indic-nlp-library
 
 # Test Indic tokenization
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng --tgt-file data/corpus.hin \
   --src-lang eng --tgt-lang hin \
   --tokenizer indicnlp \
@@ -337,7 +337,7 @@ CMD ["bash"]
 **Build and run:**
 ```bash
 docker build -t bhaashik-py-align .
-docker run -it bhaashik-py-align bhaashik-align --help
+docker run -it bhaashik-py-align python -m bhaashik.align --help
 ```
 
 ### Multi-Stage Docker with fast_align
@@ -419,7 +419,7 @@ docker run --gpus all -it bhaashik-gpu
 
 # Inside container
 python3 -c "import torch; print(torch.cuda.is_available())"
-bhaashik-align sentence --src "test" --tgt "test" --device cuda
+python -m bhaashik.align sentence --src "test" --tgt "test" --device cuda
 ```
 
 ---
@@ -573,11 +573,11 @@ Choose the appropriate environment for your hardware.
 
 ### CLI Help
 ```bash
-bhaashik-align --help
-bhaashik-align <command> --help
+python -m bhaashik.align --help
+python -m bhaashik.align <command> --help
 ```
 
-Use `bhaashik-align coverage --help` and `bhaashik-align collocations --help`
+Use `python -m bhaashik.align coverage --help` and `python -m bhaashik.align collocations --help`
 for the new audit and collocation workflows.
 
 ### Support

@@ -1,6 +1,7 @@
-> **Legacy reference** — Import paths in this document use `bhaashik_py_align` which is
-> deprecated. The canonical path is `bhaashik.align`. All examples still work via the
-> compatibility shim but should be migrated.
+> **Legacy reference** — Import paths in this document reflect the retired
+> `bhaashik_py_align` package. The canonical path is `bhaashik.align`. The old
+> compatibility shims are no longer shipped; these examples are retained for
+> historical context only.
 
 # BERT Model Support
 
@@ -107,22 +108,22 @@ These models use the optimized awesome-align backend:
 
 ```bash
 # Supported by awesome-align (optimized)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model bert-base-multilingual-cased
 
 # NOT supported by awesome-align (automatic fallback)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model xlm-roberta-base
 
 # Indic languages with Indic-BERT
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "बिल्ली" \
   --awesome-model ai4bharat/indic-bert
 
 # Scientific text with SciBERT
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file paper.eng.tok --tgt-file paper.fra.tok \
   --output-dir output \
   --awesome-model allenai/scibert_scivocab_uncased
@@ -203,7 +204,7 @@ print(pair)
 Enable logging to see which backend is being used:
 
 ```bash
-bhaashik-align --log-level INFO sentence \
+python -m bhaashik.align --log-level INFO sentence \
   --src "test" --tgt "test" \
   --awesome-model xlm-roberta-base
 ```

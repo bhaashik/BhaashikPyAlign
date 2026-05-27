@@ -17,14 +17,13 @@ import argparse
 from pathlib import Path
 from typing import Iterable, Optional
 
-# Use the old API from align_pipeline (handles tokenization internally)
-from bhaashik.align.align.word.align_pipeline import (
+from bhaashik.align.api.pipeline import (
+    DirectoryWordAligner,
+    FileWordAligner,
     WordAligner,
     WordAlignmentModel,
-    FileWordAligner,
-    DirectoryWordAligner,
 )
-from bhaashik.align.align.word.tokenizer import WordTokenizer, TokenizerChoice
+from bhaashik.align.preprocess.tokenizer import TokenizerChoice, WordTokenizer
 
 
 def _parse_fast_align_args(arg_string: Optional[str]) -> Optional[Iterable[str]]:
