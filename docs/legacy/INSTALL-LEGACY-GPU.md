@@ -53,10 +53,10 @@ python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}')"
 python -c "import torch; print(f'GPU: {torch.cuda.get_device_name(0)}')"
 
 # Check BhaashikPyAlign CLI
-bhaashik-align --help
+python -m bhaashik.align --help
 
 # Test alignment (downloads ~700MB model on first run)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --device cuda
 ```
@@ -66,7 +66,7 @@ bhaashik-align sentence \
 ### Example 1: Single Sentence Alignment
 
 ```bash
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat sat on the mat" \
   --tgt "le chat était sur le tapis" \
   --device cuda
@@ -76,13 +76,13 @@ bhaashik-align sentence \
 
 ```bash
 # Tokenize files first (if raw text)
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng \
   --tgt-file data/corpus.fra \
   --src-lang eng --tgt-lang fra
 
 # Align with progress logging
-bhaashik-align --log-level INFO file \
+python -m bhaashik.align --log-level INFO file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \
@@ -92,7 +92,7 @@ bhaashik-align --log-level INFO file \
 ### Example 3: Using Smaller Model (for 6GB VRAM)
 
 ```bash
-bhaashik-align file \
+python -m bhaashik.align file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \
@@ -109,7 +109,7 @@ cd fast_align && mkdir build && cd build
 cmake .. && make
 
 # Then use it with BhaashikPyAlign
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align/build/fast_align
@@ -218,11 +218,11 @@ If driver is too old, either:
 
 ```bash
 # CLI help
-bhaashik-align --help
-bhaashik-align sentence --help
-bhaashik-align file --help
-bhaashik-align dir --help
-bhaashik-align tokenize --help
+python -m bhaashik.align --help
+python -m bhaashik.align sentence --help
+python -m bhaashik.align file --help
+python -m bhaashik.align dir --help
+python -m bhaashik.align tokenize --help
 
 # Detailed documentation
 cat environment-legacy-gpu.yml  # Complete CLI reference
@@ -241,14 +241,14 @@ nvidia-smi
 python -c "import torch; print(torch.cuda.is_available())"
 
 # 3. Prepare data (tokenize if needed)
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng \
   --tgt-file data/corpus.fra \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # 4. Align with logging
-bhaashik-align --log-level INFO --log-file alignment.log file \
+python -m bhaashik.align --log-level INFO --log-file alignment.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output \

@@ -1,3 +1,16 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:7a55a25ecbf0cec1964abce9167caa8fc1f82bb77819f78e8d09ee33cbd6d417
-size 529
+# Optional dependencies for neural word alignment
+# Install with: pip install -r requirements-optional.txt
+
+# Neural alignment with awesome-align
+awesome-align>=0.1.7
+
+# General transformers support for any BERT model
+transformers>=4.30.0
+torch>=2.0.0
+
+# Optional: Indic language tokenization
+indic-nlp-library>=0.92
+
+# Note: PyTorch installation depends on your system (CPU/GPU)
+# For CPU-only: pip install torch --index-url https://download.pytorch.org/whl/cpu
+# For CUDA: Install from https://pytorch.org/get-started/locally/

@@ -1,3 +1,10 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:9835c43f32d4ca80ca58dc1d50666345147adee741af846de49111559193d601
-size 361
+# Core dependencies for BhaashikPyAlign
+# Minimal installation for basic alignment functionality
+
+# Data structures
+sortedcontainers>=2.4.0
+
+# Note: For neural alignment support, install optional dependencies:
+#   pip install -r requirements-optional.txt
+# Note: fast_align must be compiled and installed separately from:
+#   https://github.com/clab/fast_align
