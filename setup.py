@@ -9,7 +9,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="bhaashik-align",
-    version="4.0.0",
+    version="1.0.0",
     author="Bhaashik Team",
     description="Python API library for alignment of linguistic units based on parallel data",
     long_description=long_description,
