@@ -1,5 +1,5 @@
 """
-Setup script for BhaashikPyAlign package.
+Setup script for BhaashikAlign package.
 """
 
 from setuptools import setup, find_packages
@@ -8,13 +8,13 @@ with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
 setup(
-    name="bhaashik-py-align",
-    version="0.5.0",
+    name="bhaashik-align",
+    version="4.0.0",
     author="Bhaashik Team",
     description="Python API library for alignment of linguistic units based on parallel data",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/bhaashik/BhaashikPyAlign",
+    url="https://github.com/bhaashik/BhaashikAlign",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
     classifiers=[

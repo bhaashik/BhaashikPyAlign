@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-BhaashikPyAlign is a Python API library for alignment of linguistic units (especially word alignment) from parallel corpora. It's a faithful Python port of the Java BhaashikAlignmentAPI library, extended with neural and statistical word alignment capabilities.
+BhaashikAlign is a Python API library for alignment of linguistic units (especially word alignment) from parallel corpora. It's a faithful Python port of the Java BhaashikAlignmentAPI library, extended with neural and statistical word alignment capabilities.
 
-**Current Status**: ✅ **Version 5.0 - Production Ready**
+**Current Status**: ✅ **Version 4.0 - Production Ready**
 - Migrated to src/bhaashik/ package layout with shortened module names
 - All core functionality ported and tested
 - Neural alignment via awesome-align with universal BERT model support
@@ -161,7 +161,7 @@ Needs more coverage: awesome-align integration, file/directory alignment, tokeni
 
 - **BhaashikAlignmentAPI** (Java): ../BhaashikAlignmentAPI
 - **BilingualEmbeddings**: ../BilingualEmbeddings (cross-lingual embeddings)
-- **SyntheticWrdAlignedUDTB**: ../SyntheticWrdAlignedUDTB (uses BhaashikPyAlign for alignment)
+- **SyntheticWrdAlignedUDTB**: ../SyntheticWrdAlignedUDTB (uses BhaashikAlign for alignment)
 
 ## Excluded (Scratch) Content
 
@@ -181,4 +181,4 @@ The `scratch/excluded/` directory contains code moved out of the main project:
 **Test Coverage for Annotation Transfer** (`tests/test_annotation_transfer.py`):
 - Moved to SyntheticWrdAlignedUDTB project scope
 
-These are kept in the repository for reference during the transition but are NOT part of the main BhaashikPyAlign package.
+These are kept in the repository for reference during the transition but are NOT part of the main BhaashikAlign package.
