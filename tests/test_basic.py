@@ -17,14 +17,12 @@ from bhaashik import (
     FastAlignWrapper,
 )
 
-# Use the old API from align_pipeline (handles tokenization internally)
-from bhaashik.align.word.align_pipeline import (
-    WordAlignmentModel,
-    WordAligner,
-    FileWordAligner,
-    DirectoryWordAligner,
-)
-from bhaashik.align.word.tokenizer import WordTokenizer, TokenizerChoice
+# Use the word alignment API
+from bhaashik.align.word.model import WordAlignmentModel
+from bhaashik.align.word.aligner import WordAligner
+from bhaashik.align.word.file_aligner import FileWordAligner
+from bhaashik.align.word.dir_aligner import DirectoryWordAligner
+from bhaashik import WordTokenizer, TokenizerChoice
 
 
 class TestWordAlignedSentenceStringPair:
