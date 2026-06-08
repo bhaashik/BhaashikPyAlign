@@ -4,7 +4,7 @@ Integration test using actual GIZA++ A3.final content on disk.
 
 from pathlib import Path
 
-from bhaashik_py_align import GIZAPPA3FinalFile
+from bhaashik import GIZAPPA3FinalFile
 
 
 def test_gizappa3_final_file_reads_triplets(tmp_path):

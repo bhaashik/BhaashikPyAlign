@@ -15,7 +15,8 @@ setup(
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/bhaashik/BhaashikPyAlign",
-    packages=find_packages(),
+    package_dir={"": "src"},
+    packages=find_packages(where="src"),
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
@@ -62,7 +63,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "bhaashik-align=bhaashik_py_align.align.word.cli:main",
+            "bhaashik-align=bhaashik.align.word.cli:main",
         ],
     },
 )

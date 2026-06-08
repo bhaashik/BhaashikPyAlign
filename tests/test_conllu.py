@@ -6,7 +6,7 @@ Tests CoNLLUToken, CoNLLUSentence, CoNLLUParser, and CoNLLUWriter.
 
 import pytest
 from pathlib import Path
-from bhaashik_py_align import (
+from bhaashik import (
     CoNLLUToken,
     CoNLLUSentence,
     CoNLLUParser,
