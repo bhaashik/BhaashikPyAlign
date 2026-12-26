@@ -114,3 +114,10 @@ Using the reviewer requires no Node installation.
 For the optional browser smoke test, run `python tests/review_browser.py`
 with Python Playwright and Chromium available. It launches a temporary local
 review server and uses only the demo project in an isolated browser session.
+
+## Review queues
+
+Open [Phase 1 proposals](PARALLEL.md) directly. Filter by document, current
+group size, original diagnostic or reviewer state. Random matching pair draws
+one row from the active filters. Proposal scores and warnings describe the
+original candidate and are not recomputed after manual edits.

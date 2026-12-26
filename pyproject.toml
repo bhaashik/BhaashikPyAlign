@@ -64,6 +64,7 @@ all = [
 ]
 
 [project.scripts]
+bhaashik-parallel = "bhaashik.align.parallel:main"
 bhaashik-review = "bhaashik.align.review.__main__:main"
 bhaashik-align = "bhaashik.align.cli:main"
 bhaashik-pyalign = "bhaashik.align.cli:main"

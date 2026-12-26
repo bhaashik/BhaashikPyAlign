@@ -40,6 +40,10 @@
             /><select id="filter" aria-label="Decision">
               <option>All decisions</option>
             </select>
+            <select id="queue" aria-label="Review queue">
+              <option value="">All proposals</option>
+            </select>
+            <button id="sample">Random matching pair</button>
           </div>
           <nav></nav>
         </aside>
@@ -74,6 +78,7 @@
           <section class="line">
             <b id="pair"></b><small id="status"></small>
           </section>
+          <p id="proposal" hidden></p>
           <div id="texts"></div>
           <button id="editText" hidden>Edit source and translation…</button>
           <dialog id="editor">

@@ -2,6 +2,8 @@
 
 ## Project scope
 
+See [Phase 1 corpus preparation](docs/PARALLEL.md) for the three-project workflow.
+
 **Use PyAlign to create, inspect and correct alignments in parallel text.**
 The Python API and [CLI](docs/current/CLI.md) support tokenization, automatic
 word alignment, refinement, format conversion and coverage checks. The

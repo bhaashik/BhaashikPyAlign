@@ -1,5 +1,6 @@
 import {
   tokens,
+  proposal,
   restore,
   allowed,
   approvedPharaoh,
@@ -78,9 +79,51 @@ window.onbeforeunload = (e) => {
     e.returnValue = true;
   }
 };
+let recordIndex, originalIndex;
+function original(r) {
+  if (recordIndex !== p.originals) {
+    recordIndex = p.originals;
+    originalIndex = new Map(
+      recordIndex.map((o, j) => [o.id ?? String(j + 1), o]),
+    );
+  }
+  return originalIndex.get(r.origin);
+}
+function queues(r) {
+  const o = original(r),
+    meta = proposal(o);
+  const items = ["Group " + r.source.length + " ↔ " + r.target.length];
+  if (o.document_id) items.push("Document · " + o.document_id);
+  if (meta) items.push(...meta.flags.map((f) => "Proposal · " + f));
+  if (Object.values(r.decisions).includes("Flagged"))
+    items.push("Reviewer flagged");
+  if (r.reviewer && Object.values(r.decisions).includes("Pending"))
+    items.push("Reviewed with pending decisions");
+  return items;
+}
+function refreshQueues() {
+  const box = $("#queue"),
+    value = box.value;
+  const items = new Set(p.rows.flatMap(queues));
+  box.replaceChildren(new Option("All proposals", ""));
+  for (const item of [...items].sort()) box.add(new Option(item, item));
+  if (items.has(value)) box.value = value;
+}
+$("#queue").onchange = () => {
+  const j = p.rows.findIndex(matches);
+  if (j >= 0) i = j;
+  render();
+};
+$("#sample").onclick = () => {
+  const candidates = p.rows.flatMap((r, j) => (matches(r) ? [j] : []));
+  if (!candidates.length) return;
+  i = candidates[Math.floor(Math.random() * candidates.length)];
+  render();
+};
 function matches(r) {
   const q = $("#search").value.toLowerCase();
   return (
+    (!$("#queue").value || queues(r).includes($("#queue").value)) &&
     (!$("#filter").selectedIndex || decision(r) === $("#filter").value) &&
     [r.id, ...sides.flatMap((k) => r[k].map((s) => s.text))].some((t) =>
       t.toLowerCase().includes(q),
@@ -88,6 +131,7 @@ function matches(r) {
   );
 }
 function queue() {
+  refreshQueues();
   const nav = $("nav");
   nav.replaceChildren();
   tally();
@@ -122,6 +166,17 @@ function populate(nav) {
 }
 function details() {
   const r = p.rows[i];
+  const o = original(r),
+    meta = proposal(o);
+  $("#proposal").hidden = !meta;
+  if (meta)
+    $("#proposal").textContent = [
+      "Original proposal",
+      o.document_id,
+      meta.method,
+      meta.score == null ? "unscored" : "score " + meta.score.toFixed(3),
+      ...meta.flags,
+    ].join(" · ");
   $("#decisions").textContent = Object.entries(r.decisions)
     .map(([k, v]) => k + " · " + v)
     .join("  /  ");
@@ -530,6 +585,7 @@ $("#file").onchange = async (e) => {
     i = 0;
     $("#search").value = "";
     $("#filter").selectedIndex = 0;
+    $("#queue").selectedIndex = 0;
     render();
     persist();
   } catch (e) {

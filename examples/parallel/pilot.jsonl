@@ -1,0 +1,5 @@
+{"id":"q","document_id":"intro","source":"रउआ कइसन बानी?","target":"आप कैसे हैं?"}
+{"id":"a","document_id":"reply","source":"हम ठीक बानी।","target":"मैं ठीक हूँ। धन्यवाद।"}
+{"id":"b","document_id":"repeat","source":"घर","target":"घर"}
+{"id":"c","document_id":"repeat","source":"घर","target":"घर"}
+{"id":"d","document_id":"missing","source":"काल्ह मिलीं।"}

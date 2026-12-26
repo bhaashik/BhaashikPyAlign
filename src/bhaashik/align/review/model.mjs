@@ -23,7 +23,25 @@ function check(ok, message) {
 const string = (x) => typeof x === "string";
 export const complete = (r) =>
   sides.every((k) => r[k].length && r[k].every((s) => s.text.trim()));
+// Older MT records can have arbitrary metadata named "parallel".
+export function proposal(o) {
+  const m = o.parallel;
+  if (!string(m?.format) || !m.format.startsWith("bhaashik.parallel/"))
+    return null;
+  check(
+    m.format === "bhaashik.parallel/1" &&
+      string(m.corpus) &&
+      m.corpus.trim() &&
+      ["line", "preserve", "dp"].includes(m.method) &&
+      Array.isArray(m.flags) &&
+      m.flags.every(string) &&
+      (m.score === null || Number.isFinite(m.score)),
+    "Invalid or unsupported parallel metadata",
+  );
+  return m;
+}
 const compatible = (a, b) =>
+  proposal(a)?.corpus === proposal(b)?.corpus &&
   metadata.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 
 export function project(originals, predictions = false) {
@@ -34,6 +52,34 @@ export function project(originals, predictions = false) {
       const text = predictions && k === "target" ? o.prediction : (o[k] ?? "");
       check(string(text), "Expected text at row " + (i + 1));
       r[k] = text ? [{ origin: id, text }] : [];
+      const meta = proposal(o);
+      if (meta && !predictions) {
+        const parts = meta[k];
+        check(Array.isArray(parts), "Invalid parallel proposal " + id);
+        const preserve = meta.method === "preserve";
+        r[k] = parts.map((part) => {
+          check(
+            part.document_id === o.document_id &&
+              string(part.id) &&
+              part.id &&
+              string(part.raw) &&
+              part.raw.normalize("NFC") === part.text &&
+              Number.isInteger(part.start) &&
+              part.start >= 0 &&
+              part.end === part.start + Array.from(part.raw).length,
+            "Invalid proposal segment " + id,
+          );
+          return {
+            origin: id,
+            id: part.id,
+            text: preserve ? part.text : part.text.trim(),
+          };
+        });
+        check(
+          r[k].map((s) => s.text).join(preserve ? "" : " ") === text,
+          "Proposal text mismatch " + id,
+        );
+      }
     }
     if (!predictions && o.links !== undefined) {
       check(Array.isArray(o.links), "Expected word links");
@@ -210,7 +256,7 @@ function initialize(p) {
         "Inconsistent legacy word approval",
       );
     for (const side of sides)
-      r[side] = r[side].map((s) => segment(s.origin, s.text));
+      r[side] = r[side].map((s) => segment(s.origin, s.text, s.id));
     r.decisions = {
       translation: r.status,
       sentence: r.status,

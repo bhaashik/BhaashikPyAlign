@@ -237,3 +237,33 @@ test("subword boundaries survive project reload, MT preserves original spacing a
   assert.deepEqual(parse(approvedA3(p)).rows[0].links, [[2, 0]]);
   assert.equal(approvedPharaoh(p, true), "घर । जाओ\tgo home\t2-0\n");
 });
+
+test("parallel proposal identities survive review without reserving unrelated metadata", () => {
+  const legacy = { source: "yes", target: "oui", parallel: true };
+  assert.deepEqual(round(project([legacy])).originals, [legacy]);
+  const s = {
+    id: "stable",
+    document_id: "d",
+    raw: "yes",
+    text: "yes",
+    start: 0,
+    end: 3,
+  };
+  const info = {
+    format: "bhaashik.parallel/1",
+    method: "line",
+    flags: ["unmatched"],
+    corpus: "demo",
+    source: [s],
+    target: [],
+    score: null,
+  };
+  const make = () =>
+    project([{ source: "yes", document_id: "d", parallel: info }]);
+  assert.equal(round(make()).rows[0].source[0].id, "stable");
+  s.end = 4;
+  assert.throws(make, /Invalid proposal segment/);
+  s.end = 3;
+  s.raw = s.text = "new";
+  assert.throws(make, /Proposal text mismatch/);
+});
