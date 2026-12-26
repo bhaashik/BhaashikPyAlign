@@ -1,0 +1,46 @@
+# Minimal Conda environment for BhaashikPyAlign on NVIDIA RTX 1070 (Laptop)
+# (No neural alignment, no PyTorch)
+# Create with: conda env create -f environment-rtx-1070-laptop-minimal.yml
+# Update with: conda env update -f environment-rtx-1070-laptop-minimal.yml --prune
+
+name: bhaashik-pyalign-rtx-1070-laptop-minimal
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip>=24.0
+
+  # Pip-installed packages
+  - pip:
+      # Core dependencies
+      - sortedcontainers>=2.4.0
+
+      # Testing
+      - pytest>=7.4.0
+      - pytest-cov>=4.1.0
+
+# This minimal environment supports:
+# - GIZA++ format parsing/writing
+# - GDFA symmetrization
+# - CoNLL-U format support
+# - UD annotation transfer
+# - Manual alignment operations
+# - Audit scripts (coverage, collocations)
+# - fast_align integration (if binary installed separately)
+#
+# This does NOT support:
+# - awesome-align (neural alignment)
+# - TransformersAlignWrapper (BERT-based alignment)
+# - IndicNLP tokenization
+#
+# Recommended: Use this for laptops with older/slower NVIDIA drivers.
+# Then add neural alignment later if needed:
+#   pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu118
+#   pip install transformers awesome-align
+#
+# Benefits:
+# - Minimal disk/memory footprint
+# - Faster conda environment creation
+# - Useful for statistical alignment only (fast_align)
+# - Can keep battery usage low (CPU-based alignment)

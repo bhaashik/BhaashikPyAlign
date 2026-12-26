@@ -171,7 +171,7 @@ pip install sortedcontainers pytest pytest-cov
 
 ## 🐛 Troubleshooting
 
-### "ModuleNotFoundError: No module named 'bhaashik_py_align'"
+### "ModuleNotFoundError: No module named 'bhaashik'"
 
 **Solution**: Run the installation cell:
 ```python

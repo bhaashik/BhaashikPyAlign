@@ -1,10 +1,2 @@
-"""Preprocessing utilities for alignment pipelines."""
-
-from .tokenizer import TokenizerChoice, Tokenizer
-from .file_preprocessor import FilePreprocessor
-
-__all__ = [
-    "TokenizerChoice",
-    "Tokenizer",
-    "FilePreprocessor",
-]
+"""Compatibility import for bhaashik.align.preprocess."""
+from bhaashik.align.preprocess import *  # noqa: F401,F403

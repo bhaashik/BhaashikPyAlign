@@ -1,0 +1,104 @@
+[build-system]
+requires      = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# ---------------------------------------------------------------------------
+# Project metadata. The old setup.py is retained under packaging/legacy/ for
+# historical context; pyproject.toml is the canonical packaging entry point.
+# ---------------------------------------------------------------------------
+[project]
+name            = "bhaashik-align"
+version         = "1.1.0rc1"
+description     = "Python API library for alignment of linguistic units based on parallel data"
+readme          = "README.md"
+license         = "MIT"
+requires-python = ">=3.12"
+authors         = [{name = "Bhaashik Team"}]
+keywords        = ["alignment", "word-alignment", "indic-languages", "nlp", "awesome-align"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Topic :: Text Processing :: Linguistic",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+
+dependencies = [
+    "sortedcontainers>=2.4.0",
+]
+
+[project.optional-dependencies]
+web = ["django>=4.2"]
+scripts = ["tqdm>=4.60"]
+neural = [
+    "awesome-align>=0.1.7",
+    "transformers>=4.30.0",
+    "torch>=2.0.0",
+]
+indic = [
+    "indic-nlp-library>=0.92",
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "pylint>=2.17.0",
+    "mypy>=1.4.0",
+    "ruff>=0.1.0",
+]
+docs = [
+    "sphinx>=7.0.0",
+    "sphinx-rtd-theme>=2.0.0",
+    "sphinx-argparse>=0.4.0",
+]
+# Note: --aligner transformer also requires the bilingual-embeddings package,
+# which is not on PyPI.  Install from source before using that backend:
+#   pip install -e /path/to/BilingualEmbeddings
+# No pip extra is needed — the import is done lazily at runtime.
+all = [
+    "bhaashik-align[neural,indic,dev,docs]",
+]
+
+[project.scripts]
+bhaashik-align = "bhaashik.align.cli:main"
+bhaashik-pyalign = "bhaashik.align.cli:main"
+bhaashik-py-align = "bhaashik.align.cli:main"
+
+[tool.setuptools.package-data]
+"bhaashik.align.web.django" = ["templates/**/*.html", "preview.a3"]
+
+[project.urls]
+Homepage   = "https://github.com/bhaashik/BhaashikPyAlign"
+Repository = "https://github.com/bhaashik/BhaashikPyAlign"
+Issues     = "https://github.com/bhaashik/BhaashikPyAlign/issues"
+
+# ---------------------------------------------------------------------------
+# Package discovery. Excludes tests so the test suite is not installed as a
+# package, while preserving legacy import shims during the namespace migration.
+# ---------------------------------------------------------------------------
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where   = ["src", "src/legacy"]
+include = ["bhaashik*"]
+exclude = ["tests*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "src/legacy"]
+
+# ---------------------------------------------------------------------------
+# Tool configuration
+# ---------------------------------------------------------------------------
+[tool.black]
+line-length    = 100
+target-version = ["py312"]
+
+[tool.mypy]
+python_version         = "3.12"
+ignore_missing_imports = true

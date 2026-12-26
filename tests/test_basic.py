@@ -7,7 +7,7 @@ Tests the core functionality of the alignment API.
 import pytest
 from pathlib import Path
 
-from bhaashik import (
+from bhaashik.align import (
     AlignmentBlock,
     WordAlignedSentenceStringPair,
     SentencePairFactory,
@@ -17,12 +17,14 @@ from bhaashik import (
     FastAlignWrapper,
 )
 
-# Use the word alignment API
-from bhaashik.align.word.model import WordAlignmentModel
-from bhaashik.align.word.aligner import WordAligner
-from bhaashik.align.word.file_aligner import FileWordAligner
-from bhaashik.align.word.dir_aligner import DirectoryWordAligner
-from bhaashik import WordTokenizer, TokenizerChoice
+# Use the old API from align_pipeline (handles tokenization internally)
+from bhaashik.align.api.pipeline import (
+    WordAlignmentModel,
+    WordAligner,
+    FileWordAligner,
+    DirectoryWordAligner,
+)
+from bhaashik.align.preprocess.tokenizer import WordTokenizer, TokenizerChoice
 
 
 class TestWordAlignedSentenceStringPair:
@@ -316,7 +318,7 @@ class TestFastAlignWrapper:
 
 def test_import():
     """Test that all main classes can be imported."""
-    from bhaashik import (
+    from bhaashik.align import (
         AlignmentDataStructure,
         AlignmentBlock,
         WordAlignedSentenceStringPair,

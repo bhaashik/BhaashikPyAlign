@@ -14,7 +14,7 @@
 
 3. **Notebook snippet** to run alignments:
    ```python
-   from bhaashik_py_align import FastAlignWrapper
+   from bhaashik.align import FastAlignWrapper
 
    binary_path = "/path/to/fast_align"  # or "fast_align" if on PATH
    aligner = FastAlignWrapper(binary_path=binary_path)

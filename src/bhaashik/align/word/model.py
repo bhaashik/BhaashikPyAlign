@@ -1,10 +1,2 @@
-"""Word alignment model backends."""
-
-from enum import Enum
-
-
-class WordAlignmentModel(str, Enum):
-    """Supported word alignment backends."""
-
-    AWESOME_ALIGN = "awesome"
-    FAST_ALIGN = "fast"
+"""Compatibility import for bhaashik.align.api.model."""
+from bhaashik.align.api.model import *  # noqa: F401,F403

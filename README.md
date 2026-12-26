@@ -12,20 +12,19 @@ This library is a Python port of the Java API **BhaashikAlignmentAPI** (located 
 2. **Object-Oriented Design**: Use OOP principles while remaining Pythonic
 3. **awesome-align Integration**: Extend with Python's awesome-align library for word alignment
 4. **Deep Learning Ready**: Serve as basis for DL models at various linguistic granularities
-5. **Web Frontend Support**: Backend for React-based manual alignment correction tools
+5. **Web Frontend Support**: Backend for React-based manual alignment correction tools and Django-hosted bridge views
 
 ## Current Status
 
-✅ **Version 0.5.0 - PRODUCTION READY** - All core functionality ported and verified!
+Integration candidate 1.1.0rc1. See the [reconciliation notes](docs/RECONCILIATION.md)
+for the compatibility matrix, test commands and known limitations. Use
+`bhaashik.align` for new code. The installed `bhaashik-align` command and
+`python -m bhaashik.align` use the same parser.
 
-- ✅ **57/57 unit tests passing**
-- ✅ All examples working
-- ✅ UTF-8/Indic languages tested
-- ✅ GDFA symmetrization verified
-- ✅ **CoNLL-U format support**
-- ✅ **UD annotation transfer engine**
+See [docs/legacy/TEST_REPORT.md](docs/legacy/TEST_REPORT.md) for historical test results.
 
-See [TEST_REPORT.md](TEST_REPORT.md) for test results.
+See [docs/ROOT-CLASSIFICATION.md](docs/ROOT-CLASSIFICATION.md) for the current
+root classification and compatibility split.
 
 ### Completed Components
 
@@ -51,9 +50,21 @@ See [TEST_REPORT.md](TEST_REPORT.md) for test results.
 - ✅ Configurable transfer options (TransferConfig)
 
 **Testing & Documentation**
-- ✅ Comprehensive testing (57/57 unit tests passing)
+- ✅ Comprehensive testing (96/96 unit tests passing)
 - ✅ Example scripts and documentation
 - ✅ CLI for alignment workflows
+
+### Django Host Integration
+
+The project now includes a lightweight Django plugin bridge for
+`DjangoCoreExtensibleProject`:
+
+- app: `bhaashik.align.web.django`
+- urls: `bhaashik.align.web.django.urls`
+- docs: `Django/README.md`
+
+This keeps generic multi-app web hosting in Django while leaving standalone
+desktop packaging to `BhaashikPyClient`.
 
 ### Optional Enhancements
 
@@ -73,21 +84,21 @@ Future improvements you might want:
 **Option 1: Full Installation with Neural Alignment**
 ```bash
 # Create environment with all dependencies (PyTorch, transformers, ~3GB)
-conda env create -f environment.yml
-conda activate bhaashik_py_align
+conda env create -f config/current/environment.yml
+conda activate bhaashik-pyalign
 
 # Install package in development mode
 pip install -e .
 
 # Verify installation
-python -c "import bhaashik_py_align; print(f'Version: {bhaashik_py_align.__version__}')"
+python -c "import bhaashik.align; print(f'Version: {bhaashik.align.__version__}')"
 ```
 
 **Option 2: Minimal Installation (No Neural Alignment)**
 ```bash
 # Lightweight installation (~100MB, no PyTorch)
-conda env create -f environment-minimal.yml
-conda activate bhaashik_py_align
+conda env create -f config/current/environment-minimal.yml
+conda activate bhaashik-pyalign
 
 # Install package
 pip install -e .
@@ -104,25 +115,23 @@ This minimal installation supports:
 
 **Minimal Installation:**
 ```bash
-pip install -r requirements.txt
 pip install -e .
 ```
 
 **With Neural Alignment Support:**
 ```bash
-pip install -r requirements.txt
-pip install -r requirements-optional.txt
-pip install -e .
+pip install -e ".[neural]"
 ```
 
 **Development Installation:**
 ```bash
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
-pip install -e .
+pip install -e ".[dev]"
 ```
 
-### Using setup.py extras
+Legacy `requirements*.txt` files are retained under `config/legacy/` only for
+transition and audit purposes. Use `pyproject.toml` extras for new installs.
+
+### Using pyproject extras
 
 ```bash
 # Minimal installation
@@ -157,14 +166,15 @@ make
 export FAST_ALIGN_BIN=/path/to/fast_align/build/fast_align
 ```
 
-See [INSTALL.md](INSTALL.md) for detailed installation options and GPU setup.
+See [docs/current/INSTALL.md](docs/current/INSTALL.md) for detailed installation
+options and GPU setup.
 
 ## Quick Examples
 
 ### Example 1: Parse GIZA++ Format
 
 ```python
-from bhaashik_py_align import WordAlignedSentenceStringPair
+from bhaashik.align import WordAlignedSentenceStringPair
 
 # GIZA++ A3.final format triplet
 metadata = "# Sentence pair (1) source length 5 target length 6 alignment score : 1.23e-10"
@@ -189,7 +199,7 @@ print(pair)
 ### Example 2: Automatic Alignment with awesome-align
 
 ```python
-from bhaashik_py_align import AwesomeAlignWrapper
+from bhaashik.align import AwesomeAlignWrapper
 
 # Initialize neural aligner (downloads model on first use)
 aligner = AwesomeAlignWrapper()
@@ -214,7 +224,7 @@ pair_hi_bho = aligner.align_sentences("मैं घर जाता हूं",
 ### Example 3: Automatic Alignment with fast_align (statistical)
 
 ```python
-from bhaashik_py_align import FastAlignWrapper
+from bhaashik.align import FastAlignWrapper
 import os
 
 # Point to your compiled fast_align binary (defaults to FAST_ALIGN_BIN env var or 'fast_align' on PATH)
@@ -229,50 +239,76 @@ See `examples/` directory for more examples.
 
 **FastAlign example script**: `examples/fast_align_example.py` (requires compiled `fast_align` binary).
 
-### CLI: Word Alignment (sentences, files, directories)
+### CLI: Alignment, Coverage Audits, Collocations
 
-The CLI is available as `bhaashik-align` after install. It supports four commands: **tokenize**, **sentence**, **file**, and **dir**.
+Use the module CLI with `python -m bhaashik.align`, or the script CLI in
+`scripts/current/run_word_aligner.py`. Both paths support tokenization,
+sentence/file/directory alignment, refinement, coverage audits, and frequent
+collocation extraction.
 
 ```bash
+# Show command map and detailed command help
+python -m bhaashik.align --help
+python -m bhaashik.align coverage --help
+python -m bhaashik.align collocations --help
+
 # Quick test - align a single sentence pair
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat sat on the mat" \
   --tgt "le chat était sur le tapis"
 
 # With logging (recommended for debugging)
-bhaashik-align --log-level INFO sentence \
+python -m bhaashik.align --log-level INFO sentence \
   --src "the cat" --tgt "le chat"
 
-# Using different BERT models (see USAGE.md for full list)
-bhaashik-align sentence \
+# Using different BERT models (see docs/legacy/USAGE.md for historical examples)
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --awesome-model xlm-roberta-base \
   --device cuda
 
 # Align file pair with progress logging
-bhaashik-align --log-level INFO --log-file alignment.log file \
+python -m bhaashik.align --log-level INFO --log-file alignment.log file \
   --src-file data/corpus.eng.tok \
   --tgt-file data/corpus.fra.tok \
   --output-dir output
 
 # Align nested directories (mirrors structure)
-bhaashik-align dir \
+python -m bhaashik.align dir \
   --src-dir data/eng --tgt-dir data/fra \
   --output-root output \
   --src-lang eng --tgt-lang fra \
   --verbose
 
 # Using fast_align (statistical, external binary)
-bhaashik-align sentence \
+python -m bhaashik.align sentence \
   --src "the cat" --tgt "le chat" \
   --aligner fast \
   --fast-align-bin /path/to/fast_align
 
 # Tokenize raw files (preprocessing step)
-bhaashik-align tokenize \
+python -m bhaashik.align tokenize \
   --src-file data/corpus.eng --tgt-file data/corpus.fra \
   --src-lang eng --tgt-lang fra \
   --verbose
+
+# Audit reconstructed A3.final coverage after a batch run
+python -m bhaashik.align coverage \
+  --data-root data \
+  --output-root aligned \
+  --pairs hin-ben \
+  --expect-sym \
+  --report-json coverage-report.json \
+  --pair-csv coverage-pairs.csv \
+  --missing-csv coverage-missing.csv
+
+# Extract frequent aligned words and word groups
+python -m bhaashik.align collocations \
+  --alignment-root aligned \
+  --output-root collocations \
+  --pairs hin-ben \
+  --threshold 5 \
+  --direction both
 ```
 
 **GPU Options:**
@@ -293,15 +329,18 @@ bhaashik-align tokenize \
 --log-file alignment.log                          # Write logs to file
 ```
 
-See [USAGE.md](USAGE.md) for complete CLI reference and [LOGGING_GUIDE.md](LOGGING_GUIDE.md) for logging examples.
+See [docs/current/CLI.md](docs/current/CLI.md) for the current CLI quickstart,
+common usage scenarios, and detailed coverage/collocation examples. See
+[docs/legacy/USAGE.md](docs/legacy/USAGE.md) for the historical CLI reference and
+[docs/legacy/LOGGING_GUIDE.md](docs/legacy/LOGGING_GUIDE.md) for logging examples.
 
 ## Recreate on Another Machine (summary)
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
 cd BhaashikPyAlign
-conda create -n bhaashik_py_align python=3.12 -y
-conda activate bhaashik_py_align
+conda create -n bhaashik-pyalign python=3.12 -y
+conda activate bhaashik-pyalign
 pip install -e .
 pip install sortedcontainers pytest pytest-cov
 # Optional neural: pip install awesome-align
@@ -339,11 +378,12 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ### Quick Start
 - [README.md](README.md) - This file (overview and quick examples)
-- [INSTALL.md](INSTALL.md) - Installation guide for all environments
-- [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) - **Legacy GPU setup (GTX 1070, 1060, etc.)**
-- [USAGE.md](USAGE.md) - **Complete CLI reference and usage guide**
-- [LOGGING_GUIDE.md](LOGGING_GUIDE.md) - **Logging examples and troubleshooting**
-- [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) - **Sentence-level alignment scores (GIZA++ style)**
+- [docs/current/INSTALL.md](docs/current/INSTALL.md) - Installation guide for current environments
+- [docs/current/DEPENDENCIES.md](docs/current/DEPENDENCIES.md) - Current dependency notes
+- [docs/legacy/INSTALL-LEGACY-GPU.md](docs/legacy/INSTALL-LEGACY-GPU.md) - **Legacy GPU setup (GTX 1070, 1060, etc.)**
+- [docs/legacy/USAGE.md](docs/legacy/USAGE.md) - **Historical CLI reference and usage guide**
+- [docs/legacy/LOGGING_GUIDE.md](docs/legacy/LOGGING_GUIDE.md) - **Historical logging examples and troubleshooting**
+- [docs/legacy/ALIGNMENT_SCORING.md](docs/legacy/ALIGNMENT_SCORING.md) - **Historical sentence-level alignment scores guide**
 
 ### Interactive Tutorials
 - [notebooks/](notebooks/) - Jupyter tutorials for Google Colab
@@ -352,20 +392,22 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - [examples/](examples/) - Python example scripts
 
 ### Detailed Guides
-- [AWESOME_ALIGN_INTEGRATION.md](AWESOME_ALIGN_INTEGRATION.md) - Complete neural alignment guide
-- [BERT_MODEL_SUPPORT.md](BERT_MODEL_SUPPORT.md) - **Universal BERT model support (ANY model from HuggingFace)**
-- [ALIGNMENT_SCORING.md](ALIGNMENT_SCORING.md) - **Sentence-level alignment scores (GIZA++ style)**
-- [CLAUDE.md](CLAUDE.md) - Architecture and porting guide
-- [DOCUMENTATION.md](DOCUMENTATION.md) - Complete documentation index
+- [docs/legacy/AWESOME_ALIGN_INTEGRATION.md](docs/legacy/AWESOME_ALIGN_INTEGRATION.md) - Historical neural alignment guide
+- [docs/legacy/BERT_MODEL_SUPPORT.md](docs/legacy/BERT_MODEL_SUPPORT.md) - **Universal BERT model support context**
+- [docs/legacy/ALIGNMENT_SCORING.md](docs/legacy/ALIGNMENT_SCORING.md) - **Historical sentence-level alignment scores guide**
+- [docs/legacy/CLAUDE.md](docs/legacy/CLAUDE.md) - Historical architecture and porting guide
+- [docs/legacy/DOCUMENTATION.md](docs/legacy/DOCUMENTATION.md) - Historical documentation index
 
 ### Reference
-- [TEST_REPORT.md](TEST_REPORT.md) - Test results and coverage
-- [PORTING_STATUS.md](PORTING_STATUS.md) - Java → Python mapping
+- [docs/legacy/TEST_REPORT.md](docs/legacy/TEST_REPORT.md) - Historical test results and coverage
+- [docs/legacy/PORTING_STATUS.md](docs/legacy/PORTING_STATUS.md) - Java -> Python mapping
 - `../BhaashikAlignmentAPI/` - Original Java library
 
 ### Environment Files
-- `environment.yml` - Modern GPUs (CUDA 12.x, PyTorch 2.9+)
-- `environment-legacy-gpu.yml` - **Legacy GPUs with complete CLI documentation** (CUDA 11.7, PyTorch 1.13)
+- `config/current/environment.yml` - Current full Conda environment
+- `config/current/environment-minimal.yml` - Current minimal Conda environment
+- `config/legacy/environment-legacy-gpu.yml` - Legacy GPU environment context
+- `config/legacy/requirements*.txt` - Legacy pip requirements retained for transition only
 
 ## Requirements
 
@@ -385,16 +427,17 @@ See [notebooks/README.md](notebooks/README.md) for details.
 
 ```
 BhaashikPyAlign/
-├── bhaashik_py_align/              # Main library
-│   ├── dto/datastr/                # Core data structures
-│   │   ├── alignment_data_structure.py
-│   │   ├── word_aligned_sentence_string_pair.py
-│   │   ├── gizappa3_final_file.py
-│   │   ├── pair.py
-│   │   └── utils/functions/        # Function abstractions
-│   └── utils/                      # Utility classes
-│       ├── gizapp_utils.py         # GDFA symmetrization
-│       └── awesome_align_wrapper.py # Neural alignment
+├── src/
+│   ├── bhaashik/                   # Canonical namespace package
+│   │   └── align/                  # Canonical public API
+│   └── legacy/                     # Historical context retained outside runtime
+├── config/
+│   ├── current/                    # Current Conda environment manifests
+│   └── legacy/                     # Legacy requirements/env manifests
+├── scripts/
+│   └── current/                    # Current standalone workflow scripts
+├── packaging/
+│   └── legacy/                     # Old setup.py/Dockerfile context
 ├── notebooks/                      # Jupyter tutorials
 │   ├── BhaashikPyAlign_API_Tutorial.ipynb
 │   ├── BhaashikPyAlign_AutoAlign_Tutorial.ipynb
@@ -404,11 +447,11 @@ BhaashikPyAlign/
 │   └── awesome_align_example.py
 ├── tests/                          # Test suite
 │   └── test_basic.py
-└── docs/                           # Documentation
-    ├── README.md
-    ├── CLAUDE.md
-    ├── AWESOME_ALIGN_INTEGRATION.md
-    └── ... (11 markdown files total)
+├── docs/                           # Current docs plus legacy context
+│   ├── current/                    # Current install/dependency docs
+│   ├── ROOT-CLASSIFICATION.md
+│   └── legacy/                     # Historical notes, handoffs, audits
+└── scratch/                        # Local-only retained scratch material
 ```
 
 ## License

@@ -1,0 +1,11 @@
+[host]
+repository = "../DjangoCoreExtensibleProject"
+role = "plugin-web-surface"
+plugin_app = "bhaashik.align.web.django"
+plugin_urls = "bhaashik.align.web.django.urls"
+mount_prefix = "tools/align"
+
+[desktop]
+wrapper_owner = "BhaashikPyClient"
+packaging_flow = "desktop-shell"
+

@@ -1,0 +1,9 @@
+pair,status,pair_dir,expected_files,complete_files,missing_files,incomplete_files,expected_sentence_pairs,missing_or_incomplete_sentence_pairs,issue_count
+awa-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/awa-hin,1471,1471,0,0,34926,0,0
+bra-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/bra-hin,1471,1471,0,0,34926,0,0
+bho-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/bho-hin,1471,1471,0,0,34926,0,0
+bns-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/bns-hin,1471,1471,0,0,34926,0,0
+mai-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/mai-hin,1471,1471,0,0,34926,0,0
+mag-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/mag-hin,1471,1471,0,0,34926,0,0
+nep-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/nep-hin,1471,1471,0,0,34926,0,0
+mwr-hin,complete,../BhaashikLowsResLangTrans/output/final-cleaned/8-lowres-langs-to-hin/mwr-hin,1471,1471,0,0,34926,0,0

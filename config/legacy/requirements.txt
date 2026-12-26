@@ -1,0 +1,10 @@
+# Core dependencies for BhaashikPyAlign
+# Minimal installation for basic alignment functionality
+
+# Data structures
+sortedcontainers>=2.4.0
+
+# Note: For neural alignment support, install optional dependencies:
+#   pip install -r requirements-optional.txt
+# Note: fast_align must be compiled and installed separately from:
+#   https://github.com/clab/fast_align

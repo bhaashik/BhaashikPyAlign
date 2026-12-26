@@ -1,3 +1,1 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:9835c43f32d4ca80ca58dc1d50666345147adee741af846de49111559193d601
-size 361
+-r config/legacy/requirements.txt

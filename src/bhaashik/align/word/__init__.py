@@ -1,15 +1,2 @@
-"""Word-level alignment API."""
-
-from .model import WordAlignmentModel
-from .aligner import WordAligner
-from .file_aligner import FileWordAligner
-from .dir_aligner import DirectoryWordAligner
-from .cli import WordAlignmentCLI
-
-__all__ = [
-    "WordAlignmentModel",
-    "WordAligner",
-    "FileWordAligner",
-    "DirectoryWordAligner",
-    "WordAlignmentCLI",
-]
+"""Compatibility import for bhaashik.align.api."""
+from bhaashik.align.api import *  # noqa: F401,F403

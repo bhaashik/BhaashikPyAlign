@@ -1,0 +1,47 @@
+# Conda environment for BhaashikPyAlign
+# Create with: conda env create -f environment.yml
+# Update with: conda env update -f environment.yml --prune
+
+name: bhaashik-pyalign
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip>=24.0
+
+  # Pip-installed packages
+  - pip:
+      # Core dependencies
+      - sortedcontainers>=2.4.0
+
+      # Testing
+      - pytest>=7.4.0
+      - pytest-cov>=4.1.0
+
+      # Optional: Neural alignment (comment out if not needed to save space)
+      - awesome-align>=0.1.7
+      - transformers>=4.30.0
+      - torch>=2.0.0
+
+      # Optional: Indic language support (comment out if not needed)
+      - indic-nlp-library>=0.92
+
+      # Development tools (optional, comment out for production)
+      - black>=23.0.0
+      - ruff>=0.1.0
+      - pylint>=2.17.0
+      - mypy>=1.4.0
+
+      # Documentation (optional, comment out for production)
+      - sphinx>=7.0.0
+      - sphinx-rtd-theme>=2.0.0
+      - sphinx-argparse>=0.4.0
+
+# Notes:
+# 1. For minimal installation (no neural alignment), comment out awesome-align,
+#    transformers, and torch lines
+# 2. PyTorch will install CPU version by default. For GPU support with CUDA,
+#    install PyTorch separately following https://pytorch.org/get-started/locally/
+# 3. fast_align is an external binary tool and must be installed separately:
+#    https://github.com/clab/fast_align

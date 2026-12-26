@@ -1,0 +1,58 @@
+# Conda environment for BhaashikPyAlign on NVIDIA Titan Xp
+# Create with: conda env create -f environment-titan-xp.yml
+# Update with: conda env update -f environment-titan-xp.yml --prune
+
+name: bhaashik-pyalign-titan-xp
+channels:
+  - defaults
+  - conda-forge
+  - pytorch
+
+dependencies:
+  - python=3.12
+  - pip>=24.0
+
+  # Pip-installed packages
+  - pip:
+      # Core dependencies
+      - sortedcontainers>=2.4.0
+
+      # Testing
+      - pytest>=7.4.0
+      - pytest-cov>=4.1.0
+
+      # Neural alignment with legacy CUDA support
+      # Titan Xp has CUDA Compute Capability 6.1 (Maxwell+Pascal)
+      # Compatible with PyTorch 2.0+ but works best with 1.13.x for stability
+      - torch==2.4.0  # Latest compatible with CUDA 11.8 and older GPUs
+      - torchvision==0.19.0
+      - torchaudio==2.4.0
+      - transformers>=4.30.0
+      - awesome-align>=0.1.7
+
+      # Optional: Indic language support
+      - indic-nlp-library>=0.92
+
+      # Development tools
+      - black>=23.0.0
+      - ruff>=0.1.0
+      - pylint>=2.17.0
+      - mypy>=1.4.0
+
+      # Documentation
+      - sphinx>=7.0.0
+      - sphinx-rtd-theme>=2.0.0
+      - sphinx-argparse>=0.4.0
+
+# Notes:
+# 1. Titan Xp specs: 12GB VRAM, CUDA Compute 6.1, Maxwell+Pascal architecture
+# 2. PyTorch torch==2.4.0 with CUDA 11.8 provides best compatibility
+# 3. Installation via PyTorch official wheels:
+#    For CUDA 11.8: pip install torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cu118
+# 4. GPU memory (12GB) is sufficient for all BERT models:
+#    - xlm-roberta-base (~3-4GB): Full multilingual model, high quality
+#    - bert-base-multilingual-cased (~2-3GB): Good baseline
+#    - distilbert-base-multilingual-cased (~1.5-2GB): Fast, lower memory
+# 5. fast_align is an external binary tool and must be installed separately:
+#    https://github.com/clab/fast_align
+# 6. Tested on: Titan Xp with NVIDIA drivers 450.x+, CUDA 11.8

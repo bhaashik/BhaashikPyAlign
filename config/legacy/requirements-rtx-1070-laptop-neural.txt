@@ -1,0 +1,52 @@
+# Neural alignment dependencies for BhaashikPyAlign on NVIDIA RTX 1070 (Laptop)
+# Install with: pip install -r requirements-rtx-1070-laptop-neural.txt
+#
+# Note: These should be installed AFTER base requirements are installed.
+# RTX 1070 laptop has 8GB VRAM - model selection is critical.
+
+# PyTorch with CUDA 11.8 support (best for RTX 1070)
+# Installed via: pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu118
+# Or use this file alongside that command:
+torch==2.4.0
+torchvision==0.19.0
+torchaudio==2.4.0
+
+# Neural alignment
+awesome-align>=0.1.7
+transformers>=4.30.0
+
+# Optional: Indic language support
+indic-nlp-library>=0.92
+
+# Notes:
+# 1. PyTorch installation requires specific index URL for CUDA wheels
+#    Use: pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu118
+#    Or manually install wheels from https://download.pytorch.org/whl/cu118/
+#
+# 2. RTX 1070 laptop specs: 8GB VRAM, CUDA Compute 6.1, mobile GPU
+#    VRAM allocation is CRITICAL. Monitor with nvidia-smi
+#
+# 3. Model recommendations for 8GB VRAM:
+#    ✅ RECOMMENDED: distilbert-base-multilingual-cased (~1.5-2 GB)
+#    ⚠️  OK: bert-base-multilingual-cased (~2-3 GB) - monitor memory
+#    ❌ AVOID: xlm-roberta-base (~3-4 GB) - risky, may OOM
+#    ❌ AVOID: Large models (xlm-roberta-large, mBERT-large)
+#
+# 4. Model downloads automatically on first use (~700MB total)
+#    Cache location: ~/.cache/huggingface/
+#    Consider external SSD if laptop storage is limited
+#
+# 5. Mobile GPU thermal management:
+#    - Monitor GPU temperature (should stay < 80°C)
+#    - Ensure laptop has good ventilation
+#    - Use CPU mode for preprocessing (faster, cooler)
+#    - Reduce model size if throttling occurs
+#
+# 6. Battery considerations:
+#    - GPU alignment drains battery quickly (~30-50W)
+#    - Plug in laptop for long alignment runs
+#    - Use CPU mode (statistical alignment) to conserve battery
+#
+# 7. Verify installation:
+#    python -c "import torch; print(torch.cuda.is_available())"
+#    nvidia-smi  # Check GPU memory

@@ -1,0 +1,534 @@
+# =============================================================================
+# Legacy GPU Environment for BhaashikPyAlign
+# =============================================================================
+# Optimized for older NVIDIA GPUs (GTX 1070, GTX 1060, GTX 980, etc.)
+# Pascal/Maxwell architecture with CUDA compute capability 6.1+
+#
+# Target Hardware:
+#   - NVIDIA GeForce GTX 1070 Mobile (6-8GB VRAM)
+#   - NVIDIA GeForce GTX 1060 (6GB VRAM)
+#   - NVIDIA GeForce GTX 1080 (8GB VRAM)
+#   - Similar Pascal/Maxwell architecture cards
+#
+# Software Stack:
+#   - Python 3.9 (better compatibility with older packages)
+#   - PyTorch 1.13.1 with CUDA 11.7 (stable, well-supported)
+#   - Transformers 4.28.1 (compatible with PyTorch 1.13)
+#   - awesome-align 0.1.7 (default aligner)
+#   - fast_align support (external binary, any language)
+#
+# Installation:
+#   conda env create -f environment-legacy-gpu.yml
+#   conda activate BhaashikPyAlign-legacy
+#   pip install -e .
+#
+# Verify GPU Support:
+#   python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}')"
+#   python -c "import torch; print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"None\"}')"
+#   nvidia-smi  # Check VRAM usage
+
+name: BhaashikPyAlign-legacy
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+
+dependencies:
+  # Python 3.9 for better compatibility
+  - python=3.9
+
+  # PyTorch 1.13.1 with CUDA 11.7 (compatible with GTX 1070)
+  - pytorch=1.13.1
+  - pytorch-cuda=11.7
+  - torchaudio=0.13.1
+  - torchvision=0.14.1
+
+  # CUDA toolkit (optional, for development)
+  - cudatoolkit=11.7
+
+  # Core scientific packages
+  - numpy=1.24.3
+  - pandas=1.5.3
+
+  # Build tools
+  - pip
+  - setuptools
+  - wheel
+
+  # Development tools
+  - pytest
+  - pytest-cov
+
+  # System libraries
+  - libgcc-ng
+  - libstdcxx-ng
+
+  # pip-only dependencies
+  - pip:
+      # awesome-align (compatible with PyTorch 1.13)
+      - awesome-align==0.1.7
+
+      # HuggingFace transformers (v4.25-4.30 range for compatibility)
+      - transformers==4.28.1
+      - tokenizers==0.13.3
+      - huggingface-hub==0.13.4
+
+      # File handling
+      - fsspec==2023.6.0
+      - filelock==3.12.2
+
+      # Utilities
+      - tqdm==4.65.0
+      - pyyaml==6.0
+      - requests==2.31.0
+      - packaging==23.1
+      - typing-extensions==4.6.3
+
+      # Indic NLP (for Indic language tokenization)
+      - indic-nlp-library==0.92
+      - morfessor==2.0.6
+
+      # Core dependency
+      - sortedcontainers==2.4.0
+
+      # Testing
+      - iniconfig==2.0.0
+      - pluggy==1.2.0
+
+      # Documentation (optional, can be removed to save space)
+      - sphinx==5.3.0
+      - sphinx-rtd-theme==1.2.2
+      - sphinx-argparse==0.4.0
+
+      # Install BhaashikPyAlign in development mode
+      # Note: Run 'pip install -e .' after creating environment
+
+# =============================================================================
+# CLI USAGE GUIDE
+# =============================================================================
+#
+# BhaashikPyAlign provides a command-line interface (bhaashik-align) with
+# four main commands: tokenize, sentence, file, and dir
+#
+# Global Options (apply to all commands):
+#   --log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}
+#       Set logging verbosity (default: WARNING)
+#       DEBUG: Show all operations, model loading, alignment details
+#       INFO: Show progress updates, file operations
+#       WARNING: Show only warnings and errors (default)
+#
+#   --log-file PATH
+#       Write logs to file in addition to stderr
+#       Example: --log-file alignment.log
+#
+# -----------------------------------------------------------------------------
+# COMMAND 1: tokenize - Preprocess parallel files/directories
+# -----------------------------------------------------------------------------
+# Tokenizes raw text files, creating .tok files alongside originals.
+#
+# Usage:
+#   bhaashik-align tokenize \
+#     --src-file corpus.eng --tgt-file corpus.fra \
+#     --src-lang eng --tgt-lang fra \
+#     [--tokenizer {whitespace,indicnlp}] \
+#     [--verbose] [--dry-run]
+#
+# Directory mode:
+#   bhaashik-align tokenize \
+#     --src-dir data/eng --tgt-dir data/fra \
+#     --src-lang eng --tgt-lang fra \
+#     [--src-extension .txt] [--tgt-extension .txt] \
+#     [--verbose] [--dry-run]
+#
+# Options:
+#   --tokenizer: whitespace (default) or indicnlp (for Indic languages)
+#   --src-lang, --tgt-lang: Language codes (e.g., eng, fra, hin, bho)
+#   --src-extension, --tgt-extension: Additional file extension (e.g., .txt)
+#   --verbose: Print progress messages
+#   --dry-run: Show what would be done without writing files
+#
+# -----------------------------------------------------------------------------
+# COMMAND 2: sentence - Align a single sentence pair
+# -----------------------------------------------------------------------------
+# Aligns one source-target sentence pair and prints results.
+#
+# Usage:
+#   bhaashik-align sentence \
+#     --src "the cat sat on the mat" \
+#     --tgt "le chat était sur le tapis" \
+#     [--aligner {awesome,fast}] \
+#     [--awesome-model MODEL_NAME] \
+#     [--device {cuda,cpu}] \
+#     [--align-layer N] \
+#     [--extraction {softmax,entmax15}] \
+#     [--softmax-threshold FLOAT] \
+#     [--cache-dir PATH] \
+#     [--fast-align-bin PATH] \
+#     [--fast-align-args "ARGS"]
+#
+# Alignment Backend Options:
+#   --aligner: awesome (default, neural) or fast (statistical)
+#
+# awesome-align Options (default aligner):
+#   --awesome-model: HuggingFace model name (see BERT MODELS section below)
+#                    Default: bert-base-multilingual-cased
+#   --device: cuda (use GPU) or cpu (use CPU)
+#   --align-layer: BERT layer to extract alignments from (default: 8)
+#   --extraction: softmax (default) or entmax15 (sparse)
+#   --softmax-threshold: Alignment threshold (default: 0.001)
+#   --cache-dir: Directory for downloaded models
+#
+# fast_align Options (external binary, any language):
+#   --fast-align-bin: Path to fast_align executable
+#                     Default: searches PATH for "fast_align"
+#   --fast-align-args: Additional arguments (e.g., "-v -d -o")
+#                      Default: "-v -d -o" (recommended flags)
+#
+# Output: Prints forward, backward, and symmetrized (GDFA) alignments
+#
+# -----------------------------------------------------------------------------
+# COMMAND 3: file - Align a parallel file pair
+# -----------------------------------------------------------------------------
+# Aligns two parallel files (one sentence per line, parallel by line number).
+#
+# Usage:
+#   bhaashik-align file \
+#     --src-file corpus.eng.tok --tgt-file corpus.fra.tok \
+#     --output-dir output \
+#     [--basename corpus] \
+#     [--strict] [--verbose] \
+#     [--aligner awesome] \
+#     [--awesome-model MODEL_NAME] \
+#     [--device cuda]
+#
+# Options:
+#   --src-file, --tgt-file: Tokenized parallel files
+#   --output-dir: Directory for alignment files
+#   --basename: Base name for output files (default: source file stem)
+#   --strict: Raise error on line count mismatch (default: True)
+#   --verbose: Print progress messages
+#
+# Output files (in output-dir):
+#   - basename.src-tgt.A3.final (forward: source → target)
+#   - basename.tgt-src.A3.final (backward: target → source)
+#   - basename.sym.A3.final (symmetrized: GDFA)
+#
+# -----------------------------------------------------------------------------
+# COMMAND 4: dir - Align nested parallel directories
+# -----------------------------------------------------------------------------
+# Traverses parallel directory structures, aligning all matching file pairs.
+#
+# Usage:
+#   bhaashik-align dir \
+#     --src-dir data/eng --tgt-dir data/fra \
+#     --output-root output \
+#     --src-lang eng --tgt-lang fra \
+#     [--src-extension .txt] [--tgt-extension .txt] \
+#     [--strict] [--verbose] [--dry-run] \
+#     [--aligner awesome] \
+#     [--awesome-model MODEL_NAME] \
+#     [--device cuda]
+#
+# Options:
+#   --src-dir, --tgt-dir: Root directories with parallel structure
+#   --output-root: Root directory for mirrored output
+#   --src-lang, --tgt-lang: Language codes for file matching
+#   --src-extension, --tgt-extension: Additional file extensions
+#   --strict: Raise error on line count mismatch (default: True)
+#   --verbose: Print progress messages
+#   --dry-run: Show what would be done without writing files
+#
+# File Matching:
+#   Finds parallel files by matching basenames:
+#   - data/eng/chapter1.eng + data/fra/chapter1.fra
+#   - data/eng/chapter1.eng.txt + data/fra/chapter1.fra.txt (with --*-extension .txt)
+#
+# Output Structure:
+#   Mirrors input directory structure:
+#   - output/chapter1.eng-fra.A3.final
+#   - output/chapter1.fra-eng.A3.final
+#   - output/chapter1.sym.A3.final
+#
+# =============================================================================
+# LOGGING EXAMPLES
+# =============================================================================
+#
+# 1. Basic logging to console (INFO level):
+#   bhaashik-align --log-level INFO file \
+#     --src-file corpus.eng.tok --tgt-file corpus.fra.tok \
+#     --output-dir output
+#
+# 2. Detailed logging to file (DEBUG level):
+#   bhaashik-align --log-level DEBUG --log-file debug.log file \
+#     --src-file corpus.eng.tok --tgt-file corpus.fra.tok \
+#     --output-dir output
+#
+# 3. Monitor progress in real-time:
+#   tail -f alignment.log | grep "Progress:"
+#
+# 4. Debug model loading:
+#   bhaashik-align --log-level DEBUG --log-file model.log sentence \
+#     --src "test" --tgt "test" \
+#     --awesome-model xlm-roberta-base
+#
+# 5. Debug fast_align execution:
+#   bhaashik-align --log-level DEBUG --log-file fast.log sentence \
+#     --src "test" --tgt "test" \
+#     --aligner fast
+#
+# Log output shows:
+#   - Model initialization and configuration
+#   - File operations and line counts
+#   - Progress updates (every 100 sentence pairs)
+#   - Alignment details (in DEBUG mode)
+#   - Error messages with context
+#
+# =============================================================================
+# BERT MODELS FOR WORD ALIGNMENT
+# =============================================================================
+#
+# BhaashikPyAlign can use ANY BERT-based model from HuggingFace Hub with
+# the --awesome-model flag. Choose based on your languages and VRAM.
+#
+# Recommended Models by Use Case:
+#
+# 1. MULTILINGUAL (covers 100+ languages):
+#   --awesome-model bert-base-multilingual-cased  [DEFAULT]
+#     • Size: ~700MB, VRAM: ~2-3GB
+#     • Languages: 104 languages including Indic
+#     • Best for: General multilingual alignment
+#
+#   --awesome-model xlm-roberta-base
+#     • Size: ~900MB, VRAM: ~3-4GB
+#     • Languages: 100 languages, better quality than mBERT
+#     • Best for: Higher quality multilingual alignment
+#
+#   --awesome-model distilbert-base-multilingual-cased
+#     • Size: ~540MB, VRAM: ~1.5-2GB
+#     • Languages: 104 languages
+#     • Best for: LIMITED VRAM (GTX 1070 with 6GB or less)
+#
+# 2. ENGLISH ONLY:
+#   --awesome-model bert-base-uncased
+#     • Size: ~440MB, VRAM: ~2GB
+#     • Best for: English-English or English-* alignment
+#
+#   --awesome-model bert-large-uncased
+#     • Size: ~1.3GB, VRAM: ~5-6GB
+#     • Best for: High quality English alignment (requires 8GB+ VRAM)
+#
+#   --awesome-model distilbert-base-uncased
+#     • Size: ~270MB, VRAM: ~1GB
+#     • Best for: Fast English alignment on limited hardware
+#
+# 3. LANGUAGE-SPECIFIC (better quality for specific languages):
+#   --awesome-model camembert-base  # French
+#   --awesome-model dbmdz/bert-base-german-cased  # German
+#   --awesome-model ckiplab/bert-base-chinese  # Chinese
+#   --awesome-model indic-bert  # Indic languages (Hindi, Bengali, etc.)
+#   --awesome-model ai4bharat/indic-bert  # Modern Indic BERT
+#
+# 4. DOMAIN-SPECIFIC:
+#   --awesome-model allenai/scibert_scivocab_uncased  # Scientific text
+#   --awesome-model dmis-lab/biobert-v1.1  # Biomedical text
+#   --awesome-model ProsusAI/finbert  # Financial text
+#
+# 5. FOR OLD/LOW-END GPUs (GTX 1070 Mobile with 6GB VRAM):
+#   --awesome-model distilbert-base-multilingual-cased  # RECOMMENDED
+#   --awesome-model distilbert-base-uncased  # English only
+#   --awesome-model google/electra-small-discriminator  # Very small
+#
+# Example Commands:
+#
+# Using XLM-RoBERTa (higher quality):
+#   bhaashik-align sentence \
+#     --src "the cat" --tgt "le chat" \
+#     --awesome-model xlm-roberta-base \
+#     --device cuda
+#
+# Using DistilBERT (lower memory):
+#   bhaashik-align file \
+#     --src-file corpus.eng.tok --tgt-file corpus.hin.tok \
+#     --output-dir output \
+#     --awesome-model distilbert-base-multilingual-cased \
+#     --device cuda
+#
+# Using Indic-BERT for Hindi-English:
+#   bhaashik-align file \
+#     --src-file corpus.eng.tok --tgt-file corpus.hin.tok \
+#     --output-dir output \
+#     --awesome-model ai4bharat/indic-bert \
+#     --device cuda
+#
+# Model Selection Tips:
+#   1. Check VRAM usage: nvidia-smi
+#   2. Start with distilbert models for old GPUs
+#   3. Use language-specific models when available
+#   4. Cache models locally with --cache-dir to avoid re-downloading
+#   5. If OOM (Out of Memory), switch to smaller model or --device cpu
+#
+# Finding Models:
+#   Browse HuggingFace Hub: https://huggingface.co/models
+#   Filter by: "bert", "roberta", "xlm", "distilbert"
+#   Check model card for:
+#     - Languages supported
+#     - Model size
+#     - Download count (popularity indicator)
+#
+# =============================================================================
+# USING EXTERNAL ALIGNERS (fast_align or custom tools)
+# =============================================================================
+#
+# BhaashikPyAlign supports external alignment tools via --aligner fast.
+# This works with ANY command-line tool that follows the interface:
+#
+# Interface Requirements:
+#   1. Accepts input file via -i flag: aligner -i input.txt
+#   2. Input format: source ||| target (one pair per line)
+#   3. Output format: space-separated alignment pairs (e.g., "0-0 1-1 2-3")
+#
+# fast_align (C++, statistical alignment):
+#
+# Installation:
+#   git clone https://github.com/clab/fast_align
+#   cd fast_align
+#   mkdir build && cd build
+#   cmake .. && make
+#   # Binary is at: build/fast_align
+#
+# Usage:
+#   bhaashik-align sentence \
+#     --src "the cat" --tgt "le chat" \
+#     --aligner fast \
+#     --fast-align-bin /path/to/fast_align/build/fast_align
+#
+#   bhaashik-align file \
+#     --src-file corpus.eng.tok --tgt-file corpus.fra.tok \
+#     --output-dir output \
+#     --aligner fast \
+#     --fast-align-bin /path/to/fast_align/build/fast_align \
+#     --fast-align-args "-v -d -o"  # Recommended flags
+#
+# Custom Alignment Tools:
+#   You can create a wrapper script that follows the interface:
+#
+#   #!/usr/bin/env python3
+#   import sys, argparse
+#   parser = argparse.ArgumentParser()
+#   parser.add_argument('-i', required=True)
+#   args = parser.parse_args()
+#
+#   with open(args.i) as f:
+#       for line in f:
+#           src, tgt = line.split('|||')
+#           # Your alignment logic here
+#           alignments = your_aligner(src.strip(), tgt.strip())
+#           # Output: "0-0 1-2 2-3" format
+#           print(' '.join(f"{s}-{t}" for s, t in alignments))
+#
+#   Then use it:
+#   bhaashik-align --aligner fast \
+#     --fast-align-bin /path/to/your_wrapper.py \
+#     ...
+#
+# This allows integration with aligners in ANY programming language:
+#   - eflomal (Python/C++)
+#   - SimAlign (Python)
+#   - Giza++ (C++)
+#   - Your custom alignment tool
+#
+# =============================================================================
+# MEMORY OPTIMIZATION FOR GTX 1070 (6-8GB VRAM)
+# =============================================================================
+#
+# 1. Use smaller models:
+#   --awesome-model distilbert-base-multilingual-cased
+#
+# 2. Force CPU mode for very long sentences:
+#   --device cpu
+#
+# 3. Close other GPU applications:
+#   nvidia-smi  # Check what's running
+#   kill <pid>  # Kill other GPU processes
+#
+# 4. Use fast_align for very large corpora:
+#   --aligner fast --fast-align-bin /path/to/fast_align
+#
+# 5. Monitor VRAM during alignment:
+#   watch -n 1 nvidia-smi
+#
+# 6. Clear GPU cache between runs (if needed):
+#   python -c "import torch; torch.cuda.empty_cache()"
+#
+# Expected VRAM Usage on GTX 1070:
+#   - distilbert-base-multilingual-cased: ~1.5-2GB
+#   - bert-base-multilingual-cased: ~2-3GB
+#   - xlm-roberta-base: ~3-4GB
+#   - bert-large-*: ~5-6GB (tight fit)
+#
+# =============================================================================
+# COMPLETE WORKFLOW EXAMPLE
+# =============================================================================
+#
+# Step 1: Activate environment
+#   conda activate BhaashikPyAlign-legacy
+#
+# Step 2: Verify GPU
+#   nvidia-smi
+#   python -c "import torch; print(torch.cuda.is_available())"
+#
+# Step 3: Tokenize raw files (if needed)
+#   bhaashik-align tokenize \
+#     --src-file data/corpus.eng --tgt-file data/corpus.fra \
+#     --src-lang eng --tgt-lang fra \
+#     --verbose
+#
+# Step 4: Align files with logging
+#   bhaashik-align --log-level INFO --log-file alignment.log file \
+#     --src-file data/corpus.eng.tok \
+#     --tgt-file data/corpus.fra.tok \
+#     --output-dir output \
+#     --awesome-model distilbert-base-multilingual-cased \
+#     --device cuda
+#
+# Step 5: Monitor progress
+#   tail -f alignment.log | grep "Progress:"
+#
+# Step 6: Check output
+#   ls -lh output/
+#   head -20 output/corpus.sym.A3.final
+#
+# =============================================================================
+# TROUBLESHOOTING
+# =============================================================================
+#
+# Error: CUDA out of memory
+#   Solution: Use smaller model or --device cpu
+#   --awesome-model distilbert-base-multilingual-cased
+#
+# Error: fast_align binary not found
+#   Solution: Install fast_align or provide full path
+#   --fast-align-bin /full/path/to/fast_align
+#
+# Error: Model download fails
+#   Solution: Check internet connection, or download manually
+#   python -c "from transformers import AutoModel; AutoModel.from_pretrained('bert-base-multilingual-cased')"
+#
+# Error: Line count mismatch
+#   Solution: Check parallel files have same number of lines
+#   wc -l corpus.eng.tok corpus.fra.tok
+#
+# Slow performance:
+#   - Use --aligner fast for large corpora
+#   - Use smaller model (distilbert)
+#   - Check GPU utilization: nvidia-smi
+#
+# For more help:
+#   bhaashik-align --help
+#   bhaashik-align sentence --help
+#   bhaashik-align file --help
+#   bhaashik-align dir --help
+#   bhaashik-align tokenize --help
+#
+# See also: LOGGING_GUIDE.md, USAGE.md, DOCUMENTATION.md

@@ -35,7 +35,7 @@ import os
 from pathlib import Path
 from typing import List, Tuple, Optional
 
-from bhaashik_py_align import (
+from bhaashik.align import (
     AwesomeAlignWrapper,
     FastAlignWrapper,
     GIZAPPA3FinalFile,

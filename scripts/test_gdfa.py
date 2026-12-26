@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Tuple, Dict
 from tqdm import tqdm
 
-from bhaashik import (
+from bhaashik.align import (
     GIZAPPA3FinalFile,
     GIZAPPUtils,
     WordAlignedSentenceStringPair,

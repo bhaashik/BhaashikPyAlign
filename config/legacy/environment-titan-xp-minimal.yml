@@ -1,0 +1,39 @@
+# Minimal Conda environment for BhaashikPyAlign on NVIDIA Titan Xp
+# (No neural alignment, no PyTorch)
+# Create with: conda env create -f environment-titan-xp-minimal.yml
+# Update with: conda env update -f environment-titan-xp-minimal.yml --prune
+
+name: bhaashik-pyalign-titan-xp-minimal
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip>=24.0
+
+  # Pip-installed packages
+  - pip:
+      # Core dependencies
+      - sortedcontainers>=2.4.0
+
+      # Testing
+      - pytest>=7.4.0
+      - pytest-cov>=4.1.0
+
+# This minimal environment supports:
+# - GIZA++ format parsing/writing
+# - GDFA symmetrization
+# - CoNLL-U format support
+# - UD annotation transfer
+# - Manual alignment operations
+# - Audit scripts (coverage, collocations)
+# - fast_align integration (if binary installed separately)
+#
+# This does NOT support:
+# - awesome-align (neural alignment)
+# - TransformersAlignWrapper (BERT-based alignment)
+# - IndicNLP tokenization
+#
+# To add neural alignment support later on Titan Xp:
+#   pip install torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cu118
+#   pip install transformers awesome-align

@@ -1,0 +1,100 @@
+# Root Classification For BhaashikPyAlign
+
+## Purpose
+
+This document captures the first consolidation pass for the PyAlign repo root.
+The goal is to make the canonical alignment package, the bridge material, and
+the generated local artifacts visibly separate.
+
+PyAlign is an active alignment library, so the current shape is already mostly
+usable. The consolidation work here is primarily about naming clarity and
+current-vs-legacy separation.
+
+The package code has now been moved to the standard `src/` layout. Running from
+an editable checkout should therefore use either `pip install -e .` or
+`PYTHONPATH=src`.
+
+## Current Supported Roots
+
+These roots belong to the current supported PyAlign surface:
+
+- `src/bhaashik/`
+  - canonical `bhaashik.align` package tree
+- `tests/`
+  - current unit and integration tests
+- `Django/`
+  - current Django bridge contract and host metadata
+- `examples/`
+  - runnable alignment examples
+- `notebooks/`
+  - current tutorial and workflow notebooks
+- `input/`
+  - sample alignment inputs used by examples and tests
+- `README.md`
+- `INSTALL.md`
+- `DEPENDENCIES.md`
+- `pyproject.toml`
+- `setup.py`
+- `LICENSE`
+- `run_word_aligner.py`
+- `align_hindi_bhojpuri.py`
+- `test_gdfa_only.py`
+
+## Transitional Material
+
+These items are retained for historical or migration context, but they are not
+part of the runtime package surface:
+
+- `requirements.txt`
+- `requirements-dev.txt`
+- `requirements-optional.txt`
+- `environment.yml`
+- `environment-minimal.yml`
+- `environment-legacy-gpu.yml`
+- `docs/legacy/`
+  - historical integration notes, handoff material, session notes, old test
+    reports, and retained implementation context
+
+## Local-Only And Scratch Material
+
+These items are not part of the supported runtime:
+
+- `.claude/`
+- `.codex`
+- `.coverage`
+- `.pytest_cache/`
+- `.ruff_cache/`
+- `.idea/`
+- `build/`
+- `dist/`
+- `htmlcov/`
+- `tmp/`
+- `output/`
+- `__pycache__/`
+- `*.pyc`
+- `*.egg-info/`
+- `alignment_log.txt`
+- `claude-conv-log-14-01-26-b.txt`
+- `claude-conv-log-14-01-26.txt`
+
+These are generated build/test outputs, local assistant artifacts, or retained
+scratch material that should not be treated as current product surface.
+
+## Naming Direction
+
+The long-term family naming direction should keep the `bhaashik` root visible
+once at the top level and use short stems underneath where practical.
+
+For this repo:
+
+- `bhaashik.align` is the canonical import namespace
+- the old `bhaashik_py_align`, `bhaashik_align`, and `bhaashik_pyalign` import
+  shims have been removed from packaging
+
+## Immediate Follow-Up
+
+The next cleanup steps for this repo are:
+
+1. keep the canonical `bhaashik.align` package as the current runtime surface
+2. treat the old dependency files and environment files as transition support
+3. keep build and output artifacts out of the current product surface
