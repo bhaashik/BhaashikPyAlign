@@ -106,9 +106,48 @@ if __name__ == "__main__":
                        if line.startswith("Review at "))
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
-                page = browser.new_page()
+                page = browser.new_context().new_page()
                 page.goto(url)
                 exercise(page)
+                page.wait_for_function("document.querySelector('#saved').textContent.startsWith('Saved in')")
+                page.reload()
+                page.wait_for_selector("#note")
+                other = page.context.new_page()
+                other.goto(url)
+                other.wait_for_selector("#note")
+                before = page.input_value("#note")
+                page.fill("#note", "persistent revision")
+                page.press("#note", "Tab")
+                page.wait_for_function("document.querySelector('#saved').textContent.startsWith('Saved in')")
+                other.fill("#note", "stale revision")
+                other.press("#note", "Tab")
+                other.wait_for_function("document.querySelector('#saved').textContent.includes('Another tab')")
+                other.close()
+                page.reload()
+                assert page.input_value("#note") == "persistent revision"
+                page.click("#undo")
+                page.wait_for_function("document.querySelector('#saved').textContent.startsWith('Saved in')")
+                page.reload()
+                assert page.input_value("#note") == before
+                page.click("#redo")
+                assert page.input_value("#note") == "persistent revision"
+                legacy = browser.new_context().new_page()
+                legacy.goto(url)
+                legacy.wait_for_selector(".source")
+                legacy.evaluate("""async () => {
+                    const {project} = await import("./model.mjs");
+                    const p = project([{source:"legacy",target:"sample"}]);
+                    localStorage.setItem("bhaashik.review.v1", JSON.stringify({
+                        p, actor:"reviewer", name:"Migrated", i:0
+                    }));
+                }""")
+                legacy.reload()
+                legacy.wait_for_function("document.querySelector('#saved').textContent.startsWith('Saved in')")
+                legacy.evaluate("localStorage.clear()")
+                legacy.reload()
+                legacy.wait_for_selector(".source")
+                assert legacy.input_value(".source") == "legacy"
+                assert legacy.input_value("#actor") == "reviewer"
                 browser.close()
         finally:
             server.terminate()

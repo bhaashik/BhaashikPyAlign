@@ -156,9 +156,18 @@ def diagnostics(row, language_detector=None):
             flags.append("numbers")
     for k in SIDES:
         lang = row.get(k + "_lang", "")
-        if lang.endswith("_Deva") and row[k].strip() and not re.search("[\u0900-\u097f]", row[k]):
+        if (
+            lang.endswith("_Deva")
+            and row[k].strip()
+            and not re.search("[\u0900-\u097f]", row[k])
+        ):
             flags.append(k + "-script")
-        if language_detector and lang and row[k].strip() and language_detector(row[k]) != lang:
+        if (
+            language_detector
+            and lang
+            and row[k].strip()
+            and language_detector(row[k]) != lang
+        ):
             flags.append(k + "-language")
         for s in row["parallel"][k]:
             if s["raw"] != s["text"]:
@@ -170,7 +179,9 @@ def diagnostics(row, language_detector=None):
     return sorted(set(flags))
 
 
-def prepare(records, corpus, segmentation="line", defaults=None, language_detector=None):
+def prepare(
+    records, corpus, segmentation="line", defaults=None, language_detector=None
+):
     """Build lossless proposals without discarding duplicates or gaps."""
     if not isinstance(corpus, str) or not corpus.strip():
         raise ValueError("Supply a corpus name")
@@ -189,20 +200,26 @@ def prepare(records, corpus, segmentation="line", defaults=None, language_detect
         row.setdefault("document_id", corpus)
         row.setdefault("provenance", corpus)
         if (
-            any(not isinstance(row[k], str) or not row[k].strip() for k in ("id", "document_id"))
+            any(
+                not isinstance(row[k], str) or not row[k].strip()
+                for k in ("id", "document_id")
+            )
             or rid in ids
         ):
             raise ValueError(f"Missing or duplicate identity at record {n}")
         ids.add(rid)
         if any(k + "_lang" in row for k in SIDES) and not all(
-            re.fullmatch("[a-z]{3}_[A-Z][a-z]{3}", row.get(k + "_lang") or "") for k in SIDES
+            re.fullmatch("[a-z]{3}_[A-Z][a-z]{3}", row.get(k + "_lang") or "")
+            for k in SIDES
         ):
             raise ValueError("Supply both language_Script tags")
         if not any(row.get(k) is not None for k in SIDES) or any(
             row.get(k) is not None and not isinstance(row[k], str) for k in SIDES
         ):
             raise ValueError(f"Expected source or target text at record {n}")
-        if "domain" in row and (not isinstance(row["domain"], str) or not row["domain"].strip()):
+        if "domain" in row and (
+            not isinstance(row["domain"], str) or not row["domain"].strip()
+        ):
             raise ValueError("Invalid domain")
         info = dict(format=VERSION, corpus=corpus, method="preserve", score=None)
         row["parallel"] = info
@@ -233,7 +250,24 @@ def prepare(records, corpus, segmentation="line", defaults=None, language_detect
     for r in rows:
         if counts[r["source"].strip(), r["target"].strip()] > 1:
             r["parallel"]["flags"].append("duplicate")
+    duplicates = {doc for group in duplicate_documents(rows) for doc in group}
+    for row in rows:
+        if row["document_id"] in duplicates:
+            row["parallel"]["flags"].append("duplicate-document")
     return rows
+
+
+def duplicate_documents(rows):
+    """Group distinct IDs with the same ordered NFC sentence pairs and language tags."""
+    docs = {}
+    for r in rows:
+        docs.setdefault(r["document_id"], []).append(
+            tuple((r.get(k + "_lang"), " ".join(r[k].split())) for k in SIDES)
+        )
+    groups = {}
+    for doc, pairs in docs.items():
+        groups.setdefault(tuple(pairs), []).append(doc)
+    return [group for group in groups.values() if len(group) > 1]
 
 
 def ingest(
@@ -281,6 +315,7 @@ def ingest(
             kind=kind,
             segmentation=segmentation,
             records=len(rows),
+            duplicate_documents=duplicate_documents(rows),
             inputs=[x.name for x in inputs],
             defaults=defaults,
             languages=languages,
@@ -293,7 +328,9 @@ def finalize(project, out):
     with output_dir(out) as folder:
         data = json.loads(Path(project).read_text(encoding="utf8"))
         if data.get("format") != "bhaashik.review/2":
-            raise ValueError("Open and save this project in PyAlign review version 2 first")
+            raise ValueError(
+                "Open and save this project in PyAlign review version 2 first"
+            )
         (folder / "review.json").write_text(encode(data), encoding="utf8")
         subprocess.run(["node", str(script), str(folder)], check=True)
         counts = json.loads((folder / "counts.json").read_text(encoding="utf8"))

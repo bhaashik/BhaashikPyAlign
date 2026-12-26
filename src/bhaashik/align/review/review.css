@@ -309,3 +309,50 @@ textarea[readonly] {
 #editor p {
   margin: 12px 0;
 }
+#saved {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e7f6f0;
+  text-align: center;
+  padding: 5px;
+  min-height: 1em;
+}
+#saved.warning {
+  background: #fff2ce;
+  color: #843800;
+}
+#pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 12px;
+}
+#context {
+  margin: 12px 0 18px;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+.compare section {
+  padding: 14px;
+  background: #f1f6fc;
+  border-radius: 10px;
+}
+.compare h4 {
+  margin: 14px 0 4px;
+  color: #455b70;
+  font-size: 13px;
+}
+.neighbors {
+  white-space: pre-line;
+  color: #445e73;
+  max-height: 12em;
+  overflow: auto;
+}
+#workload {
+  font-size: 12px;
+}

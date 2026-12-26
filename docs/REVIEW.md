@@ -103,8 +103,12 @@ file for use with older software.
 
 ## Storage and tests
 
-Use one browser tab and small batches. Files stay in the browser. Local
-storage keeps one unencrypted working project per origin. Save to disk before
+IndexedDB keeps one unencrypted working project per browser origin. On first
+use the editor reads the older localStorage project if present. Imports replace
+the checkpoint. Subsequent edits save revisions, position and undo/redo state
+together. Wait for “Saved in this browser” before closing. A stale tab cannot
+overwrite a newer save. Export its edits separately before reloading. Browser
+data can be cleared or evicted. Save to disk before
 changing projects, devices, browser profiles or ports. Storage quota failures
 leave edits in memory and display a warning. Reviewer names are self-reported.
 
@@ -121,3 +125,10 @@ Open [Phase 1 proposals](PARALLEL.md) directly. Filter by document, current
 group size, original diagnostic or reviewer state. Random matching pair draws
 one row from the active filters. Proposal scores and warnings describe the
 original candidate and are not recomputed after manual edits.
+
+The navigator shows 50 items per page. Use Alt+Left/Right to move and
+Alt+A or Alt+F to approve or flag outside text fields and dialogs.
+Inspect the original proposal and browse neighbouring source and target
+sentences independently within a document. Browsing context does not move
+links. Direction votes are advisory. Verify the language on both sides.
+Verification remains the default mode.

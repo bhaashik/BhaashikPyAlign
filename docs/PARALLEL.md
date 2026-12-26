@@ -94,3 +94,11 @@ Processing works in memory. Start with document-sized batches.
 For the combined regression test, set `EMBEDALIGN_SRC` and `MTFINETUNING_SRC`
 to the absolute src directories and run `pytest tests/test_parallel_exchange.py`
 with PyAlign, NumPy and Node available.
+
+### Duplicate documents
+
+The manifest lists groups of distinct document IDs in `duplicate_documents`.
+Matching uses the complete ordered sequence of language-tagged sentence pairs
+after NFC and whitespace normalization. Rows carry a `duplicate-document`
+warning. Originals remain available for review. Assign stable document IDs
+and keep copies together when splitting train and evaluation data.

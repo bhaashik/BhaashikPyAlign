@@ -15,7 +15,9 @@ def test_lossless_unequal_lines_and_unicode(tmp_path):
     out = tmp_path / "out"
     ingest(a, out, kind="paired", target=b, corpus="example")
     assert (out / "originals/source").read_bytes() == a.read_bytes()
-    rows = [json.loads(line) for line in (out / "proposals.jsonl").read_text().splitlines()]
+    rows = [
+        json.loads(line) for line in (out / "proposals.jsonl").read_text().splitlines()
+    ]
     assert len(rows) == 3
     assert rows[0]["source"] == "é"
     assert "unicode" in rows[0]["parallel"]["flags"]
@@ -37,14 +39,20 @@ def test_segment_identity_diagnostics_and_spans():
     ] * 2
     a = prepare(records, "sample", "indic", language_detector=lambda text: "bho_Deva")
     info = a[0]["parallel"]
-    assert {"segmentation", "duplicate", "numbers", "target-language", "target-script"} <= set(
-        info["flags"]
-    )
+    assert {
+        "segmentation",
+        "duplicate",
+        "numbers",
+        "target-language",
+        "target-script",
+    } <= set(info["flags"])
     assert len(info["source"]) == 2
     for seg in info["source"]:
         assert records[0]["source"][seg["start"] : seg["end"]] == seg["raw"]
     assert info["source"][0]["id"] != a[1]["parallel"]["source"][0]["id"]
-    assert prepare(records, "sample", "indic")[0]["parallel"]["source"] == info["source"]
+    assert (
+        prepare(records, "sample", "indic")[0]["parallel"]["source"] == info["source"]
+    )
     assert "id" not in records[0]
 
 
@@ -59,7 +67,10 @@ def test_segment_identity_diagnostics_and_spans():
             "tmx",
             '<tmx><tu><tuv xml:lang="en"><seg>a,b</seg></tuv><tuv xml:lang="hi"><seg>c</seg></tuv></tu></tmx>',
         ),
-        ("xliff", "<xliff><trans-unit><source>a,b</source><target>c</target></trans-unit></xliff>"),
+        (
+            "xliff",
+            "<xliff><trans-unit><source>a,b</source><target>c</target></trans-unit></xliff>",
+        ),
     ],
 )
 def test_readers(kind, text):
@@ -106,3 +117,21 @@ def test_headless_review_and_policy(tmp_path):
             and report["unmatched"] == 1
             and report["pending"] == 3 - count
         )
+
+
+def test_repeated_ordered_documents_are_flagged_without_deletion():
+    from bhaashik.align.parallel import duplicate_documents
+
+    rows = prepare(
+        [
+            dict(document_id=d, source=x, target=y)
+            for d, x, y in [("d1", "e\u0301", "x"), ("d2", "é", "x"), ("d3", "é", "y")]
+        ],
+        "test",
+    )
+    assert duplicate_documents(rows) == [["d1", "d2"]]
+    assert ["duplicate-document" in r["parallel"]["flags"] for r in rows] == [
+        True,
+        True,
+        False,
+    ]

@@ -1,3 +1,4 @@
+import { openStore } from "./storage.mjs";
 import {
   tokens,
   proposal,
@@ -43,33 +44,57 @@ let name = "Example · Bhojpuri to Hindi",
   selected = 0,
   alignment = false,
   tokenView = false,
-  dirty = false,
-  blocked = false;
-try {
-  const cache = JSON.parse(localStorage.getItem(key));
-  if (cache) {
-    p = parse(JSON.stringify(cache.p));
-    name = cache.name;
-    i = cache.p.rows[cache.i] ? cache.i : 0;
-    $("#actor").value = cache.actor;
-  }
-} catch {
-  blocked = true;
-  $("#saved").textContent = "Could not restore cache. Save projects to disk.";
+  dirty = false;
+let store,
+  serial = 0;
+function notice(message, problem = false) {
+  $("#saved").textContent = message;
+  $("#saved").classList.toggle("warning", problem);
 }
 function persist() {
+  const revision = ++serial;
+  dirty = true;
+  if (!store) {
+    notice("Autosave unavailable. Save project to disk before leaving.", true);
+    return;
+  }
+  notice("Saving…");
+  store
+    .save({ p, name, i, actor: $("#actor").value })
+    .then(() => {
+      if (serial !== revision) return;
+      dirty = false;
+      notice("Saved in this browser");
+    })
+    .catch((error) => {
+      if (serial === revision)
+        notice(error.message + " · Save project to disk before leaving.", true);
+    });
+}
+async function startup() {
+  document.body.inert = true;
   try {
-    if (blocked) throw Error();
-    localStorage.setItem(
-      key,
-      JSON.stringify({ p, name, i, actor: $("#actor").value }),
-    );
-    $("#saved").textContent = "Saved in this browser";
-    dirty = false;
-  } catch {
-    dirty = true;
-    $("#saved").textContent =
-      "Browser save unavailable. Save project to disk before leaving.";
+    store = await openStore();
+    let cache = store.cache;
+    if (!cache) {
+      const legacy = localStorage.getItem(key);
+      if (legacy) cache = JSON.parse(legacy);
+    }
+    if (cache) {
+      p = parse(JSON.stringify(cache.p));
+      name = cache.name;
+      i = p.rows[cache.i] ? cache.i : 0;
+      $("#actor").value = cache.actor;
+      if (store.cache) {
+        store.resume(p);
+        notice("Restored from this browser");
+      } else persist();
+    }
+  } catch (error) {
+    store = null;
+    notice("Could not restore autosave. Save to disk. " + error.message, true);
+  } finally {
+    document.body.inert = false;
   }
 }
 window.onbeforeunload = (e) => {
@@ -144,9 +169,34 @@ function tally() {
   $("progress").max = p.rows.length;
   $("progress").value = count;
 }
+const pageSize = 50;
 function populate(nav) {
+  const hits = [];
   p.rows.forEach((r, j) => {
-    if (!matches(r)) return;
+    if (matches(r)) hits.push(j);
+  });
+  const start = Math.floor(Math.max(0, hits.indexOf(i)) / pageSize) * pageSize;
+  $("#range").textContent = hits.length
+    ? start +
+      1 +
+      "–" +
+      Math.min(start + pageSize, hits.length) +
+      " of " +
+      hits.length
+    : "No matches";
+  for (const [id, d] of [
+    ["older", -1],
+    ["newer", 1],
+  ]) {
+    const index = hits[start + d * pageSize];
+    $("#" + id).disabled = index === undefined;
+    $("#" + id).onclick = () => {
+      i = index;
+      render();
+    };
+  }
+  hits.slice(start, start + pageSize).forEach((j) => {
+    const r = p.rows[j];
     const btn = document.createElement("button");
     const label = document.createElement("small");
     label.textContent = j + 1 + "  ·  " + decision(r);
@@ -165,6 +215,15 @@ function populate(nav) {
   if (!nav.childElementCount) nav.textContent = "No matches";
 }
 function details() {
+  const d = decision(p.rows[i]);
+  $("#workload").textContent = ["Pending", "Flagged", "Rejected"]
+    .map(
+      (s) =>
+        p.rows.filter((r) => decision(r) === s).length + " " + s.toLowerCase(),
+    )
+    .join(" · ");
+  drawContext();
+
   const r = p.rows[i];
   const o = original(r),
     meta = proposal(o);
@@ -175,6 +234,17 @@ function details() {
       o.document_id,
       meta.method,
       meta.score == null ? "unscored" : "score " + meta.score.toFixed(3),
+      ...(meta.direction
+        ? [
+            "direction " +
+              meta.direction.label +
+              " (" +
+              meta.direction.source_vote +
+              ", " +
+              meta.direction.target_vote +
+              ")",
+          ]
+        : []),
       ...meta.flags,
     ].join(" · ");
   $("#decisions").textContent = Object.entries(r.decisions)
@@ -186,6 +256,7 @@ function details() {
     r.origin,
     ...sides.flatMap((k) => r[k].map((s) => s.origin)),
   ]);
+  if (!$("#audit").open) return;
   $("pre").textContent = JSON.stringify(
     {
       originals: p.originals.filter((o, j) => ids.has(o.id ?? String(j + 1))),
@@ -197,7 +268,74 @@ function details() {
     2,
   );
 }
+$("#audit").ontoggle = () => {
+  if ($("#audit").open) details();
+};
+let contextPosition = { source: 0, target: 0 };
+$("#context").ontoggle = () => drawContext();
+function drawContext() {
+  if (!$("#context").open) return;
+  const current = p.rows[i],
+    doc = original(current).document_id;
+  for (const side of sides) {
+    const index = i + contextPosition[side],
+      r = p.rows[index];
+    const section = $("#" + side + "Context");
+    const related = (j) =>
+      p.rows[j] &&
+      original(p.rows[j]).document_id === doc &&
+      original(p.rows[j]).parallel?.corpus ===
+        original(current).parallel?.corpus;
+    for (const [id, d] of [
+      ["back", -1],
+      ["forward", 1],
+    ]) {
+      const button = section.querySelector("." + id);
+      button.disabled = !related(index + d);
+      button.onclick = () => {
+        contextPosition[side] += d;
+        drawContext();
+      };
+    }
+    section.querySelector("b").textContent = side + " · " + (index + 1);
+    section.querySelector(".raw").textContent = original(r)[side] || "∅";
+    section.querySelector(".working").textContent =
+      r[side].map((s) => s.text).join(" / ") || "∅";
+    section.querySelector(".neighbors").textContent = [index - 1, index + 1]
+      .map((j) =>
+        related(j)
+          ? j +
+            1 +
+            " · " +
+            (p.rows[j][side].map((s) => s.text).join(" / ") || "∅")
+          : "—",
+      )
+      .join("\n");
+  }
+}
+document.addEventListener("keydown", (e) => {
+  if (
+    !e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.repeat ||
+    $("#editor").open ||
+    e.target.closest("input,textarea,select")
+  )
+    return;
+  const selector = {
+    ArrowLeft: "#prev",
+    ArrowRight: "#next",
+    a: '[data-action="Approved"]',
+    f: '[data-action="Flagged"]',
+  }[e.key];
+  if (selector) {
+    e.preventDefault();
+    $(selector).click();
+  }
+});
 function render() {
+  contextPosition = { source: 0, target: 0 };
   selected = 0;
   controls();
   const r = p.rows[i],
@@ -608,6 +746,7 @@ $("#export").onclick = () => {
   else
     alert("Approve both translation and sentence alignment on a pair first.");
 };
+await startup();
 render();
 
 for (const key of ["pharaoh", "triples"])

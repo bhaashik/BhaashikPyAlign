@@ -20,6 +20,7 @@
       <button id="save">Save project</button
       ><button class="primary" id="export">Export approved MT ↓</button>
     </header>
+    <div id="saved" role="status">Opening local review…</div>
     <main>
       <section class="line">
         <div>
@@ -31,7 +32,7 @@
       <section class="layout">
         <aside>
           <div class="pad">
-            <b id="count"></b><progress></progress
+            <b id="count"></b><small id="workload"></small><progress></progress
             ><input
               type="search"
               id="search"
@@ -44,6 +45,11 @@
               <option value="">All proposals</option>
             </select>
             <button id="sample">Random matching pair</button>
+          </div>
+          <div id="pages">
+            <button id="older" aria-label="Previous page">‹</button
+            ><small id="range"></small
+            ><button id="newer" aria-label="Next page">›</button>
           </div>
           <nav></nav>
         </aside>
@@ -79,6 +85,39 @@
             <b id="pair"></b><small id="status"></small>
           </section>
           <p id="proposal" hidden></p>
+          <details id="context">
+            <summary>
+              Compare original and working text · Browse context
+            </summary>
+            <small
+              >Arrows inspect each side independently. Decisions still apply to
+              the active pair.</small
+            >
+            <div class="compare">
+              <section id="sourceContext">
+                <button class="back" aria-label="Previous source">←</button>
+                <b></b>
+                <button class="forward" aria-label="Following source">→</button>
+                <h4>Original proposal</h4>
+                <div class="raw"></div>
+                <h4>Working text</h4>
+                <div class="working"></div>
+                <h4>Before and after</h4>
+                <div class="neighbors"></div>
+              </section>
+              <section id="targetContext">
+                <button class="back" aria-label="Previous target">←</button>
+                <b></b>
+                <button class="forward" aria-label="Following target">→</button>
+                <h4>Original proposal</h4>
+                <div class="raw"></div>
+                <h4>Working text</h4>
+                <div class="working"></div>
+                <h4>Before and after</h4>
+                <div class="neighbors"></div>
+              </section>
+            </div>
+          </details>
           <div id="texts"></div>
           <button id="editText" hidden>Edit source and translation…</button>
           <dialog id="editor">
@@ -142,14 +181,14 @@
               Approve &amp; next →
             </button>
           </section>
-          <details>
+          <details id="audit">
             <summary>Original records and revision history</summary>
             <pre></pre>
           </details>
         </article>
       </section>
       <footer>
-        <span id="saved" role="status"></span>
+        Alt + ← / → to navigate · Alt + A to approve · Alt + F to flag
         <p>
           Open A3, MT JSONL, two-column TSV or a saved project. Files stay in
           this browser. Save a project before switching devices.
