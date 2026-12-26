@@ -1,5 +1,9 @@
 import {
   tokens,
+  restore,
+  allowed,
+  approvedPharaoh,
+  importLinks,
   approvedA3,
   parse,
   project,
@@ -37,7 +41,7 @@ let name = "Example · Bhojpuri to Hindi",
   words = false,
   selected = 0,
   alignment = false,
-  focused,
+  tokenView = false,
   dirty = false,
   blocked = false;
 try {
@@ -45,7 +49,7 @@ try {
   if (cache) {
     p = parse(JSON.stringify(cache.p));
     name = cache.name;
-    i = cache.i;
+    i = cache.p.rows[cache.i] ? cache.i : 0;
     $("#actor").value = cache.actor;
   }
 } catch {
@@ -68,7 +72,7 @@ function persist() {
   }
 }
 window.onbeforeunload = (e) => {
-  if (document.activeElement.matches("textarea, #note")) edit();
+  if (document.activeElement === $("#note")) $("#note").onchange();
   if (dirty) {
     e.preventDefault();
     e.returnValue = true;
@@ -77,7 +81,7 @@ window.onbeforeunload = (e) => {
 function matches(r) {
   const q = $("#search").value.toLowerCase();
   return (
-    (!$("#filter").selectedIndex || r.status === $("#filter").value) &&
+    (!$("#filter").selectedIndex || decision(r) === $("#filter").value) &&
     [r.id, ...sides.flatMap((k) => r[k].map((s) => s.text))].some((t) =>
       t.toLowerCase().includes(q),
     )
@@ -90,14 +94,9 @@ function queue() {
   populate(nav);
 }
 function tally() {
-  const count = p.rows.filter((r) =>
-    words ? r.wordsApproved : r.status === "Approved",
-  ).length;
+  const count = p.rows.filter((r) => decision(r) === "Approved").length;
   $("#count").textContent =
-    count +
-    " of " +
-    p.rows.length +
-    (words ? " word sets approved" : " approved");
+    count + " of " + p.rows.length + " approved · " + level();
   $("progress").max = p.rows.length;
   $("progress").value = count;
 }
@@ -106,8 +105,7 @@ function populate(nav) {
     if (!matches(r)) return;
     const btn = document.createElement("button");
     const label = document.createElement("small");
-    label.textContent =
-      j + 1 + "  ·  " + (r.wordsApproved ? "Words approved" : r.status);
+    label.textContent = j + 1 + "  ·  " + decision(r);
     btn.append(
       label,
       document.createElement("br"),
@@ -124,7 +122,11 @@ function populate(nav) {
 }
 function details() {
   const r = p.rows[i];
-  $("#status").textContent = r.status + (r.reviewer ? " · " + r.reviewer : "");
+  $("#decisions").textContent = Object.entries(r.decisions)
+    .map(([k, v]) => k + " · " + v)
+    .join("  /  ");
+  $("#status").textContent =
+    decision(r) + (r.reviewer ? " · " + r.reviewer : "");
   const ids = new Set([
     r.origin,
     ...sides.flatMap((k) => r[k].map((s) => s.origin)),
@@ -142,7 +144,7 @@ function details() {
 }
 function render() {
   selected = 0;
-  focused = null;
+  controls();
   const r = p.rows[i],
     b = p.rows[i + 1];
   $("#filename").textContent = name;
@@ -150,14 +152,13 @@ function render() {
     r.id + "  ·  " + r.source.length + " ↔ " + r.target.length;
   $("#translation").classList.toggle("active", !alignment && !words);
   $("#alignment").classList.toggle("active", alignment);
-  $("#wordTab").classList.toggle("active", words);
+  $("#wordTab").classList.toggle("active", words && !tokenView);
+  $("#tokenTab").classList.toggle("active", tokenView);
   $("#words").hidden = !words;
   $("#texts").hidden = words;
-  $('[data-action="Approved"]').textContent = words
-    ? "Approve words & next →"
-    : "Approve & next →";
+  $('[data-action="Approved"]').textContent =
+    "Approve " + level() + " & next →";
   if (words) drawWords();
-  $("#tools").hidden = !alignment;
   $("#following").textContent = b
     ? "Next · " +
       b.id +
@@ -182,7 +183,7 @@ function render() {
       t.dir = "auto";
       t.rows = alignment ? 3 : 5;
       t.className = k;
-      t.onfocus = () => (focused = { side: k, index: j, t });
+      t.readOnly = true;
       label.append(t);
       col.append(label);
     });
@@ -197,48 +198,258 @@ function render() {
     nav.scrollTop +=
       active.getBoundingClientRect().top - nav.getBoundingClientRect().top;
 }
+const mode = () => $("#mode").value;
+const level = () =>
+  tokenView
+    ? "tokenization"
+    : words
+      ? "word"
+      : alignment
+        ? "sentence"
+        : "translation";
+const decision = (r) => r.decisions[level()];
+const actor = () => $("#actor").value;
 function apply(action, values) {
-  change(p, i, action, $("#actor").value, values);
+  change(p, i, action, actor(), values, mode());
+  i = Math.min(i, p.rows.length - 1);
   persist();
 }
-function edit() {
-  if (focused) focused.offset = focused.t.selectionStart;
-  const values = { note: $("#note").value };
-  for (const k of sides)
-    values[k] = Array.from(document.querySelectorAll("." + k), (t) => t.value);
-  const hadLinks = p.rows[i].links?.length;
-  apply("Edit", values);
-  if (hadLinks && !p.rows[i].links)
-    $("#saved").textContent +=
-      " · Text changed. Word links cleared for this pair.";
-  if (words) drawWords();
-  tally();
-  const active = $("nav .active");
-  if (active) {
-    active.firstChild.textContent = i + 1 + " · " + p.rows[i].status;
-    active.lastChild.textContent =
-      p.rows[i].source[0]?.text || p.rows[i].target[0]?.text || "Empty";
-  }
-  $("#pair").textContent =
-    p.rows[i].id +
-    "  ·  " +
-    p.rows[i].source.length +
-    " ↔ " +
-    p.rows[i].target.length;
-  details();
+function guarded(fn) {
+  return (...args) => {
+    try {
+      fn(...args);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
 }
-$("#texts").onchange = edit;
-$("#note").onchange = edit;
+function controls() {
+  const structural = mode() === "structure";
+  $("#hint").textContent = {
+    verify:
+      "Review only · Choose a tab to record its decision. MT export requires translation and sentence approval.",
+    text: "Edit the text before annotating. Preview link changes before applying.",
+    links:
+      "Choose Word alignment to toggle links. Text and boundaries stay locked.",
+    structure:
+      "Structural editing enabled · Check the selected object before changing it.",
+  }[mode()];
+  $("#tools").hidden = !alignment || !structural;
+  $("#editText").hidden = mode() !== "text";
+  $("#objects").hidden = !structural || (!words && !alignment);
+  if (!$("#objects").hidden) objects();
+  $("#wordHelp").textContent = tokenView
+    ? "Review numbered tokens on both sides."
+    : (mode() === "links"
+        ? "Select a source word and toggle its translations."
+        : "Select a source word to inspect its translations.") +
+      " Dashed words are unlinked.";
+  for (const id of ["a3", "pharaoh", "triples", "attach"])
+    $("#" + id).hidden = tokenView || (id === "attach" && mode() !== "links");
+  for (const direction of ["undo", "redo"]) {
+    const h = p.history[p[direction].at(-1)];
+    const button = $("#" + direction);
+    button.disabled = !h || !allowed(mode(), h.action);
+    button.title = h ? direction + " " + h.action : "No action";
+    if (h && button.disabled)
+      $("#hint").textContent +=
+        " Switch to the original mode to " + direction + " “" + h.action + "”.";
+  }
+}
+for (const direction of ["undo", "redo"])
+  $("#" + direction).onclick = guarded(() => {
+    i = restore(p, direction, actor(), mode());
+    persist();
+    render();
+  });
+$("#mode").value = "verify";
+$("#mode").onchange = () => {
+  if (mode() === "links") view("word");
+  else if (mode() === "text") view("translation");
+  else if (mode() === "structure" && !words) view("sentence");
+  else render();
+};
+$("#note").onchange = guarded(() => {
+  apply("Note", { note: $("#note").value });
+  details();
+  controls();
+});
 $("#actor").onchange = persist;
+
+// Text is staged in an isolated modal. Neither a blur nor a navigation
+// event can silently commit or discard partially edited annotations.
+let staged;
+$("#editText").onclick = () => {
+  const box = $("#draft");
+  box.replaceChildren();
+  for (const k of sides) {
+    const parts = p.rows[i][k];
+    for (const [index, s] of (parts.length
+      ? parts
+      : [{ text: "" }]
+    ).entries()) {
+      const label = document.createElement("label"),
+        t = document.createElement("textarea");
+      t.rows = 2;
+      t.value = s.text;
+      t.dir = "auto";
+      t.dataset.side = k;
+      label.append(k + " " + (index + 1), t);
+      box.append(label);
+    }
+  }
+  preview();
+  $("#editor").showModal();
+};
+function preview() {
+  const r = p.rows[i];
+  const values = { note: r.note };
+  for (const k of sides)
+    values[k] = Array.from(
+      document.querySelectorAll('#draft [data-side="' + k + '"]'),
+      (t, j) => {
+        const original = r[k][j]?.text ?? "";
+        return original.replace(/\r\n?/g, "\n") === t.value
+          ? original
+          : t.value;
+      },
+    );
+  const btn = $("#commit");
+  btn.disabled = true;
+  staged = null;
+  try {
+    const next = { ...p };
+    change(next, i, "Edit", actor(), values, mode());
+    if (next.rows === p.rows) {
+      $("#impact").textContent = "No changes";
+      return;
+    }
+    const after = next.rows[i];
+    const kept = after.linkIds.length;
+    const removed = r.linkIds.filter(
+      (pair) =>
+        !after.linkIds.some(
+          (other) => pair[0] === other[0] && pair[1] === other[1],
+        ),
+    );
+    const [src, tgt] = sides.map((k) => tokens(r, k));
+    const lost = (r.links ?? []).flatMap(([s, t], j) =>
+      removed.includes(r.linkIds[j])
+        ? [s + 1 + " " + src[s] + " → " + (t + 1) + " " + tgt[t]]
+        : [],
+    );
+    $("#impact").textContent =
+      kept +
+      " links retained · " +
+      removed.length +
+      " removed. All four decisions return to Pending. " +
+      lost.join(", ");
+    staged = next;
+    btn.disabled = false;
+  } catch (e) {
+    $("#impact").textContent = e.message;
+  }
+}
+$("#draft").oninput = preview;
+$("#cancel").onclick = () => $("#editor").close();
+$("#editor").onclose = () => {
+  staged = null;
+};
+$("#commit").onclick = () => {
+  if (staged && mode() === "text") {
+    p = staged;
+    $("#editor").close();
+    persist();
+    render();
+  }
+};
+window.addEventListener("beforeunload", (e) => {
+  if (staged) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+
+function objects() {
+  const box = $("#object"),
+    actions = $("#actions");
+  box.replaceChildren();
+  actions.replaceChildren();
+  for (const k of sides) {
+    const list = words ? tokens(p.rows[i], k) : p.rows[i][k].map((s) => s.text);
+    if (!words && !list.length) list.push("");
+    list.forEach((text, index) =>
+      box.add(
+        new Option(
+          k + " " + (index + 1) + " · " + (text || "Empty"),
+          JSON.stringify({ side: k, index, text }),
+        ),
+      ),
+    );
+  }
+  const selection = () => JSON.parse(box.value);
+  box.onchange = () => ($("#value").value = box.value ? selection().text : "");
+  box.onchange();
+  if (!box.value) {
+    actions.textContent = "Add text first.";
+    return;
+  }
+  const names = words
+    ? [
+        "Edit token",
+        "Insert token",
+        "Remove token",
+        "Split token",
+        "Join tokens",
+        "Move token",
+      ]
+    : [
+        "Insert segment",
+        "Remove segment",
+        "Split",
+        "Join segments",
+        "Move segment",
+      ];
+  for (const action of names) {
+    const button = document.createElement("button");
+    button.textContent = action.startsWith("Join")
+      ? "Merge with next"
+      : action.startsWith("Move")
+        ? "Swap with next"
+        : action === "Split"
+          ? "Split segment"
+          : action;
+    button.onclick = guarded(() => {
+      const info = selection(),
+        field = $("#value");
+      if (action.startsWith("Split") && field.value !== info.text)
+        throw Error("Restore the selected text before splitting");
+      if (
+        action.startsWith("Remove") &&
+        !confirm("Remove the selected object and its links?")
+      )
+        return;
+      if (
+        action === "Join tokens" &&
+        !confirm(
+          "Join adjacent words and remove any space between them? This may change the sentence text.",
+        )
+      )
+        return;
+      apply(action, {
+        ...info,
+        text: field.value,
+        offset: field.selectionStart,
+      });
+      render();
+    });
+    actions.append(button, " ");
+  }
+}
 function step(direction, pending = false) {
   for (let n = 1; n <= p.rows.length; n++) {
     const j = (i + direction * n + p.rows.length) % p.rows.length;
-    if (
-      matches(p.rows[j]) &&
-      (!pending ||
-        p.rows[j].status === "Pending" ||
-        (words && p.rows[j].status === "Approved" && !p.rows[j].wordsApproved))
-    ) {
+    if (matches(p.rows[j]) && (!pending || decision(p.rows[j]) === "Pending")) {
       i = j;
       break;
     }
@@ -247,39 +458,43 @@ function step(direction, pending = false) {
 }
 $("#prev").onclick = () => step(-1);
 $("#next").onclick = () => step(1);
-$("#alignment").onclick = () => {
-  words = false;
-  alignment = true;
+function view(k) {
+  tokenView = k === "tokenization";
+  words = tokenView || k === "word";
+  alignment = k === "sentence";
   render();
-};
-$("#translation").onclick = () => {
-  words = false;
-  alignment = false;
-  render();
-};
-for (const btn of document.querySelectorAll("[data-action]")) {
-  btn.onclick = () => {
-    try {
-      const action = btn.dataset.action;
+}
+for (const [id, k] of Object.entries({
+  translation: "translation",
+  alignment: "sentence",
+  wordTab: "word",
+  tokenTab: "tokenization",
+}))
+  $("#" + id).onclick = () => view(k);
+for (const btn of document.querySelectorAll("[data-action]"))
+  btn.onclick = guarded(() => {
+    const action = btn.dataset.action;
+    if (statuses.includes(action)) {
       if (
-        words &&
+        level() === "word" &&
         action === "Approved" &&
         !p.rows[i].links?.length &&
         !confirm("Approve this pair with every word unlinked?")
       )
         return;
-      apply(words && action === "Approved" ? "Approve words" : action, {
-        side: focused?.side,
-        index: focused?.index,
-        offset: focused?.offset ?? focused?.t.selectionStart,
-      });
-      if (["Approved", "Rejected", "Flagged"].includes(action)) step(1, true);
+      apply("Decide", { level: level(), status: action });
+      if (action !== "Pending") step(1, true);
       else render();
-    } catch (e) {
-      alert(e.message);
+    } else {
+      if (
+        action === "Remove row" &&
+        !confirm("Remove this pair? You can undo it in Structural editing.")
+      )
+        return;
+      apply(action);
+      render();
     }
-  };
-}
+  });
 for (const status of statuses) $("#filter").add(new Option(status));
 $("#search").oninput = $("#filter").onchange = queue;
 $("#load").onclick = () => $("#file").click();
@@ -305,6 +520,8 @@ $("#file").onchange = async (e) => {
     )
       return;
     p = next;
+    $("#mode").value = "verify";
+    words = alignment = tokenView = false;
     if (next.originals[0]?.header?.startsWith?.("# Sentence pair")) {
       words = true;
       alignment = false;
@@ -332,14 +549,40 @@ $("#save").onclick = () => download("review.json", JSON.stringify(p, null, 2));
 $("#export").onclick = () => {
   const text = approved(p);
   if (text) download("approved.jsonl", text + "\n");
-  else alert("Approve a pair first");
+  else
+    alert("Approve both translation and sentence alignment on a pair first.");
 };
 render();
 
-$("#wordTab").onclick = () => {
-  alignment = false;
-  words = true;
-  render();
+for (const key of ["pharaoh", "triples"])
+  $("#" + key).onclick = () => {
+    const triple = key === "triples",
+      data = approvedPharaoh(p, triple);
+    if (data) download(triple ? "approved.tsv" : "approved.pharaoh", data);
+    else alert("Approve word alignment first");
+  };
+$("#attach").onclick = () => $("#linksFile").click();
+$("#linksFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const original = p.rows,
+      text = await file.text();
+    if (p.rows !== original || mode() !== "links")
+      throw Error("Project changed. Open the file again.");
+    if (
+      !confirm(
+        "Replace word links for all rows in project order, including filtered rows? Check that tokenization and row order match. Word approvals will reopen.",
+      )
+    )
+      return;
+    importLinks(p, text, actor(), mode());
+    persist();
+    render();
+  } catch (err) {
+    alert(err.message);
+  }
 };
 $("#a3").onclick = () => {
   const text = approvedA3(p);
@@ -361,17 +604,28 @@ function drawWords() {
       const active = side ? chosen.includes(index) : index === selected;
       b.classList.toggle("free", !linked);
       b.setAttribute("aria-pressed", active);
-      b.disabled = side === 1 && !src.length;
+      b.disabled =
+        side === 1 &&
+        mode() !== "structure" &&
+        (mode() !== "links" || tokenView || !src.length);
       const n = document.createElement("span");
       n.textContent = index + 1;
       b.append(n, word, side && active ? " ✓" : "");
       b.onclick = () => {
-        if (side) apply("Link", { link: [selected, index] });
+        if (mode() === "structure") {
+          const box = $("#object");
+          box.selectedIndex = index + (side ? src.length : 0);
+          box.onchange();
+        }
+        if (side && mode() === "links" && !tokenView)
+          apply("Link", { link: [selected, index] });
+        else if (side) return;
         else selected = index;
         drawWords();
         if (side) {
           details();
           queue();
+          controls();
         }
         box.children[index].focus({ preventScroll: true });
       };

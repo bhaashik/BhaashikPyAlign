@@ -1,74 +1,116 @@
-# Translation and sentence review
+# Review translations, sentence pairs and words
 
-> **Project scope** — [PyAlign](../README.md#project-scope) provides local human review of parallel text and word links.
-> Save project JSON to resume editing, export approved A3 for word alignment tools,
-> or send approved sentence pairs as JSONL to [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning).
+> **Project scope** — [PyAlign](../README.md#project-scope) supports local,
+> single-reviewer correction. Keep project JSON for editing. Export MT JSONL
+> for [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning)
+> and explicit-NULL A3 for [BhaashikEmbedAlign](https://github.com/bhaashik/BhaashikEmbedAlign).
 
-Install the base package with `python -m pip install .`, run
-`bhaashik-review` and open http://127.0.0.1:8765/. Use `--port` to change
-the port. From a source checkout on Linux or macOS you can also run
-`PYTHONPATH=src python -m bhaashik.align.review`. The optional Django
-bridge links to the same editor at `review/` under its mount point.
+Install with `python -m pip install .` and run `bhaashik-review`.
+Open http://127.0.0.1:8765/ in a recent browser. The server binds to loopback.
+Use `--port` to change ports. From a source checkout on Linux or macOS, run
+`PYTHONPATH=src python -m bhaashik.align.review`. The optional Django bridge
+serves the same editor under `review/`. Use localhost or HTTPS for browser
+UUID support.
 
-## Review a batch
+## Start a review
 
-1. Try the illustrative Bhojpuri–Hindi sample or open a UTF-8 file. TSV
-   expects two columns without headers. Leave one field blank for an
-   unmatched sentence. MT JSONL takes one record per line, for example
-   `{"id":"a1","source":"Hello","target":"Bonjour","document_id":"d"}`.
-   Without IDs, row numbers become IDs. If every JSONL row contains a
-   string prediction, choose predictions or reference targets on import.
-2. Enter your reviewer name. Edit either text and add a note. Changes
-   commit when you leave the field. Approve, reject or flag to advance
-   to a pending row within the current filter. Reopen resets a decision.
-3. In **Sentence alignment**, split a sentence at the text cursor.
-   To make two pairs from one, split each side, insert a row below and
-   move the last source and target segments down. Merge joins consecutive
-   rows. Swap exchanges target groups. Clear a single segment field to
-   leave its side unmatched. Review all affected rows again after edits.
-   Neighbor operations use physical order even when the list is filtered.
-   They require matching document, language, domain, license and provenance
-   metadata. Supply document IDs to protect document boundaries.
-4. **Save project** downloads versioned JSON containing original records,
-   working groups with origin IDs and a timestamped change history. Open
-   that file to resume. **Export approved** writes only complete approved
-   pairs as MT JSONL. Each group keeps the first row ID and joins segments
-   with spaces. Language tags, document ID, domain, license and provenance
-   are retained. Predictions, word links and other fields stay in the
-   project. Regenerate word alignments on corrected text.
+1. Try the Bhojpuri–Hindi example or open a UTF-8 file. Enter a reviewer name.
+2. Optionally choose **Edit text** before annotation. Open **Edit source and
+   translation**, inspect the proposed link changes, then apply or cancel.
+3. Choose **Verification**. Review each relevant tab. Approve, reject, flag
+   or reopen the selected decision. Search, counts and filters follow the
+   current tab. Notes commit when the field loses focus.
+4. Save the project to disk. Reopen that JSON file to resume with history
+   and undo available. Every reload and file open starts in Verification.
 
-## Storage and scope
+| Mode | What you can change |
+| --- | --- |
+| Verification (default) | Decisions and notes. Inspect a source word to see linked translations. |
+| Edit text | Source and target text, with an explicit preview and commit. |
+| Correct links | Select a source word and toggle target words by click or Space. Dashed words have no links. |
+| Structural editing | Sentence groups, individual segments and tokens. Use only when boundaries, order or contents need repair. |
 
-This is a single-reviewer editor for small batches. Use one tab at a time.
-No corpus is uploaded. Browser local storage keeps one unencrypted working
-copy per origin, shared by pages on that origin. Use a private local profile
-for sensitive material. Save to disk before changing files, clearing site
-data or changing ports. If the quota is exhausted, the editor warns you
-and keeps edits in memory. Reviewer names are self-reported.
+These modes guard against accidental edits. They provide no access control.
+Decisions are independent. MT export requires **both Translation and Sentence
+alignment** approval. Tokenization has its own decision. Word exports require
+**Word alignment** approval. A word-only decision cannot certify a translation.
+Review a word export independently of MT eligibility. Link edits reopen only
+the word decision. Adding a note preserves all four decisions.
 
-Run `node --test tests/review.test.mjs` with Node 24 to exercise the
-framework-independent model. Node is unnecessary for using the editor.
+## Correct annotated material
 
-## Word alignment
+For free-text edits, an unchanged, unambiguous prefix or suffix can keep
+token IDs and links. Tokens inside the replacement and ambiguous repetitions
+get fresh IDs. The preview lists lost links. Applying an edit reopens the
+row's decisions. For scattered changes, edit one region at a time to preserve
+more links. Delete whole segments in Structural editing.
 
-Open an explicit-NULL A3 file from PyAlign or EmbedAlign, or choose **Word
-alignment** in a translation project. The first demo pair has sample links.
-JSONL may include `"links":[[0,2],[1,0]]` in zero-based source, target order.
-Reference links are ignored when choosing model predictions. Use whitespace-
-tokenized input matching the aligner's token boundaries. Punctuation stays
-with its word unless separated by whitespace.
+In **Sentence alignment**, select a segment and place the cursor in the
+selection field to split it. To separate a bilingual pair into two rows,
+split each side, insert a row below, then move the last source and target
+segments down. Check the word links again after moving segments. Links
+that would cross rows are removed. Merge with next combines row groups,
+whereas the segment merge joins adjacent segments on just one side.
+Neighbor actions use physical order even under a filter. Supply document IDs
+to prevent accidental cross-document joins. Neighbor operations check language,
+document, license, domain and provenance metadata.
 
-Select a numbered source word. Checked target words are its translations.
-Click or press Space on target words to add or remove links. Select another
-source to link the same translation again. Dashed words have no links.
-Repeated words have distinct positions. Editing text or changing sentence
-groups clears affected links, even if token counts stay the same. Prior
-links remain in project history. Save the project to keep IDs and decisions.
+In **Tokenization** or **Word alignment**, select the numbered token on either
+side. Use the selection field for a replacement, insertion after the token,
+or a split position. Splits preserve sentence text and respect grapheme
+boundaries. Joining separated words removes their intervening whitespace
+after confirmation. Swapping words retains their identities. Remove the
+segment to remove its only token. Pure token splits and joins that preserve
+text retain translation and sentence decisions. Review tokenization and
+word links again.
 
-**Approve words & next** approves the pair for both MT and word export.
-Approving in Translation alone only approves MT. Word edits reopen the pair.
-**Export approved A3** includes only word-approved rows, in project order,
-renumbered from 1 with a fixed score of 1.0. It writes target tokens on line
-two and NULL followed by source groups on line three. Target positions are
-one-based. All unlinked targets appear under NULL. A3 carries no reviewer
-metadata. Reopening A3 starts a fresh review.
+Use **Undo** or **Redo** in the mode that allowed the original action.
+A new change clears redo. Removed objects remain in the revision history.
+Undo and redo are themselves logged. Saving a project retains both stacks.
+
+## Files and compatibility
+
+- MT JSONL uses one record per line, for example
+  `{"id":"a1","source":"Hello","target":"Bonjour","document_id":"d"}`.
+  Missing IDs default to row numbers. Supply both language tags or neither.
+  Optional `links` are zero-based source/target pairs such as `[[0,0]]`.
+  For JSONL containing predictions on every row, choose predictions or
+  references. Prediction review drops reference word links.
+- TSV has two columns without headers, or a third column of Pharaoh links.
+  Leave one text field blank for an unmatched sentence.
+- A3 uses target tokens on line two and NULL followed by source groups on
+  line three. Unlinked targets go under NULL. Target positions are one-based.
+  Export numbers approved records from 1 with a fixed score of 1.0.
+- For a bare Pharaoh file use **Correct links → Import Pharaoh** after loading
+  the corresponding text. Each line uses zero-based pairs like `0-1 1-0`.
+  Supply one line per project row including blank lines and filtered rows.
+  Import replaces all word links in one undoable operation. Row counts,
+  duplicates and bounds are checked. Only the reviewer can confirm that the
+  text, order and tokenization match. Prefer aligned TSV when sharing.
+- MT JSONL joins trimmed segments with spaces, retaining IDs and supported
+  metadata. It omits predictions, review notes and word links. A3, Pharaoh
+  and aligned TSV use the reviewed tokens. Start a new review when importing
+  these interchange files.
+
+Project format `bhaashik.review/2` stores originals, decisions, revision
+snapshots, segment and token IDs, UTF-16 character offsets within each segment,
+and link endpoints by ID and position. The editor checks consistency before
+committing or exporting. Version 1 projects open with their existing history
+and pair status applied to translation and sentence decisions. Old word
+approvals are retained. Earlier versions coupled these decisions, so recheck
+legacy approvals before training. Undo begins at migration. Keep the old
+file for use with older software.
+
+## Storage and tests
+
+Use one browser tab and small batches. Files stay in the browser. Local
+storage keeps one unencrypted working project per origin. Save to disk before
+changing projects, devices, browser profiles or ports. Storage quota failures
+leave edits in memory and display a warning. Reviewer names are self-reported.
+
+Run `node --test tests/review*.test.mjs` with Node 24 for model tests.
+Using the reviewer requires no Node installation.
+
+For the optional browser smoke test, run `python tests/review_browser.py`
+with Python Playwright and Chromium available. It launches a temporary local
+review server and uses only the demo project in an isolated browser session.

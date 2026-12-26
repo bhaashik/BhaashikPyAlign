@@ -239,3 +239,73 @@ body {
   color: #38566f;
   font-size: 14px;
 }
+[hidden] {
+  display: none !important;
+}
+.controls {
+  padding: 10px;
+  background: #edf4fa;
+  border-radius: 9px;
+  margin-bottom: 0;
+}
+.controls:has(#mode option[value="structure"]:checked),
+#objects {
+  background: #fff3da;
+}
+#objects,
+#hint,
+#editText {
+  margin-bottom: 18px;
+}
+#objects {
+  padding: 14px;
+  border-radius: 10px;
+}
+#objects label,
+#objects select,
+#objects input {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+#objects button,
+#words > button,
+.line button {
+  margin-block: 3px;
+}
+#value {
+  font-size: 18px;
+}
+#hint,
+#decisions,
+#impact {
+  color: #355573;
+  font-size: 14px;
+}
+button:disabled,
+button:disabled:hover {
+  cursor: default;
+  opacity: 0.55;
+}
+dialog {
+  border: 1px solid #ccd8e4;
+  border-radius: 14px;
+  color: inherit;
+  width: min(680px, 92vw);
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #10274388;
+}
+textarea[readonly] {
+  background: #f4f7fb;
+}
+#editor textarea {
+  background: white;
+}
+#editor h2 {
+  margin: 0;
+}
+#editor p {
+  margin: 12px 0;
+}

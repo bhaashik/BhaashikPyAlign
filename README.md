@@ -7,7 +7,11 @@ The Python API and [CLI](docs/current/CLI.md) support tokenization, automatic
 word alignment, refinement, format conversion and coverage checks. The
 [optional reviewer](docs/REVIEW.md) lets a person correct translations,
 sentence boundaries and word links. Run `bhaashik-review` after installation.
-Local review requires neither a trained model nor Django.
+Local review requires neither a trained model nor Django. **Verification is
+the default.** Choose Edit text to preview corrections before annotation,
+Correct links to change word alignments, or Structural editing to change
+segments and tokens. Approve both translations and sentence alignments
+before exporting MT JSONL.
 
 | If you need to… | Start here |
 | --- | --- |

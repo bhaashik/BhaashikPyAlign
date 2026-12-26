@@ -8,7 +8,7 @@ Version 1.1.0rc1 designates this candidate only. No release is implied.
 
 The existing Django plugin exposes a dashboard, overview, sample alignment
 and corpus previews. These are read-only. Preview data may be a packaged
-example when Git LFS data is unavailable. There is no durable edit workflow.
+example when Git LFS data is unavailable. Use the separate reviewer to save changes.
 
 | Location | Benefit | Cost |
 | --- | --- | --- |
@@ -18,9 +18,9 @@ example when Git LFS data is unavailable. There is no durable edit workflow.
 
 The [optional reviewer](REVIEW.md) runs standalone or under the Django bridge.
 It keeps original records and proposals separate from edits. Training exports
-omit word links. Word review uses token positions within a row revision and
-exports separately to explicit-NULL A3. Text and segmentation edits invalidate
-affected links. Kit can launch the same editor through its align project.
+omit word links. Word review tracks token IDs and exports positions in A3,
+Pharaoh and aligned TSV. Text and segmentation edits invalidate affected
+links. Structural editing starts disabled. Kit can launch the same editor through its align project.
 Revisit a separate application if shared queues, permissions and adjudication
 across tools become operational requirements.
 

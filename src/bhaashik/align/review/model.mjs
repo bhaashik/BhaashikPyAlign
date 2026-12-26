@@ -1,6 +1,14 @@
+import {
+  segment,
+  verifySegment,
+  replaceText,
+  units,
+  editSegment,
+  editToken,
+} from "./structure.mjs";
 export const sides = ["source", "target"];
 export const statuses = ["Pending", "Approved", "Flagged", "Rejected"];
-const format = "bhaashik.review/1";
+const format = "bhaashik.review/2";
 const metadata = [
   "source_lang",
   "target_lang",
@@ -49,7 +57,7 @@ export function project(originals, predictions = false) {
     }
     return r;
   });
-  return validate({ format, originals, rows, history: [] });
+  return initialize({ format, originals, rows, history: [] });
 }
 function validate(p) {
   check(
@@ -83,6 +91,15 @@ function validate(p) {
       );
     originals.set(id, o);
   }
+  for (const stack of [p.undo, p.redo])
+    check(
+      Array.isArray(stack) &&
+        stack.every(
+          (i) => Number.isInteger(i) && i >= 0 && i < p.history.length,
+        ),
+      "Invalid history stack",
+    );
+  const objectIds = new Set();
   const ids = new Set();
   for (const r of p.rows) {
     const o = originals.get(r.origin);
@@ -97,14 +114,26 @@ function validate(p) {
       "Invalid review row",
     );
     ids.add(r.id);
+    for (const side of sides)
+      for (const s of r[side]) verifySegment(s, objectIds);
+    check(
+      levels.every((k) => statuses.includes(r.decisions[k])),
+      "Invalid decisions",
+    );
+    const derived = { ...r };
+    summary(derived);
+    check(
+      derived.status === r.status &&
+        derived.wordsApproved === r.wordsApproved &&
+        (!r.wordsApproved || Array.isArray(r.links)),
+      "Inconsistent approval",
+    );
+    check(
+      !Object.values(r.decisions).includes("Approved") || complete(r),
+      "Approval requires both texts",
+    );
+    check(same(r.linkIds, linkIds(r)), "Word links no longer match tokens");
     if (r.links !== undefined) validateLinks(r, r.links);
-    if (r.wordsApproved !== undefined)
-      check(
-        typeof r.wordsApproved === "boolean" &&
-          (!r.wordsApproved ||
-            (r.status === "Approved" && Array.isArray(r.links))),
-        "Invalid word decision",
-      );
     for (const k of sides)
       check(
         Array.isArray(r[k]) &&
@@ -132,6 +161,7 @@ export function parse(text, tsv = false) {
     try {
       obj = JSON.parse(lines);
     } catch {}
+    if (obj?.format === "bhaashik.review/1") return initialize(obj);
     if (obj?.format === format) return validate(obj);
   }
   return project(
@@ -142,8 +172,15 @@ export function parse(text, tsv = false) {
       .map((l, i) => {
         if (tsv) {
           const a = l.split("\t");
-          check(a.length === 2, "Expected two TSV columns at row " + (i + 1));
-          return { source: a[0], target: a[1] };
+          check(
+            [2, 3].includes(a.length),
+            "Expected two or three TSV columns at row " + (i + 1),
+          );
+          return {
+            source: a[0],
+            target: a[1],
+            ...(a.length === 3 ? { links: parsePharaoh(a[2]) } : {}),
+          };
         }
         const o = JSON.parse(l);
         check(
@@ -155,13 +192,109 @@ export function parse(text, tsv = false) {
   );
 }
 
-// A transaction replaces only the affected window. Keep before/after snapshots for audit.
-export function change(p, i, action, actor, values = {}) {
+const levels = ["translation", "sentence", "tokenization", "word"];
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function summary(r) {
+  const { translation, sentence, word } = r.decisions;
+  r.status =
+    ["Rejected", "Flagged", "Pending"].find((s) =>
+      [translation, sentence].includes(s),
+    ) ?? "Approved";
+  r.wordsApproved = word === "Approved";
+}
+function initialize(p) {
+  for (const r of p.rows) {
+    if (r.wordsApproved)
+      check(
+        r.status === "Approved" && Array.isArray(r.links),
+        "Inconsistent legacy word approval",
+      );
+    for (const side of sides)
+      r[side] = r[side].map((s) => segment(s.origin, s.text));
+    r.decisions = {
+      translation: r.status,
+      sentence: r.status,
+      tokenization: "Pending",
+      word: r.wordsApproved ? "Approved" : "Pending",
+    };
+    summary(r);
+    syncLinks(r);
+  }
+  p.format = format;
+  p.undo = [];
+  p.redo = [];
+  return validate(p);
+}
+function linkIds(r) {
+  const [src, tgt] = sides.map((k) => units(r, k));
+  return (r.links ?? []).map(([s, t]) => [src[s]?.id, tgt[t]?.id]);
+}
+function syncLinks(r) {
+  r.linkIds = linkIds(r);
+}
+function remap(r, pairs) {
+  const [source, target] = sides.map(
+    (k) => new Map(units(r, k).map((t, i) => [t.id, i])),
+  );
+  const links = pairs
+    .filter(([s, t]) => source.has(s) && target.has(t))
+    .map(([s, t]) => [source.get(s), target.get(t)]);
+  if (links.length) r.links = links;
+  else delete r.links;
+  r.decisions = Object.fromEntries(levels.map((k) => [k, "Pending"]));
+}
+export function allowed(mode, action) {
+  if (["Note", "Decide", ...statuses, "Approve words"].includes(action))
+    return true;
+  if (action === "Link" || action === "Import links") return mode === "links";
+  if (action === "Edit") return mode === "text";
+  return mode === "structure";
+}
+function commit(p, i, before, after, action, actor, stacks) {
+  const rows = p.rows.slice();
+  rows.splice(i, before.length, ...after);
+  const entry = {
+    time: new Date().toISOString(),
+    actor: actor.trim() || "Anonymous",
+    action,
+    i,
+    before,
+    after: structuredClone(after),
+  };
+  const next = { ...p, rows, history: [...p.history, entry], ...stacks };
+  validate(next);
+  Object.assign(p, next);
+}
+export function restore(p, direction, actor, mode = "verify") {
+  check(["undo", "redo"].includes(direction), "Invalid history operation");
+  const index = p[direction].at(-1),
+    h = p.history[index];
+  check(
+    h && allowed(mode, h.action),
+    "Select the original editing mode to " + direction,
+  );
+  const undo = direction === "undo",
+    from = undo ? h.after : h.before,
+    to = undo ? h.before : h.after;
+  check(same(p.rows.slice(h.i, h.i + from.length), from), "History mismatch");
+  const other = undo ? "redo" : "undo";
+  commit(p, h.i, from, structuredClone(to), direction + " " + h.action, actor, {
+    [direction]: p[direction].slice(0, -1),
+    [other]: [...p[other], index],
+  });
+  return Math.min(h.i, p.rows.length - 1);
+}
+// The UI always passes its session mode. Direct legacy callers use the
+// original change signature with an explicit operation.
+export function change(p, i, action, actor, values = {}, mode) {
+  if (mode !== undefined)
+    check(allowed(mode, action), "Enable the appropriate editing mode first");
+  check(Number.isInteger(i) && p.rows[i], "Invalid row");
   const paired = ["Merge", "Swap", "Move source", "Move target"].includes(
     action,
   );
-  const before = p.rows.slice(i, i + (paired ? 2 : 1));
-  const after = structuredClone(before);
+  const before = p.rows.slice(i, i + (paired ? 2 : 1)),
+    after = structuredClone(before);
   const [a, b] = after;
   if (paired) {
     check(b, "No following pair");
@@ -176,78 +309,132 @@ export function change(p, i, action, actor, values = {}) {
     const link = values.link;
     validateLinks(a, [link]);
     a.links ??= [];
-    const index = a.links.findIndex(([s, t]) => s === link[0] && t === link[1]);
-    if (index < 0) a.links.push(link);
+    const index = a.links.findIndex((pair) => same(link, pair));
+    if (index < 0) a.links.push([...link]);
     else a.links.splice(index, 1);
-  } else if (action === "Approve words") {
-    check(complete(a), "Supply both texts before approval");
-    a.links ??= [];
-    a.wordsApproved = true;
-  } else if (action === "Edit") {
-    for (const k of sides)
-      a[k] = values[k]
-        .map((text, j) => ({ origin: a[k][j]?.origin ?? a.origin, text }))
-        .filter((s, _, all) => all.length > 1 || s.text !== "");
-    a.note = values.note;
-    if (JSON.stringify(a) === JSON.stringify(before[0])) return;
+    a.decisions.word = "Pending";
+  } else if (action === "Note") a.note = values.note;
+  else if (action === "Edit") {
+    for (const k of sides) {
+      check(
+        Array.isArray(values[k]) &&
+          values[k].length <= Math.max(a[k].length, 1) &&
+          values[k].length >= a[k].length,
+        "Use structural editing to change segment count",
+      );
+      a[k] = values[k].flatMap((text, j) => {
+        check(string(text), "Invalid text");
+        const s = a[k][j];
+        if (!s) return text.trim() ? [segment(a.origin, text)] : [];
+        check(
+          text.trim() || text === s.text,
+          "Use Remove segment to delete text",
+        );
+        return [replaceText(s, text)];
+      });
+    }
+    if (values.note !== undefined) a.note = values.note;
   } else if (action === "Merge") {
     for (const k of sides) a[k].push(...b[k]);
     a.note = [a.note, b.note].filter(Boolean).join("\n");
     after.pop();
-  } else if (action === "Swap") {
-    [a.target, b.target] = [b.target, a.target];
-  } else if (action.startsWith("Move ")) {
+  } else if (action === "Swap") [a.target, b.target] = [b.target, a.target];
+  else if (["Move source", "Move target"].includes(action)) {
     const k = action.split(" ")[1];
-    check(a[k]?.length, "No segment to move");
+    check(a[k].length, "No segment to move");
     b[k].unshift(a[k].pop());
-  } else if (action === "Split") {
-    const { side, index, offset } = values;
-    check(sides.includes(side), "Place the cursor between two sentences");
-    const items = a[side],
-      s = items[index];
-    check(
-      s && s.text.slice(0, offset).trim() && s.text.slice(offset).trim(),
-      "Place the cursor between two sentences",
-    );
-    items.splice(index + 1, 0, { ...s, text: s.text.slice(offset) });
-    s.text = s.text.slice(0, offset);
   } else if (action === "Insert") {
-    let id;
-    do {
-      id = a.id + "-" + crypto.randomUUID();
-    } while (p.rows.some((r) => r.id === id));
-    after.push({ id, origin: a.origin, source: [], target: [], note: "" });
-  } else {
-    check(statuses.includes(action), "Unknown action");
+    after.push({
+      id: crypto.randomUUID(),
+      origin: a.origin,
+      source: [],
+      target: [],
+      note: "",
+    });
+  } else if (action === "Remove row") {
+    check(p.rows.length > 1, "Keep at least one row");
+    after.pop();
+  } else if (action === "Split" || / segments?$/.test(action))
+    editSegment(a, action, values);
+  else if (/ tokens?$/.test(action)) editToken(a, action, values);
+  else {
+    const targets =
+      action === "Decide"
+        ? [values.level]
+        : action === "Approve words"
+          ? ["word"]
+          : ["translation", "sentence"];
+    const status =
+      action === "Decide"
+        ? values.status
+        : action === "Approve words"
+          ? "Approved"
+          : action;
     check(
-      action !== "Approved" || complete(a),
+      statuses.includes(status) && targets.every((k) => levels.includes(k)),
+      "Invalid decision",
+    );
+    check(
+      status !== "Approved" || complete(a),
       "Supply both texts before approval",
     );
+    for (const level of targets) a.decisions[level] = status;
+    if (a.decisions.word === "Approved") a.links ??= [];
   }
-  for (const r of after) {
-    const prior = before.find((x) => x.id === r.id);
-    if (
-      prior &&
-      sides.some((k) => JSON.stringify(prior[k]) !== JSON.stringify(r[k]))
-    )
-      delete r.links;
-    if (action !== "Approve words") delete r.wordsApproved;
-    r.status =
-      action === "Approve words"
-        ? "Approved"
-        : statuses.includes(action)
-          ? action
-          : "Pending";
+  if (same(before, after)) return;
+  for (const [n, r] of after.entries()) {
+    const prior = before[n];
+    if (!prior || sides.some((k) => !same(r[k], prior[k]))) {
+      remap(
+        r,
+        before.flatMap((row) => row.linkIds),
+      );
+      if (
+        prior &&
+        ["Split token", "Join tokens"].includes(action) &&
+        sides.every((k) =>
+          same(
+            r[k].map((s) => s.text),
+            prior[k].map((s) => s.text),
+          ),
+        )
+      ) {
+        r.decisions.translation = prior.decisions.translation;
+        r.decisions.sentence = prior.decisions.sentence;
+      }
+    }
+    summary(r);
+    syncLinks(r);
     r.reviewer = actor.trim() || "Anonymous";
   }
-  p.history.push({
-    time: new Date().toISOString(),
-    actor: a.reviewer,
-    action,
-    before,
-    after: structuredClone(after),
+  commit(p, i, before, after, action, actor, {
+    undo: [...p.undo, p.history.length],
+    redo: [],
   });
-  p.rows.splice(i, before.length, ...after);
+}
+export function parsePharaoh(text) {
+  if (!text.trim()) return [];
+  return text
+    .trim()
+    .split(/\s+/)
+    .map((x) => {
+      check(/^\d+-\d+$/.test(x), "Expected Pharaoh links such as 0-1 1-2");
+      return x.split("-").map(Number);
+    });
+}
+export function approvedPharaoh(p, withText = false) {
+  validate(p);
+  return p.rows
+    .filter((r) => r.wordsApproved)
+    .map((r) => {
+      const links = r.links.map((l) => l.join("-")).join(" ");
+      return (
+        (withText
+          ? [...sides.map((k) => tokens(r, k).join(" ")), links].join("\t")
+          : links) + "\n"
+      );
+    })
+    .join("");
 }
 export function approved(p) {
   validate(p);
@@ -266,9 +453,10 @@ export function approved(p) {
     .join("\n");
 }
 
-// Position, never spelling, identifies a token within one row revision.
 export function tokens(row, side) {
-  return row[side].flatMap((s) => s.text.match(/\S+/gu) ?? []);
+  return row[side].flatMap((s) =>
+    s.units ? s.units.map((t) => t.text) : (s.text.match(/\S+/gu) ?? []),
+  );
 }
 function validateLinks(row, links) {
   const [n, m] = sides.map((k) => tokens(row, k).length);
@@ -346,7 +534,7 @@ function readA3(text) {
 export function approvedA3(p) {
   validate(p);
   return p.rows
-    .filter((r) => r.status === "Approved" && r.wordsApproved)
+    .filter((r) => r.wordsApproved)
     .map((r, i) => {
       const [src, tgt] = sides.map((k) => tokens(r, k));
       const groups = src.map(() => []),
@@ -380,4 +568,26 @@ export function approvedA3(p) {
       );
     })
     .join("");
+}
+
+export function importLinks(p, text, actor, mode) {
+  check(mode === "links", "Enable link correction first");
+  const lines = text.replace(/\r?\n$/, "").split(/\r?\n/);
+  check(
+    lines.length === p.rows.length,
+    "Pharaoh must contain one line per row, including empty links",
+  );
+  const after = structuredClone(p.rows);
+  after.forEach((r, i) => {
+    r.links = parsePharaoh(lines[i]);
+    validateLinks(r, r.links);
+    syncLinks(r);
+    r.decisions.word = "Pending";
+    r.reviewer = actor.trim() || "Anonymous";
+    summary(r);
+  });
+  commit(p, 0, p.rows, after, "Import links", actor, {
+    undo: [...p.undo, p.history.length],
+    redo: [],
+  });
 }
