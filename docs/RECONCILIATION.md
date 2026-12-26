@@ -18,9 +18,9 @@ example when Git LFS data is unavailable. There is no durable edit workflow.
 
 The [optional reviewer](REVIEW.md) runs standalone or under the Django bridge.
 It keeps original records and proposals separate from edits. Training exports
-omit word links. Before adding word review, require stable token IDs and
-round-trip tests for repeated words, NULL links and invalidated links after
-corrections. Kit can launch the same editor through its align project.
+omit word links. Word review uses token positions within a row revision and
+exports separately to explicit-NULL A3. Text and segmentation edits invalidate
+affected links. Kit can launch the same editor through its align project.
 Revisit a separate application if shared queues, permissions and adjudication
 across tools become operational requirements.
 

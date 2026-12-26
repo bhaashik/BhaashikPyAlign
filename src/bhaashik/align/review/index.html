@@ -11,9 +11,14 @@
     <header>
       <strong><span>⇄</span> Bhaashik <small>/ PyAlign</small></strong>
       <button id="load">Open file</button
-      ><input hidden type="file" id="file" accept=".json,.jsonl,.tsv" />
+      ><input
+        hidden
+        type="file"
+        id="file"
+        accept=".json,.jsonl,.tsv,.a3,.final"
+      />
       <button id="save">Save project</button
-      ><button class="primary" id="export">Export approved ↓</button>
+      ><button class="primary" id="export">Export approved MT ↓</button>
     </header>
     <main>
       <section class="line">
@@ -43,6 +48,7 @@
             <div>
               <button id="translation">Translation</button
               ><button id="alignment">Sentence alignment</button>
+              <button id="wordTab">Word alignment</button>
             </div>
             <div>
               <button id="prev" aria-label="Previous">←</button>
@@ -53,6 +59,18 @@
             <b id="pair"></b><small id="status"></small>
           </section>
           <div id="texts"></div>
+          <section id="words" hidden>
+            <p>
+              Select a source word, then toggle one or more translations. A
+              dashed outline means unlinked (NULL).
+            </p>
+            <b>Source</b>
+            <div id="sources"></div>
+            <b>Translation</b>
+            <div id="targets"></div>
+            <p id="summary" aria-live="polite"></p>
+            <button id="a3">Export approved A3</button>
+          </section>
           <section id="tools" hidden>
             <p>
               Split at the cursor. Move sends the last segment to the start of
@@ -90,8 +108,8 @@
       <footer>
         <span id="saved" role="status"></span>
         <p>
-          Open MT JSONL, two-column TSV or a saved project. Files stay in this
-          browser. Save a project before switching devices.
+          Open A3, MT JSONL, two-column TSV or a saved project. Files stay in
+          this browser. Save a project before switching devices.
         </p>
       </footer>
     </main>

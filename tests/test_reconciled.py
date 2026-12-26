@@ -89,3 +89,34 @@ def test_legacy_symmetry_preserves_final_token_and_reverses_once():
     result = _create_symmetrized_pair(fwd, rev)
     assert result.get_target_unit(3) == "z"
     assert result.get_aligned_indices_for_sentence_pair() == fwd.get_aligned_indices_for_sentence_pair()
+
+
+def test_editor_a3_exchange():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("node"):
+        pytest.skip("Node required for browser model check")
+    null = pytest.importorskip("bilingual_embeddings.alignment.null_align")
+    source, target = ["go", "go"], ["घर", "मैं", "घर"]
+    links = [(0, 2), (1, 0)]
+    for pair in (from_pharaoh(source, target, links),
+                 null.pharaoh_to_a3_sentence(source, target, links, sent_idx=2)):
+        result = subprocess.run(
+            ["node", "--input-type=module", "-e", """
+            import {parse,change,approvedA3} from "./src/bhaashik/align/review/model.mjs"
+            import {readFileSync} from "node:fs"
+            const p=parse(readFileSync(0,"utf8"))
+            change(p,0,"Link","reviewer",{link:[1,2]})
+            change(p,0,"Approve words","reviewer")
+            process.stdout.write(approvedA3(parse(JSON.stringify(p))))
+            """], cwd=Path(__file__).resolve().parents[1], input=str(pair),
+            text=True, capture_output=True, check=True,
+        )
+        reloaded = WordAlignedSentenceStringPair(*result.stdout.splitlines())
+        expected = links + [(1, 2)]
+        assert to_pharaoh(reloaded) == expected
+        actual, n, m = null._a3_pair_to_pharaoh_pairs(reloaded)
+        assert (sorted(actual), n, m) == (expected, 2, 3)
+        assert set(reloaded.get_aligned_sources(1)) == {2}

@@ -27,6 +27,26 @@ export function project(originals, predictions = false) {
       check(string(text), "Expected text at row " + (i + 1));
       r[k] = text ? [{ origin: id, text }] : [];
     }
+    if (!predictions && o.links !== undefined) {
+      check(Array.isArray(o.links), "Expected word links");
+      // Legacy JSON can explicitly mark unaligned words using null.
+      r.links = o.links.filter((link) => {
+        if (!Array.isArray(link) || link.length !== 2 || !link.includes(null))
+          return true;
+        check(
+          link.some(Number.isInteger) &&
+            link.every(
+              (x, i) =>
+                x === null ||
+                (Number.isInteger(x) &&
+                  x >= 0 &&
+                  x < tokens(r, sides[i]).length),
+            ),
+          "Invalid NULL link",
+        );
+        return false;
+      });
+    }
     return r;
   });
   return validate({ format, originals, rows, history: [] });
@@ -77,6 +97,14 @@ function validate(p) {
       "Invalid review row",
     );
     ids.add(r.id);
+    if (r.links !== undefined) validateLinks(r, r.links);
+    if (r.wordsApproved !== undefined)
+      check(
+        typeof r.wordsApproved === "boolean" &&
+          (!r.wordsApproved ||
+            (r.status === "Approved" && Array.isArray(r.links))),
+        "Invalid word decision",
+      );
     for (const k of sides)
       check(
         Array.isArray(r[k]) &&
@@ -96,6 +124,8 @@ function validate(p) {
   return p;
 }
 export function parse(text, tsv = false) {
+  if (!tsv && text.trimStart().startsWith("# Sentence pair"))
+    return readA3(text);
   const lines = text.trimStart().startsWith("{") && !tsv ? text : null;
   if (lines) {
     let obj;
@@ -142,7 +172,18 @@ export function change(p, i, action, actor, values = {}) {
       "Document, languages or provenance differ",
     );
   }
-  if (action === "Edit") {
+  if (action === "Link") {
+    const link = values.link;
+    validateLinks(a, [link]);
+    a.links ??= [];
+    const index = a.links.findIndex(([s, t]) => s === link[0] && t === link[1]);
+    if (index < 0) a.links.push(link);
+    else a.links.splice(index, 1);
+  } else if (action === "Approve words") {
+    check(complete(a), "Supply both texts before approval");
+    a.links ??= [];
+    a.wordsApproved = true;
+  } else if (action === "Edit") {
     for (const k of sides)
       a[k] = values[k]
         .map((text, j) => ({ origin: a[k][j]?.origin ?? a.origin, text }))
@@ -184,7 +225,19 @@ export function change(p, i, action, actor, values = {}) {
     );
   }
   for (const r of after) {
-    r.status = statuses.includes(action) ? action : "Pending";
+    const prior = before.find((x) => x.id === r.id);
+    if (
+      prior &&
+      sides.some((k) => JSON.stringify(prior[k]) !== JSON.stringify(r[k]))
+    )
+      delete r.links;
+    if (action !== "Approve words") delete r.wordsApproved;
+    r.status =
+      action === "Approve words"
+        ? "Approved"
+        : statuses.includes(action)
+          ? action
+          : "Pending";
     r.reviewer = actor.trim() || "Anonymous";
   }
   p.history.push({
@@ -211,4 +264,120 @@ export function approved(p) {
       return JSON.stringify(out);
     })
     .join("\n");
+}
+
+// Position, never spelling, identifies a token within one row revision.
+export function tokens(row, side) {
+  return row[side].flatMap((s) => s.text.match(/\S+/gu) ?? []);
+}
+function validateLinks(row, links) {
+  const [n, m] = sides.map((k) => tokens(row, k).length);
+  check(Array.isArray(links), "Expected a list of word links");
+  const seen = new Set();
+  for (const link of links) {
+    check(
+      Array.isArray(link) &&
+        link.length === 2 &&
+        link.every(Number.isInteger) &&
+        link[0] >= 0 &&
+        link[0] < n &&
+        link[1] >= 0 &&
+        link[1] < m &&
+        !seen.has(String(link)),
+      "Invalid or duplicate word link in " + row.id,
+    );
+    seen.add(String(link));
+  }
+}
+function readA3(text) {
+  const lines = text
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.trim());
+  check(lines.length % 3 === 0, "Incomplete A3 record");
+  const records = [];
+  for (let i = 0; i < lines.length; i += 3) {
+    const [header, target, groups] = lines.slice(i, i + 3);
+    const meta = header
+      .trim()
+      .match(
+        /^# Sentence pair \((\d+)\) source length (\d+) target length (\d+) alignment score\s*:\s*\S+$/,
+      );
+    const pattern = /(\S+)\s+\(\{([\s\d]*)\}\)/g;
+    const entries = [...groups.matchAll(pattern)];
+    const message = "Invalid explicit-NULL A3 record " + (i / 3 + 1);
+    check(
+      meta &&
+        entries[0]?.[1] === "NULL" &&
+        !groups.replace(pattern, "").trim() &&
+        entries.length === Number(meta[2]) + 1 &&
+        target.trim().split(/\s+/).length === Number(meta[3]),
+      message,
+    );
+    const links = [],
+      missing = new Set(),
+      linked = new Set();
+    entries.forEach((entry, s) => {
+      for (const index of entry[2].match(/\d+/g) ?? []) {
+        const j = Number(index) - 1;
+        check(j >= 0 && j < Number(meta[3]), message);
+        if (s === 0) missing.add(j);
+        else {
+          links.push([s - 1, j]);
+          linked.add(j);
+        }
+      }
+    });
+    for (let j = 0; j < Number(meta[3]); j++)
+      check(missing.has(j) !== linked.has(j), message + " (NULL coverage)");
+    records.push({
+      id: meta[1],
+      source: entries
+        .slice(1)
+        .map((e) => e[1])
+        .join(" "),
+      target,
+      links,
+      header,
+    });
+  }
+  return project(records);
+}
+export function approvedA3(p) {
+  validate(p);
+  return p.rows
+    .filter((r) => r.status === "Approved" && r.wordsApproved)
+    .map((r, i) => {
+      const [src, tgt] = sides.map((k) => tokens(r, k));
+      const groups = src.map(() => []),
+        missing = new Set(tgt.map((_, j) => j + 1));
+      for (const [s, t] of r.links) {
+        groups[s].push(t + 1);
+        missing.delete(t + 1);
+      }
+      const positions = [[...missing], ...groups];
+      const line = ["NULL", ...src]
+        .map(
+          (word, j) =>
+            word +
+            " ({ " +
+            positions[j].sort((a, b) => a - b).join(" ") +
+            " })",
+        )
+        .join(" ");
+      return (
+        "# Sentence pair (" +
+        (i + 1) +
+        ") source length " +
+        src.length +
+        " target length " +
+        tgt.length +
+        " alignment score : 1.000000\n" +
+        tgt.join(" ") +
+        "\n" +
+        line +
+        "\n"
+      );
+    })
+    .join("");
 }

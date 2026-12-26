@@ -44,3 +44,27 @@ and keeps edits in memory. Reviewer names are self-reported.
 
 Run `node --test tests/review.test.mjs` with Node 24 to exercise the
 framework-independent model. Node is unnecessary for using the editor.
+
+## Word alignment
+
+Open an explicit-NULL A3 file from PyAlign or EmbedAlign, or choose **Word
+alignment** in a translation project. The first demo pair has sample links.
+JSONL may include `"links":[[0,2],[1,0]]` in zero-based source, target order.
+Reference links are ignored when choosing model predictions. Use whitespace-
+tokenized input matching the aligner's token boundaries. Punctuation stays
+with its word unless separated by whitespace.
+
+Select a numbered source word. Checked target words are its translations.
+Click or press Space on target words to add or remove links. Select another
+source to link the same translation again. Dashed words have no links.
+Repeated words have distinct positions. Editing text or changing sentence
+groups clears affected links, even if token counts stay the same. Prior
+links remain in project history. Save the project to keep IDs and decisions.
+
+**Approve words & next** approves the pair for both MT and word export.
+Approving in Translation alone only approves MT. Word edits reopen the pair.
+**Export approved A3** includes only word-approved rows, in project order,
+renumbered from 1 with a fixed score of 1.0. It writes target tokens on line
+two and NULL followed by source groups on line three. Target positions are
+one-based. All unlinked targets appear under NULL. A3 carries no reviewer
+metadata. Reopening A3 starts a fresh review.

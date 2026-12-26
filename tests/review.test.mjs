@@ -68,3 +68,44 @@ test("reject unsafe joins and invalid input", () => {
   assert.throws(() => project([{ source_lang: "boo" }]));
   assert.throws(() => parse("only one column", true));
 });
+
+import { approvedA3 } from "../src/bhaashik/align/review/model.mjs";
+test("word approval is explicit and expires after edits", () => {
+  const p = project([
+    {
+      source: "go go",
+      target: "x y z",
+      links: [
+        [0, 1],
+        [1, 1],
+        [null, 0],
+      ],
+    },
+    { source: "no", target: "нет" },
+  ]);
+  const act = (action, values) => change(p, 0, action, "R", values);
+  act("Approved");
+  assert.equal(approvedA3(p), "");
+  act("Link", { link: [0, 1] });
+  act("Approve words");
+  change(p, 1, "Rejected", "R");
+  const saved = parse(JSON.stringify(p));
+  assert.equal(
+    approvedA3(saved),
+    "# Sentence pair (1) source length 2 target length 3 alignment score : 1.000000\nx y z\nNULL ({ 1 3 }) go ({  }) go ({ 2 })\n",
+  );
+  assert.deepEqual(parse(approvedA3(saved)).rows[0].links, [[1, 1]]);
+  act("Edit", { source: ["go go"], target: ["a b c"], note: "" });
+  assert.equal(approvedA3(p), "");
+  assert.equal(p.rows[0].links, undefined);
+  assert.deepEqual(p.history.at(-1).before[0].links, [[1, 1]]);
+});
+test("reject invalid coordinates and inconsistent NULL coverage", () => {
+  const p = parse("x\ty", true);
+  assert.throws(() => change(p, 0, "Link", "R", { link: [1, 0] }));
+  change(p, 0, "Approve words", "R");
+  assert.throws(() =>
+    parse(approvedA3(p).replace("NULL ({ 1 })", "NULL ({ })")),
+  );
+  assert.deepEqual(parse(approvedA3(p)).rows[0].links, []);
+});

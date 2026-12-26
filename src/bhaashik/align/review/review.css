@@ -194,3 +194,48 @@ body {
     margin-top: 18px;
   }
 }
+#texts[hidden] {
+  display: none;
+}
+#words {
+  margin-bottom: 20px;
+}
+#sources,
+#targets {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 8px 0 18px;
+}
+#words button {
+  overflow-wrap: anywhere;
+}
+#words .token {
+  font-size: 17px;
+  font-weight: 500;
+}
+.token span {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-right: 6px;
+}
+.token.free {
+  border: 1px dashed #8493a4;
+}
+#sources [aria-pressed="true"] {
+  background: #183c62;
+  color: white;
+}
+#targets [aria-pressed="true"] {
+  background: #d5f7eb;
+  color: #075f51;
+  border-color: #08796e;
+}
+.token:focus-visible {
+  outline: 3px solid #db8e13;
+  outline-offset: 2px;
+}
+#summary {
+  color: #38566f;
+  font-size: 14px;
+}

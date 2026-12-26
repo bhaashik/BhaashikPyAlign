@@ -1,4 +1,13 @@
-import { parse, project, sides, statuses, change, approved } from "./model.mjs";
+import {
+  tokens,
+  approvedA3,
+  parse,
+  project,
+  sides,
+  statuses,
+  change,
+  approved,
+} from "./model.mjs";
 const $ = (s) => document.querySelector(s);
 const key = "bhaashik.review.v1";
 let p = project(
@@ -10,6 +19,14 @@ let p = project(
     id: "demo-" + (i + 1),
     source,
     target,
+    links:
+      i === 0
+        ? [
+            [0, 0],
+            [1, 1],
+            [2, 2],
+          ]
+        : [],
     source_lang: "bho_Deva",
     target_lang: "hin_Deva",
     provenance: "Illustrative demo",
@@ -17,6 +34,8 @@ let p = project(
 );
 let name = "Example · Bhojpuri to Hindi",
   i = 0,
+  words = false,
+  selected = 0,
   alignment = false,
   focused,
   dirty = false,
@@ -71,8 +90,14 @@ function queue() {
   populate(nav);
 }
 function tally() {
-  const count = p.rows.filter((r) => r.status === "Approved").length;
-  $("#count").textContent = count + " of " + p.rows.length + " approved";
+  const count = p.rows.filter((r) =>
+    words ? r.wordsApproved : r.status === "Approved",
+  ).length;
+  $("#count").textContent =
+    count +
+    " of " +
+    p.rows.length +
+    (words ? " word sets approved" : " approved");
   $("progress").max = p.rows.length;
   $("progress").value = count;
 }
@@ -81,7 +106,8 @@ function populate(nav) {
     if (!matches(r)) return;
     const btn = document.createElement("button");
     const label = document.createElement("small");
-    label.textContent = j + 1 + "  ·  " + r.status;
+    label.textContent =
+      j + 1 + "  ·  " + (r.wordsApproved ? "Words approved" : r.status);
     btn.append(
       label,
       document.createElement("br"),
@@ -115,14 +141,22 @@ function details() {
   );
 }
 function render() {
+  selected = 0;
   focused = null;
   const r = p.rows[i],
     b = p.rows[i + 1];
   $("#filename").textContent = name;
   $("#pair").textContent =
     r.id + "  ·  " + r.source.length + " ↔ " + r.target.length;
-  $("#translation").classList.toggle("active", !alignment);
+  $("#translation").classList.toggle("active", !alignment && !words);
   $("#alignment").classList.toggle("active", alignment);
+  $("#wordTab").classList.toggle("active", words);
+  $("#words").hidden = !words;
+  $("#texts").hidden = words;
+  $('[data-action="Approved"]').textContent = words
+    ? "Approve words & next →"
+    : "Approve & next →";
+  if (words) drawWords();
   $("#tools").hidden = !alignment;
   $("#following").textContent = b
     ? "Next · " +
@@ -172,7 +206,12 @@ function edit() {
   const values = { note: $("#note").value };
   for (const k of sides)
     values[k] = Array.from(document.querySelectorAll("." + k), (t) => t.value);
+  const hadLinks = p.rows[i].links?.length;
   apply("Edit", values);
+  if (hadLinks && !p.rows[i].links)
+    $("#saved").textContent +=
+      " · Text changed. Word links cleared for this pair.";
+  if (words) drawWords();
   tally();
   const active = $("nav .active");
   if (active) {
@@ -194,7 +233,12 @@ $("#actor").onchange = persist;
 function step(direction, pending = false) {
   for (let n = 1; n <= p.rows.length; n++) {
     const j = (i + direction * n + p.rows.length) % p.rows.length;
-    if (matches(p.rows[j]) && (!pending || p.rows[j].status === "Pending")) {
+    if (
+      matches(p.rows[j]) &&
+      (!pending ||
+        p.rows[j].status === "Pending" ||
+        (words && p.rows[j].status === "Approved" && !p.rows[j].wordsApproved))
+    ) {
       i = j;
       break;
     }
@@ -204,10 +248,12 @@ function step(direction, pending = false) {
 $("#prev").onclick = () => step(-1);
 $("#next").onclick = () => step(1);
 $("#alignment").onclick = () => {
+  words = false;
   alignment = true;
   render();
 };
 $("#translation").onclick = () => {
+  words = false;
   alignment = false;
   render();
 };
@@ -215,7 +261,14 @@ for (const btn of document.querySelectorAll("[data-action]")) {
   btn.onclick = () => {
     try {
       const action = btn.dataset.action;
-      apply(action, {
+      if (
+        words &&
+        action === "Approved" &&
+        !p.rows[i].links?.length &&
+        !confirm("Approve this pair with every word unlinked?")
+      )
+        return;
+      apply(words && action === "Approved" ? "Approve words" : action, {
         side: focused?.side,
         index: focused?.index,
         offset: focused?.offset ?? focused?.t.selectionStart,
@@ -252,6 +305,10 @@ $("#file").onchange = async (e) => {
     )
       return;
     p = next;
+    if (next.originals[0]?.header?.startsWith?.("# Sentence pair")) {
+      words = true;
+      alignment = false;
+    }
     name = file.name;
     i = 0;
     $("#search").value = "";
@@ -278,3 +335,63 @@ $("#export").onclick = () => {
   else alert("Approve a pair first");
 };
 render();
+
+$("#wordTab").onclick = () => {
+  alignment = false;
+  words = true;
+  render();
+};
+$("#a3").onclick = () => {
+  const text = approvedA3(p);
+  if (text) download("approved.A3.final", text);
+  else alert("Use Approve words on at least one pair first.");
+};
+function drawWords() {
+  const r = p.rows[i],
+    links = r.links ?? [];
+  const [src, tgt] = sides.map((k) => tokens(r, k));
+  const chosen = links.filter(([s]) => s === selected).map(([, t]) => t);
+  function row(container, list, side) {
+    const box = $(container);
+    box.replaceChildren();
+    list.forEach((word, index) => {
+      const b = document.createElement("button");
+      b.className = "token";
+      const linked = links.some((pair) => pair[side] === index);
+      const active = side ? chosen.includes(index) : index === selected;
+      b.classList.toggle("free", !linked);
+      b.setAttribute("aria-pressed", active);
+      b.disabled = side === 1 && !src.length;
+      const n = document.createElement("span");
+      n.textContent = index + 1;
+      b.append(n, word, side && active ? " ✓" : "");
+      b.onclick = () => {
+        if (side) apply("Link", { link: [selected, index] });
+        else selected = index;
+        drawWords();
+        if (side) {
+          details();
+          queue();
+        }
+        box.children[index].focus({ preventScroll: true });
+      };
+      box.append(b);
+    });
+  }
+  row("#sources", src, 0);
+  row("#targets", tgt, 1);
+  $("#summary").textContent =
+    !src.length || !tgt.length
+      ? "Add both texts in Translation first."
+      : (r.wordsApproved ? "Words approved · " : "") +
+        (selected + 1) +
+        " " +
+        src[selected] +
+        " → " +
+        (chosen.map((j) => j + 1 + " " + tgt[j]).join(", ") || "NULL") +
+        " · " +
+        links.length +
+        " links · " +
+        (tgt.length - new Set(links.map((l) => l[1])).size) +
+        " unlinked target words";
+}
