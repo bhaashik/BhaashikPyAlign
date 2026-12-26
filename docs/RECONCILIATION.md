@@ -16,15 +16,13 @@ example when Git LFS data is unavailable. There is no durable edit workflow.
 | BhaashikKit | Central project and dataset selection | Standalone reviewers would depend on the host, and its release cycle would govern alignment changes |
 | Optional PyAlign module (recommended) | Reuses the existing web mount, alignment types, validation and file adapters | PyAlign must maintain a small review API and optional web tests |
 
-Keep edits independent of Django. A future review module should read stable
-pair and segment IDs, store corrections separately from original text and
-proposed links, and record reviewer, version and decision. Editing tokens
-must invalidate or explicitly remap affected links. Require a saved, reopened
-and re-exported example with unequal lengths, repeated words, NULL links and
-a rejected pair before trusting bulk export. Keep the reviewer optional for CLI
-and model users. The Kit registry can launch the same module through its
-existing align project. Revisit a separate application if shared queues,
-permissions and adjudication across tools become operational requirements.
+The [optional reviewer](REVIEW.md) runs standalone or under the Django bridge.
+It keeps original records and proposals separate from edits. Training exports
+omit word links. Before adding word review, require stable token IDs and
+round-trip tests for repeated words, NULL links and invalidated links after
+corrections. Kit can launch the same editor through its align project.
+Revisit a separate application if shared queues, permissions and adjudication
+across tools become operational requirements.
 
 ## Compatibility boundaries
 

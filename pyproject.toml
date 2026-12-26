@@ -64,11 +64,13 @@ all = [
 ]
 
 [project.scripts]
+bhaashik-review = "bhaashik.align.review.__main__:main"
 bhaashik-align = "bhaashik.align.cli:main"
 bhaashik-pyalign = "bhaashik.align.cli:main"
 bhaashik-py-align = "bhaashik.align.cli:main"
 
 [tool.setuptools.package-data]
+"bhaashik.align.review" = ["*.html", "*.css", "*.mjs"]
 "bhaashik.align.web.django" = ["templates/**/*.html", "preview.a3"]
 
 [project.urls]

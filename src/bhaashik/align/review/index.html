@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bhaashik · Parallel review</title>
+    <link rel="stylesheet" href="review.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <strong><span>⇄</span> Bhaashik <small>/ PyAlign</small></strong>
+      <button id="load">Open file</button
+      ><input hidden type="file" id="file" accept=".json,.jsonl,.tsv" />
+      <button id="save">Save project</button
+      ><button class="primary" id="export">Export approved ↓</button>
+    </header>
+    <main>
+      <section class="line">
+        <div>
+          <small id="filename"></small>
+          <h1>Parallel review</h1>
+        </div>
+        <label>Reviewer <input id="actor" placeholder="Anonymous" /></label>
+      </section>
+      <section class="layout">
+        <aside>
+          <div class="pad">
+            <b id="count"></b><progress></progress
+            ><input
+              type="search"
+              id="search"
+              placeholder="Find text or ID"
+              aria-label="Find text or ID"
+            /><select id="filter" aria-label="Decision">
+              <option>All decisions</option>
+            </select>
+          </div>
+          <nav></nav>
+        </aside>
+        <article>
+          <section class="line">
+            <div>
+              <button id="translation">Translation</button
+              ><button id="alignment">Sentence alignment</button>
+            </div>
+            <div>
+              <button id="prev" aria-label="Previous">←</button>
+              <button id="next" aria-label="Next">→</button>
+            </div>
+          </section>
+          <section class="line">
+            <b id="pair"></b><small id="status"></small>
+          </section>
+          <div id="texts"></div>
+          <section id="tools" hidden>
+            <p>
+              Split at the cursor. Move sends the last segment to the start of
+              the next pair.
+            </p>
+            <button data-action="Split">Split at cursor</button>
+            <button data-action="Insert">Insert row below</button>
+            <p id="following"></p>
+            <button data-action="Move source">Move source ↓</button>
+            <button data-action="Move target">Move target ↓</button>
+            <button data-action="Swap">Swap targets</button>
+            <button data-action="Merge">Merge with next</button>
+          </section>
+          <label
+            >Review note<input
+              id="note"
+              placeholder="Explain a correction or flag…"
+          /></label>
+          <section class="line">
+            <div>
+              <button data-action="Rejected">Reject</button>
+              <button data-action="Flagged">Flag</button>
+              <button data-action="Pending">Reopen</button>
+            </div>
+            <button class="primary" data-action="Approved">
+              Approve &amp; next →
+            </button>
+          </section>
+          <details>
+            <summary>Original records and revision history</summary>
+            <pre></pre>
+          </details>
+        </article>
+      </section>
+      <footer>
+        <span id="saved" role="status"></span>
+        <p>
+          Open MT JSONL, two-column TSV or a saved project. Files stay in this
+          browser. Save a project before switching devices.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

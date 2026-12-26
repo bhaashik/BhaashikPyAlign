@@ -30,3 +30,14 @@ def sample_alignment(request):
 def corpus_preview(request):
     return JsonResponse(build_corpus_preview_payload())
 
+
+
+def review_asset(request, name="index.html"):
+    from django.http import Http404, HttpResponse
+    from bhaashik.align.review import asset
+
+    try:
+        data, mime = asset(name)
+    except KeyError:
+        raise Http404 from None
+    return HttpResponse(data, content_type=mime)
