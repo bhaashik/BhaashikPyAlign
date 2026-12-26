@@ -1,5 +1,8 @@
 # BhaashikPyAlign CLI
 
+> **Project scope** — Use the [PyAlign CLI](../../README.md#project-scope) for repeatable alignment processing and diagnostics.
+> For interactive translation, sentence and word corrections, launch [the reviewer](../REVIEW.md).
+
 `python -m bhaashik.align` is the canonical command-line entry point for
 tokenization, word alignment, alignment refinement, output coverage checks,
 and frequent collocation extraction.

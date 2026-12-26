@@ -1,5 +1,9 @@
 # Translation and sentence review
 
+> **Project scope** — [PyAlign](../README.md#project-scope) provides local human review of parallel text and word links.
+> Save project JSON to resume editing, export approved A3 for word alignment tools,
+> or send approved sentence pairs as JSONL to [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning).
+
 Install the base package with `python -m pip install .`, run
 `bhaashik-review` and open http://127.0.0.1:8765/. Use `--port` to change
 the port. From a source checkout on Linux or macOS you can also run

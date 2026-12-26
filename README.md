@@ -1,8 +1,19 @@
 # BhaashikPyAlign
 
-A Python API library for alignment of linguistic units based on parallel data, such as word alignment, using libraries such as awesome-align. Also meant to be used as the base for using such aligned data.
-Run `bhaashik-review` after installation for [local translation, sentence and word alignment review](docs/REVIEW.md). No model or Django installation is required.
+## Project scope
 
+**Use PyAlign to create, inspect and correct alignments in parallel text.**
+The Python API and [CLI](docs/current/CLI.md) support tokenization, automatic
+word alignment, refinement, format conversion and coverage checks. The
+[optional reviewer](docs/REVIEW.md) lets a person correct translations,
+sentence boundaries and word links. Run `bhaashik-review` after installation.
+Local review requires neither a trained model nor Django.
+
+| If you need to… | Start here |
+| --- | --- |
+| Correct translated sentence pairs or individual word links | Use PyAlign and save the review project to retain originals and decisions. |
+| Train bilingual embeddings or induce a dictionary | Use [BhaashikEmbedAlign](https://github.com/bhaashik/BhaashikEmbedAlign). Both projects can generate word links and exchange explicit-NULL A3 files. |
+| Fine-tune or evaluate a translation model | Export approved MT JSONL to [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning). Word alignment is optional for this workflow. |
 
 ## Overview
 
