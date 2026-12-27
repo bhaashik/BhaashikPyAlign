@@ -102,3 +102,19 @@ Matching uses the complete ordered sequence of language-tagged sentence pairs
 after NFC and whitespace normalization. Rows carry a `duplicate-document`
 warning. Originals remain available for review. Assign stable document IDs
 and keep copies together when splitting train and evaluation data.
+
+### Label direction without seeing detector scores
+
+Run the following in a terminal on a calibration subset of documents.
+
+```sh
+python -m bhaashik.align.direction_review proposals.jsonl labels.jsonl --limit 100 --seed 42
+```
+
+The sample contains up to 100 nonempty pairs per ordered language pair.
+Compare the displayed language tags with the texts. Choose e for expected,
+r for reversed, m for mixed, u for uncertain or q to finish early. Each
+answer is written immediately to a new file. The labels contain corpus text.
+Keep them private and pass them to EmbedAlign's calibration module.
+Reserve separate documents for evaluation. These labels do not approve
+training examples or change existing proposals.
