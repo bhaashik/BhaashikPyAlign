@@ -19,3 +19,23 @@ test("independent reviews and optional word comparison", () => {
   b.originals[0].source = "changed";
   assert.throws(() => compare(a, b));
 });
+
+import { conflicts } from "../src/bhaashik/align/review/adjudication.mjs";
+test("resume direction conflicts without duplicate decisions", () => {
+  const item = {
+    id: "a",
+    source: "s",
+    target: "t",
+    source_lang: "bho",
+    target_lang: "hin",
+    document_id: "d",
+    reviewers: ["A", "B"],
+    votes: ["mixed", "expected"],
+    label: "",
+    reason: "",
+  };
+  const line = JSON.stringify(item);
+  assert.deepEqual(conflicts(line), [item]);
+  assert.throws(() => conflicts(line + "\n" + line));
+  assert.throws(() => conflicts("{}"));
+});

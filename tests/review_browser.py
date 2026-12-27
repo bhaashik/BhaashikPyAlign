@@ -168,6 +168,35 @@ if __name__ == "__main__":
                 assert json.loads(profile.value.path().read_bytes())["pairs"]["bho-hin"]["threshold"]==4
                 legacy.click("#leave")
                 assert legacy.input_value(".source")=="legacy"
+                def upload(selector,record):
+                    legacy.set_input_files(selector,dict(name="review.json",mimeType="application/json",buffer=json.dumps(record).encode()))
+                with legacy.expect_download() as saved:
+                    legacy.click("#save")
+                base=json.loads(saved.value.path().read_bytes())
+                legacy.click("#adjudicate")
+                upload("#firstProject",base)
+                upload("#secondProject",base)
+                legacy.check("#includeWords")
+                legacy.click("#runCompare")
+                legacy.wait_for_selector("#issueTitle")
+                assert "legacy" in legacy.inner_text("#leftReview")
+                assert legacy.locator("#judge").evaluate("(d)=>d.scrollWidth<=d.clientWidth")
+                legacy.select_option("#reasonFilter","unresolved")
+                with legacy.expect_download() as issues:
+                    legacy.click("#saveIssues")
+                assert json.loads(issues.value.path().read_bytes())["words"]
+                legacy.click("#openOrigin")
+                assert legacy.input_value("#mode")=="verify"
+                legacy.click("#adjudicate")
+                legacy.click("#directionCases summary")
+                upload("#conflictFile",dict(item,reviewers=["A","B"],votes=["expected","reversed"],label="",reason=""))
+                legacy.select_option("#verdict","uncertain")
+                legacy.fill("#explain","Check both sentences")
+                with legacy.expect_download() as resolved:
+                    legacy.click("#saveResolution")
+                assert resolved.value.suggested_filename=="resolved.jsonl"
+                assert json.loads(resolved.value.path().read_bytes())["label"]=="uncertain"
+                legacy.click("#judgeClose")
                 browser.close()
         finally:
             server.terminate()

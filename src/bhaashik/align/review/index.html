@@ -10,6 +10,7 @@
   <body>
     <header>
       <strong><span>⇄</span> Bhaashik <small>/ PyAlign</small></strong>
+      <button id="adjudicate">Adjudicate</button>
       <button id="calibrate">Calibrate direction</button>
       <button id="load">Open file</button
       ><input
@@ -22,6 +23,84 @@
       ><button class="primary" id="export">Export approved MT ↓</button>
     </header>
     <div id="saved" role="status">Opening local review…</div>
+    <dialog id="judge" aria-labelledby="judgeTitle">
+      <div class="line">
+        <h2 id="judgeTitle">Compare reviews</h2>
+        <button id="judgeClose">Close</button>
+      </div>
+      <p>
+        Open two saved reviews of the same proposals. Differences are read-only.
+        Record final decisions in a separate working project.
+      </p>
+      <div class="judgeGrid">
+        <label
+          >First project <input type="file" id="firstProject" accept=".json"
+        /></label>
+        <label
+          >Second project <input type="file" id="secondProject" accept=".json"
+        /></label>
+      </div>
+      <div class="line">
+        <label
+          ><input type="checkbox" id="includeWords" /> Compare word links</label
+        ><button id="runCompare" class="primary">Compare</button>
+      </div>
+      <p id="judgeMessage" role="status"></p>
+      <div id="cases" hidden>
+        <div class="line">
+          <select aria-label="Filter differences" id="reasonFilter"></select>
+          <button id="priorIssue">Previous</button
+          ><button id="nextIssue">Next</button>
+          <button id="saveIssues">Export report</button>
+        </div>
+        <p id="issueTitle"></p>
+        <details>
+          <summary>Original pair</summary>
+          <p id="frozenText"></p>
+        </details>
+        <div class="judgeGrid">
+          <div id="leftReview"></div>
+          <div id="rightReview"></div>
+        </div>
+        <div class="line">
+          <button id="openOrigin">Locate in working project</button>
+        </div>
+      </div>
+      <hr />
+      <details id="directionCases">
+        <summary>Resolve direction conflicts</summary>
+        <p>
+          Load conflicts.jsonl or a saved draft. Choose a label and explain each
+          decision. Export before reloading.
+        </p>
+        <input
+          type="file"
+          id="conflictFile"
+          accept=".jsonl"
+          aria-label="Direction conflicts"
+        />
+        <div id="resolution" hidden>
+          <p id="conflictText"></p>
+          <label
+            >Decision
+            <select id="verdict">
+              <option value="">Unresolved</option>
+              <option value="expected">As listed</option>
+              <option value="reversed">Reversed</option>
+              <option value="mixed">Mixed</option>
+              <option value="uncertain">Unsure</option>
+            </select></label
+          >
+          <label>Reason <textarea id="explain"></textarea></label>
+          <div class="line">
+            <button id="priorConflict">Previous</button
+            ><button id="nextConflict">Next</button
+            ><button id="saveResolution">Save draft</button>
+          </div>
+        </div>
+        <p role="status" id="conflictStatus"></p>
+      </details>
+    </dialog>
     <dialog id="direction" aria-labelledby="directionTitle">
       <div class="line">
         <h2 id="directionTitle">Blind direction review</h2>

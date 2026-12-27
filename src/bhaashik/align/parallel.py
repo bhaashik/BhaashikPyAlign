@@ -243,6 +243,8 @@ def prepare(
         if not any(row[k].strip() for k in SIDES):
             paragraph += 1
         info["flags"] = diagnostics(row, language_detector)
+        if isinstance(row.get("recovery"), dict) and "documents" in row["recovery"]:
+            info["flags"].append("trace-provisional")
         rows.append(row)
     if not rows:
         raise ValueError("Empty input")

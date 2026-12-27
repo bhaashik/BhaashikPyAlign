@@ -1,3 +1,4 @@
+import { setupAdjudication } from "./adjudication.mjs";
 import { setupCalibration } from "./calibrate.mjs";
 import { openStore } from "./storage.mjs";
 import {
@@ -233,6 +234,11 @@ function details() {
     $("#proposal").textContent = [
       "Original proposal",
       o.document_id,
+      ...(o.recovery?.line
+        ? [
+            `Provisional line ${o.recovery.line} · ${o.recovery.method} · check ${Array.isArray(o.recovery.documents) ? o.recovery.documents.join(", ") : o.document_id}`,
+          ]
+        : []),
       meta.method,
       meta.score == null ? "unscored" : "score " + meta.score.toFixed(3),
       ...(meta.direction
@@ -322,6 +328,7 @@ document.addEventListener("keydown", (e) => {
     e.repeat ||
     $("#editor").open ||
     $("#direction").open ||
+    $("#judge").open ||
     e.target.closest("input,textarea,select")
   )
     return;
@@ -750,6 +757,15 @@ $("#export").onclick = () => {
 };
 await startup();
 setupCalibration(download);
+setupAdjudication(
+  download,
+  () => p,
+  (index) => {
+    i = index;
+    $("#mode").value = "verify";
+    view("translation");
+  },
+);
 render();
 
 for (const key of ["pharaoh", "triples"])

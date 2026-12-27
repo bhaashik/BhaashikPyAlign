@@ -200,3 +200,31 @@ pending decisions, removed origins and disagreements for inspection.
 Open the affected originals in a separate adjudication project, record
 reasons in notes and save explicit final decisions. This report cannot
 prove reviewer independence and does not replace the final review.
+
+## Graphical adjudication
+
+Open a fresh working copy of the original project, then select **Adjudicate**.
+Choose two independently saved version 2 projects. **Compare word links**
+also checks token spans, word decisions and links. Select **Compare**.
+The two files must have identical originals. If the originals differ, first
+check which input revision each reviewer used.
+
+Select a difference type and use Previous or Next. Both panels show the
+reviewer, note, decisions and segment texts. Word mode displays one-based
+token positions and links. JSON reports retain zero-based coordinates.
+**Export report** downloads all issues, including those outside the filter.
+Keep reports private. **Locate in working project** opens the first matching
+row in verification mode. Inspect the complete span for split or merged
+items. Enter the final judgment and reason in the working project, then
+save it separately. The comparison remains a snapshot of both input files.
+
+For direction judgments, expand **Resolve direction conflicts**. Open the
+conflicts.jsonl produced by the adjudication command. Choose a label and
+supply a reason. Save a draft before reloading. Reopen the draft to continue.
+Once every conflict has a decision and reason, export resolved.jsonl and
+run the command again with the original inputs and a distinct --judge.
+The CLI validates the votes, IDs and original text before producing labels.
+
+Recovered proposals carry trace-provisional. Check the suggested original
+line, method and alternative documents. Preserve the source evidence,
+record the verified mapping and prepare a new revision before strict import.

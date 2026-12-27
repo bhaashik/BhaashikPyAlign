@@ -9,6 +9,8 @@ def asset(name):
         "structure.mjs": "text/javascript",
         "storage.mjs": "text/javascript",
         "calibrate.mjs": "text/javascript",
+        "comparison.mjs": "text/javascript",
+        "adjudication.mjs": "text/javascript",
         "app.mjs": "text/javascript",
         "model.mjs": "text/javascript",
     }[name]

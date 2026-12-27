@@ -387,3 +387,48 @@ textarea[readonly] {
 #blindStatus {
   color: #973724;
 }
+#judge {
+  width: min(1024px, 95vw);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+#judge .line {
+  margin: 12px 0;
+}
+#judge input,
+#judge select {
+  max-width: 100%;
+}
+#judge p {
+  white-space: pre-wrap;
+}
+#judge summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.judgeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.judgeGrid > div {
+  background: #f0f6fa;
+  padding: 12px;
+  border-radius: 10px;
+}
+.judgeGrid article {
+  border-top: 1px solid #abc4d3;
+  padding: 8px 0;
+}
+.judgeGrid article p {
+  font-size: 1.1rem;
+}
+#judge #explain {
+  width: 100%;
+  display: block;
+}
+@media (max-width: 680px) {
+  .judgeGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

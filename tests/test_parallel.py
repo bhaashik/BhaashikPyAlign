@@ -135,3 +135,8 @@ def test_repeated_ordered_documents_are_flagged_without_deletion():
         True,
         False,
     ]
+
+
+def test_recovery_is_provisional():
+    row = dict(source="a", target="b", recovery={"documents": ["doc"]})
+    assert "trace-provisional" in prepare([row], "pilot")[0]["parallel"]["flags"]
