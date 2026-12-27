@@ -246,3 +246,21 @@ in separate sessions. Reviewers should be blind to model predictions.
 Use the same starting project for each independent judgment. After
 adjudication finalize each project separately. The MT frozen release
 command checks the plan and original records again before any training.
+
+## Blind comparisons of MT systems
+
+Use predictions on the same development records from two runs. The command
+matches IDs and checks source, reference, document and language identity.
+It shuffles presentation order and A/B assignment reproducibly.
+
+```sh
+python -m bhaashik.align.preferences prepare first.jsonl second.jsonl blind --seed 42
+python -m bhaashik.align.preferences tally blind completed.jsonl
+```
+
+Give reviewers only review.jsonl. Keep private-key.jsonl and the manifest
+with the coordinator. Reviewers fill choice with A, B, tie, neither or skip
+and can explain their vote in reason. Identical outputs cannot win over
+one another. Keep all rows and leave the prompts unchanged. Tally each
+independent review separately. System order is the original command order.
+This is a JSONL workflow. Votes have no effect on corpus approvals.
