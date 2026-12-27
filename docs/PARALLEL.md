@@ -118,3 +118,18 @@ answer is written immediately to a new file. The labels contain corpus text.
 Keep them private and pass them to EmbedAlign's calibration module.
 Reserve separate documents for evaluation. These labels do not approve
 training examples or change existing proposals.
+
+## Private GPU development bundle (Phase 5.5)
+
+Run `python -m bhaashik.align.dev_bundle queues bmm-dev.zip` against the frozen
+Phase 4 queue root. This checks the three original development file hashes
+and directions, projects each row to text, language tags, IDs, flags and
+direction label where available, and hashes the projected files. The
+original plan digest is retained. Use this same ZIP on every host. Its
+file hashes differ from those of the original queues. Review projects,
+notes, training data and held-out tests stay behind.
+
+The ZIP contains private, pending references. Keep it outside Git and use
+only authorized private storage. Verify its SHA-256 separately after transfer.
+Pass the ZIP directly to BhaashikMTFinetuning's 05_bmm_gpu notebook. This
+export makes no approval decisions and cannot serve as a training release.
