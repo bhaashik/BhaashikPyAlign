@@ -228,3 +228,21 @@ The CLI validates the votes, IDs and original text before producing labels.
 Recovered proposals carry trace-provisional. Check the suggested original
 line, method and alternative documents. Preserve the source evidence,
 record the verified mapping and prepare a new revision before strict import.
+
+## Isolate review work by frozen MT split
+
+```sh
+python -m bhaashik.align.batches plan/manifest.json batches traceable.jsonl
+python -m bhaashik.align.parallel start-review batches/bho_Deva-hin_Deva/train-pending.jsonl train-review.json
+```
+
+Supply all original proposal files in plan order. Queues preserve input
+order, document IDs and original evidence. The command verifies source
+hashes, ID coverage and normalized document and text separation. Excluded
+IDs never enter queues. The manifest records proposal warnings and hashes.
+
+Give the training team only the train queues. Keep dev and test review
+in separate sessions. Reviewers should be blind to model predictions.
+Use the same starting project for each independent judgment. After
+adjudication finalize each project separately. The MT frozen release
+command checks the plan and original records again before any training.
