@@ -1,3 +1,4 @@
+import { setupCalibration } from "./calibrate.mjs";
 import { openStore } from "./storage.mjs";
 import {
   tokens,
@@ -320,6 +321,7 @@ document.addEventListener("keydown", (e) => {
     e.metaKey ||
     e.repeat ||
     $("#editor").open ||
+    $("#direction").open ||
     e.target.closest("input,textarea,select")
   )
     return;
@@ -747,6 +749,7 @@ $("#export").onclick = () => {
     alert("Approve both translation and sentence alignment on a pair first.");
 };
 await startup();
+setupCalibration(download);
 render();
 
 for (const key of ["pharaoh", "triples"])

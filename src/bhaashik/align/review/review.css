@@ -356,3 +356,34 @@ textarea[readonly] {
 #workload {
   font-size: 12px;
 }
+#direction input {
+  max-width: 100%;
+}
+#direction label {
+  display: block;
+  margin: 8px 0;
+}
+#direction input[type="number"] {
+  width: 6em;
+}
+#direction .line {
+  margin: 12px 0;
+}
+#direction p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#fromText,
+#toText {
+  background: #f2f6fa;
+  padding: 12px;
+  font-size: 1.18rem;
+  margin: 4px 0 12px;
+}
+#choices [aria-pressed="true"] {
+  background: #125849;
+  color: white;
+}
+#blindStatus {
+  color: #973724;
+}

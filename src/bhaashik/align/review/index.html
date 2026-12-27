@@ -10,6 +10,7 @@
   <body>
     <header>
       <strong><span>⇄</span> Bhaashik <small>/ PyAlign</small></strong>
+      <button id="calibrate">Calibrate direction</button>
       <button id="load">Open file</button
       ><input
         hidden
@@ -21,6 +22,59 @@
       ><button class="primary" id="export">Export approved MT ↓</button>
     </header>
     <div id="saved" role="status">Opening local review…</div>
+    <dialog id="direction" aria-labelledby="directionTitle">
+      <div class="line">
+        <h2 id="directionTitle">Blind direction review</h2>
+        <button id="leave">Close</button>
+      </div>
+      <p>
+        Open original proposals with EmbedAlign’s
+        <code>--check-direction</code>. This private session is separate from MT
+        approvals. Export labels before reloading.
+      </p>
+      <label
+        >Per language pair <input id="quota" type="number" min="1" value="100"
+      /></label>
+      <label
+        >Open proposals <input type="file" id="blindFile" accept=".jsonl"
+      /></label>
+      <div id="blindWork" hidden>
+        <p id="position"></p>
+        <b id="fromTag"></b>
+        <p id="fromText" dir="auto"></p>
+        <b id="toTag"></b>
+        <p id="toText" dir="auto"></p>
+        <div class="line" id="choices">
+          <button data-label="expected">As listed</button>
+          <button data-label="reversed">Reversed</button>
+          <button data-label="mixed">Mixed</button>
+          <button data-label="uncertain">Unsure</button>
+        </div>
+        <div class="line">
+          <button id="backItem">Previous</button
+          ><button id="nextItem">Next</button
+          ><button id="unrated">Next unlabeled</button>
+        </div>
+        <hr />
+        <div class="line">
+          <button id="labels">Export labels</button>
+          <label
+            >Resume labels <input type="file" id="resumeLabels" accept=".jsonl"
+          /></label>
+        </div>
+        <label
+          >Minimum decisive calls
+          <input type="number" id="support" min="1" value="10"
+        /></label>
+        <label
+          >Target precision (%)
+          <input type="number" id="precision" min="1" max="100" value="95"
+        /></label>
+        <button id="fit" class="primary">Fit and export profile</button>
+        <p id="metrics"></p>
+      </div>
+      <p id="blindStatus" role="status"></p>
+    </dialog>
     <main>
       <section class="line">
         <div>

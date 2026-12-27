@@ -148,6 +148,26 @@ if __name__ == "__main__":
                 legacy.wait_for_selector(".source")
                 assert legacy.input_value(".source") == "legacy"
                 assert legacy.input_value("#actor") == "reviewer"
+                legacy.set_viewport_size({"width":390,"height":844})
+                legacy.click("#calibrate")
+                item = dict(id="one",document_id="d",source="ई बा",target="यह है",
+                            source_lang="bho_Deva",target_lang="hin_Deva",
+                            parallel=dict(direction=dict(method="markers-v1",source_vote=2,target_vote=2,label="expected")))
+                legacy.set_input_files("#blindFile",dict(name="test.jsonl",mimeType="text/plain",buffer=json.dumps(item).encode()))
+                legacy.wait_for_selector("#fromText")
+                assert legacy.locator("#direction").evaluate("(d)=>d.scrollWidth<=d.clientWidth")
+                assert legacy.is_disabled("#fit")
+                legacy.click('[data-label="expected"]')
+                legacy.fill("#support","1")
+                with legacy.expect_download() as labels:
+                    legacy.click("#labels")
+                label=json.loads(labels.value.path().read_bytes())
+                assert label["label"]=="expected" and "votes" not in label
+                with legacy.expect_download() as profile:
+                    legacy.click("#fit")
+                assert json.loads(profile.value.path().read_bytes())["pairs"]["bho-hin"]["threshold"]==4
+                legacy.click("#leave")
+                assert legacy.input_value(".source")=="legacy"
                 browser.close()
         finally:
             server.terminate()

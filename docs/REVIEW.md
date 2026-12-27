@@ -132,3 +132,31 @@ Inspect the original proposal and browse neighbouring source and target
 sentences independently within a document. Browsing context does not move
 links. Direction votes are advisory. Verify the language on both sides.
 Verification remains the default mode.
+
+## Blind direction calibration
+
+Choose **Calibrate direction** before looking at proposal scores. Open a
+JSONL file prepared with EmbedAlign's `--method preserve --check-direction`.
+The modal reads a separate file. It never modifies the open project. It
+expects unique string IDs, document IDs, language tags and markers-v1 votes
+for each complete pair. Missing sides are skipped. Only use files whose
+votes were computed on the displayed texts. Use separate documents for
+calibration and validation.
+
+Set the sample limit before opening the file. Sampling is deterministic
+for a given file order and quota. The browser and terminal samplers can
+select different rows. Inspect both language tags. Choose **As listed**
+if both match, **Reversed** if the sides are exchanged, **Mixed** for
+conflicting evidence or **Unsure** for insufficient evidence. A direction
+label says nothing about translation quality. The next unlabeled pair
+opens automatically. Use Previous and Next to revisit labels.
+
+**Export labels** saves partial or complete judgments, including original
+text. They stay in memory when closing the dialog. Before refreshing,
+download the file. To resume, reopen the same proposals with the same
+quota and choose **Resume labels**. Conflicting labels are refused.
+
+After all judgments, **Fit and export profile** downloads an EmbedAlign
+direction/1 profile. The displayed agreement is in-sample. Null thresholds
+indicate abstention. For validation, export labels from a separate blind
+session and use EmbedAlign's calibration command with `--validation`.
