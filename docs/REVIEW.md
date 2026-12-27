@@ -160,3 +160,43 @@ After all judgments, **Fit and export profile** downloads an EmbedAlign
 direction/1 profile. The displayed agreement is in-sample. Null thresholds
 indicate abstention. For validation, export labels from a separate blind
 session and use EmbedAlign's calibration command with `--validation`.
+
+## Independent review and adjudication
+
+Give two reviewers separate copies of the same frozen direction sample.
+Use separate browser profiles or separate computers so that neither
+reviewer sees the other's saved project. Set the quota high enough to cover
+every pair. Export labels from each reviewer.
+
+```sh
+python -m bhaashik.align.adjudicate sample.jsonl a.jsonl b.jsonl round1 --reviewers R1 R2
+```
+
+Matching IDs, tags, documents and texts are required. A disagreement
+writes conflicts.jsonl, withholds labels and returns exit status 2.
+A third reviewer fills in label and reason for every conflict, keeping
+the original fields, reviewer order and votes intact. Allowed labels
+are expected, reversed, mixed and uncertain. Use a fresh destination.
+
+```sh
+python -m bhaashik.align.adjudicate sample.jsonl a.jsonl b.jsonl round2 --reviewers R1 R2 --resolutions resolved.jsonl --judge R3
+```
+
+Keep report.json and the input files for audit. Use labels.jsonl in
+EmbedAlign calibration. Reviewer identities are self-reported. Agreement
+on direction alone never grants MT approval.
+
+For sentence and word review, start with two copies of a frozen review
+project. From a checkout, compare saved projects with Node 24.
+
+```sh
+node src/bhaashik/align/review/compare.mjs first.json second.json issues.json --words
+```
+
+Omit --words for translation and sentence review only. The private report
+compares both judgments, text, segment origins and grouping. Word mode
+includes token spans, decisions and sorted link coordinates. It flags
+pending decisions, removed origins and disagreements for inspection.
+Open the affected originals in a separate adjudication project, record
+reasons in notes and save explicit final decisions. This report cannot
+prove reviewer independence and does not replace the final review.
