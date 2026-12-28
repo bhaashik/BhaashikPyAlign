@@ -133,3 +133,21 @@ The ZIP contains private, pending references. Keep it outside Git and use
 only authorized private storage. Verify its SHA-256 separately after transfer.
 Pass the ZIP directly to BhaashikMTFinetuning's 05_bmm_gpu notebook. This
 export makes no approval decisions and cannot serve as a training release.
+
+## Phase 5.6 R1
+
+Use the [R1 replay protocol](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-r1.md) for the
+reconstructed cohort. Preserve the original archive and manifest separately
+if recovered. Historical membership cannot be verified from row counts.
+
+From the parent directory of the three repositories, run
+
+```sh
+python BhaashikMTFinetuning/scripts/ui/launch.py prepare --guide
+python BhaashikMTFinetuning/scripts/ui/launch.py start-review --guide
+python BhaashikMTFinetuning/scripts/ui/launch.py review --port 8765
+python BhaashikMTFinetuning/scripts/ui/launch.py verify-r1 /private/bmm-dev-r1.zip
+```
+
+The review workflow is for separate preparation work. Verification of an
+existing bundle needs no editor or model. Use the matching R1 notebook.

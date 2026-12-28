@@ -1,4 +1,48 @@
-# 🎯 Project Handoff - BhaashikPyAlign
+# PyAlign handoff for Phase 5.6 R1
+
+Work on `refactor/reconcile-pyalign`. The
+[MT handoff](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/HANDOFF.md) tracks the shared experiment.
+Use the [task menu](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/scripts/ui/README.md) or call the native
+commands in the [workflow guide](docs/PARALLEL.md). The menu is maintained in
+BhaashikMTFinetuning so the three projects can use separate environments.
+
+## Review and export
+
+Prepare the input, generate sentence proposals with EmbedAlign, then use
+start-review and the local editor. Keep structural editing opt-in, export
+review decisions and adjudicate disagreements independently. Preserve
+original proposals and reviewer identities privately. Run finalize on a
+saved project before importing approved material for MT.
+
+The historical queue manifest and reviewer selections were unavailable.
+The R1 replay uses PyAlign diagnostics and dev_bundle to package a new
+provisional cohort. A fresh export of arbitrary queues cannot replace
+that bundle. Do not mix pending candidates with approved training rows.
+Keep raw inputs, queue files, judgments and predictions outside Git.
+
+## Regression checks
+
+Use Python 3.12, Node 24 and sibling refactor checkouts. From this root
+with the project dependencies installed, run
+
+```sh
+export EMBEDALIGN_SRC="$(cd ../BhaashikEmbedAlign/src && pwd)"
+export MTFINETUNING_SRC="$(cd ../BhaashikMTFinetuning/src && pwd)"
+PYTHONPATH="src:$EMBEDALIGN_SRC" python -m pytest -q -rs
+node --test tests/*.test.mjs
+```
+
+The integration run passed 126 Python and 21 JavaScript tests, including
+the three-repository file exchange. Without the sibling paths some
+integration tests skip.
+
+---
+
+## Historical port notes
+
+The following status describes the original port only.
+
+### BhaashikPyAlign port
 
 **Date**: 2025-11-02, 2:00 AM
 **Status**: ✅ COMPLETE & VERIFIED

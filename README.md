@@ -1,5 +1,10 @@
 # BhaashikPyAlign
 
+For Phase 5.6 R1, see the [handoff](HANDOFF.md) and the
+[shared task menu](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/scripts/ui/README.md).
+From this checkout with the MT repository alongside it, run
+`python ../BhaashikMTFinetuning/scripts/ui/launch.py --list py`.
+
 ## Project scope
 
 See [Phase 1 corpus preparation](docs/PARALLEL.md) for the three-project workflow.
@@ -40,7 +45,7 @@ for the compatibility matrix, test commands and known limitations. Use
 `bhaashik.align` for new code. The installed `bhaashik-align` command and
 `python -m bhaashik.align` use the same parser.
 
-See [docs/legacy/TEST_REPORT.md](docs/legacy/TEST_REPORT.md) for historical test results.
+See [current handoff](HANDOFF.md#regression-checks) for the current regression commands.
 
 See [docs/ROOT-CLASSIFICATION.md](docs/ROOT-CLASSIFICATION.md) for the current
 root classification and compatibility split.
@@ -414,11 +419,11 @@ See [notebooks/README.md](notebooks/README.md) for details.
 - [docs/legacy/AWESOME_ALIGN_INTEGRATION.md](docs/legacy/AWESOME_ALIGN_INTEGRATION.md) - Historical neural alignment guide
 - [docs/legacy/BERT_MODEL_SUPPORT.md](docs/legacy/BERT_MODEL_SUPPORT.md) - **Universal BERT model support context**
 - [docs/legacy/ALIGNMENT_SCORING.md](docs/legacy/ALIGNMENT_SCORING.md) - **Historical sentence-level alignment scores guide**
-- [docs/legacy/CLAUDE.md](docs/legacy/CLAUDE.md) - Historical architecture and porting guide
+- [CLAUDE.md](CLAUDE.md) - Historical architecture and porting guide
 - [docs/legacy/DOCUMENTATION.md](docs/legacy/DOCUMENTATION.md) - Historical documentation index
 
 ### Reference
-- [docs/legacy/TEST_REPORT.md](docs/legacy/TEST_REPORT.md) - Historical test results and coverage
+- [current handoff](HANDOFF.md#regression-checks) - Regression commands and results
 - [docs/legacy/PORTING_STATUS.md](docs/legacy/PORTING_STATUS.md) - Java -> Python mapping
 - `../BhaashikAlignmentAPI/` - Original Java library
 
