@@ -20,6 +20,19 @@ provisional cohort. A fresh export of arbitrary queues cannot replace
 that bundle. Do not mix pending candidates with approved training rows.
 Keep raw inputs, queue files, judgments and predictions outside Git.
 
+## Independent human review
+
+Use the [MT error review dashboard](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/analysis.md)
+to record adequacy, fluency, severity and evidence spans. Give each
+reviewer the same unedited report and a distinct pseudonymous code.
+Use review-stats to identify rating and label disagreements. Adjudicate
+those separately from sentence alignment decisions. A correction in an
+evaluation report never approves a training pair.
+
+The dashboard shows system identity. For blind preferences, use PyAlign
+preferences and tally with two matching prediction files. Keep the blind
+key private. Do not feed preference judgments to review-stats.
+
 ## Regression checks
 
 Use Python 3.12, Node 24 and sibling refactor checkouts. From this root
