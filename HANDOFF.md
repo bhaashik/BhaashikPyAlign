@@ -1,5 +1,12 @@
 # PyAlign handoff for Phase 5.6 R1
 
+See the [GPU quickstarts](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md)
+and [host and review guide](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-colab-kaggle.md).
+Only the verified private R1 development bundle goes to an authorized GPU host.
+Keep alignment sources, predictions, review ZIPs and judgments out of Git.
+Step 8 saves the trial. Steps 9–10 create a separate diagnostic ZIP.
+Step 11 accepts independent reviewer exports. Review flags never change alignment labels automatically.
+
 Work on `refactor/reconcile-pyalign`. The
 [MT handoff](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/HANDOFF.md) tracks the shared experiment.
 Use the [task menu](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/scripts/ui/README.md) or call the native
