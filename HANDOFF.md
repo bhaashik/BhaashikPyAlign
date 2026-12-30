@@ -1,5 +1,10 @@
 # PyAlign handoff for Phase 5.6 R1
 
+[CPU lessons and GPU setup](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md)
+and [Lightning account guidance](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/lightning-setup.md)
+are maintained in MT. Practice independent judgments in Toy02 before reviewing private alignments.
+Toy results use invented English and Hindi text. Keep them separate from R1 evidence.
+
 See the [GPU quickstarts](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md)
 and [host and review guide](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-colab-kaggle.md).
 Only the verified private R1 development bundle goes to an authorized GPU host.
