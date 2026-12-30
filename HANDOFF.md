@@ -1,5 +1,9 @@
 # PyAlign handoff for Phase 5.6 R1
 
+See [local troubleshooting](docs/TROUBLESHOOTING.md) and the
+[publication summary workflow](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/publication.md).
+Use matched MT outputs for the summary. Keep proposal and review evidence separate.
+
 [CPU lessons and GPU setup](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md)
 and [Lightning account guidance](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/lightning-setup.md)
 are maintained in MT. Practice independent judgments in Toy02 before reviewing private alignments.
