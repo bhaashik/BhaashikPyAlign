@@ -14,7 +14,7 @@ This guide explains how to set up BhaashikPyAlign on a fresh system for developm
 
 ```bash
 # Clone the repository
-git clone https://github.com/bhaashik/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create environment from YAML (includes all dependencies)
@@ -35,7 +35,7 @@ bhaashik-align --help
 
 ```bash
 # Clone and setup
-git clone https://github.com/bhaashik/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create minimal environment
@@ -53,7 +53,7 @@ bhaashik-align --help
 
 ```bash
 # Clone the repository
-git clone https://github.com/bhaashik/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create virtual environment

@@ -7,7 +7,7 @@ Interactive tutorials for learning BhaashikPyAlign. Perfect for Google Colab, Ju
 ### 1. API Tutorial: Manual Alignment Operations
 **File**: `BhaashikPyAlign_API_Tutorial.ipynb`
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/BhaashikPyAlign/blob/main/notebooks/BhaashikPyAlign_API_Tutorial.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/notebooks/BhaashikPyAlign_API_Tutorial.ipynb)
 
 **What you'll learn**:
 - Installing BhaashikPyAlign
@@ -30,7 +30,7 @@ Interactive tutorials for learning BhaashikPyAlign. Perfect for Google Colab, Ju
 ### 2. Auto-Alignment Tutorial: Neural Alignment with BERT
 **File**: `BhaashikPyAlign_AutoAlign_Tutorial.ipynb`
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/BhaashikPyAlign/blob/main/notebooks/BhaashikPyAlign_AutoAlign_Tutorial.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/notebooks/BhaashikPyAlign_AutoAlign_Tutorial.ipynb)
 
 **What you'll learn**:
 - Installing awesome-align with GPU/CPU support
@@ -70,7 +70,7 @@ Click the "Open in Colab" badge above any notebook. Everything runs in the cloud
 pip install jupyter
 
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign/notebooks
 
 # Start Jupyter
@@ -101,21 +101,21 @@ jupyter lab
 ### For API Tutorial (Notebook 1)
 ```bash
 pip install sortedcontainers
-pip install git+https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+pip install git+https://github.com/bhaashik/BhaashikPyAlign.git@refactor/reconcile-pyalign
 ```
 
 ### For Auto-Alignment Tutorial (Notebook 2)
 ```bash
 pip install sortedcontainers
 pip install awesome-align  # Includes PyTorch (~900MB)
-pip install git+https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+pip install git+https://github.com/bhaashik/BhaashikPyAlign.git@refactor/reconcile-pyalign
 ```
 
 **Note**: First run of auto-alignment will download ~700MB BERT model.
 
 ### Quick recreation of the whole setup (local)
 ```bash
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 conda create -n bhaashik_py_align python=3.12 -y
 conda activate bhaashik_py_align
@@ -175,7 +175,7 @@ pip install sortedcontainers pytest pytest-cov
 
 **Solution**: Run the installation cell:
 ```python
-!pip install git+https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+!pip install git+https://github.com/bhaashik/BhaashikPyAlign.git@refactor/reconcile-pyalign
 ```
 
 ### "CUDA out of memory" (GPU error)

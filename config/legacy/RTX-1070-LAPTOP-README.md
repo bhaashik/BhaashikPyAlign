@@ -38,7 +38,7 @@ With only 8GB VRAM, model selection is **critical**:
 ### Option 1: Full Setup ⭐ **RECOMMENDED**
 
 ```bash
-git clone https://github.com/bhaashik/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create environment (includes DistilBERT recommendation)
@@ -358,7 +358,7 @@ du -sh ~/.cache/huggingface/
 
 ```bash
 # One command to get started
-git clone https://github.com/bhaashik/BhaashikPyAlign.git && \
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git && \
 cd BhaashikPyAlign && \
 conda env create -f config/legacy/environment-rtx-1070-laptop.yml && \
 conda activate bhaashik-pyalign-rtx-1070-laptop && \

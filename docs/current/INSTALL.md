@@ -30,7 +30,7 @@ Complete installation instructions for BhaashikPyAlign on all platforms.
 **Installation:**
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create environment
@@ -74,7 +74,7 @@ python -m bhaashik.align sentence --src "the cat" --tgt "le chat"
 **Installation:**
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create legacy environment
@@ -130,7 +130,7 @@ See [INSTALL-LEGACY-GPU.md](INSTALL-LEGACY-GPU.md) for complete legacy GPU guide
 
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create environment (modern or legacy)
@@ -175,7 +175,7 @@ python -m bhaashik.align sentence \
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # 2. Create conda environment manually
@@ -581,5 +581,5 @@ Use `python -m bhaashik.align coverage --help` and `python -m bhaashik.align col
 for the new audit and collocation workflows.
 
 ### Support
-- GitHub Issues: https://github.com/YOUR_USERNAME/BhaashikPyAlign/issues
+- GitHub Issues: https://github.com/bhaashik/BhaashikPyAlign/issues
 - Documentation: See docs/ directory

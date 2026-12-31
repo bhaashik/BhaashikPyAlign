@@ -60,7 +60,7 @@ conda --version
 
 ```bash
 # Clone repository
-git clone https://github.com/bhaashik/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create Titan Xp environment with neural alignment

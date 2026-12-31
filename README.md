@@ -361,7 +361,7 @@ common usage scenarios, and detailed coverage/collocation examples. See
 ## Recreate on Another Machine (summary)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 conda create -n bhaashik-pyalign python=3.12 -y
 conda activate bhaashik-pyalign
@@ -378,8 +378,8 @@ Try our interactive tutorials on Google Colab or Jupyter!
 
 | Notebook | Description | Open in Colab |
 |----------|-------------|---------------|
-| **API Tutorial** | Manual alignment operations, GIZA++ format, Indic languages | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/BhaashikPyAlign/blob/main/notebooks/BhaashikPyAlign_API_Tutorial.ipynb) |
-| **Auto-Alignment Tutorial** | Neural alignment with BERT, 104+ languages, batch processing | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/BhaashikPyAlign/blob/main/notebooks/BhaashikPyAlign_AutoAlign_Tutorial.ipynb) |
+| **API Tutorial** | Manual alignment operations, GIZA++ format, Indic languages | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/notebooks/BhaashikPyAlign_API_Tutorial.ipynb) |
+| **Auto-Alignment Tutorial** | Neural alignment with BERT, 104+ languages, batch processing | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/notebooks/BhaashikPyAlign_AutoAlign_Tutorial.ipynb) |
 
 See [notebooks/README.md](notebooks/README.md) for details.
 

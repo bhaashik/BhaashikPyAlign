@@ -28,7 +28,7 @@ The NVIDIA Titan Xp (2016) is a high-end legacy GPU with excellent specification
 
 ```bash
 # Clone repository
-git clone https://github.com/bhaashik/BhaashikPyAlign.git
+git clone --branch refactor/reconcile-pyalign --single-branch https://github.com/bhaashik/BhaashikPyAlign.git
 cd BhaashikPyAlign
 
 # Create environment
