@@ -1,5 +1,11 @@
 # BhaashikPyAlign
 
+[Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)
+
+D01 passed on all three reviewed branches. Review CPU editing, approvals and exchange for a squash merge. Check the staged result excludes all 12 generated reports. Their metadata survives in old commits. Hold CUDA claims for G03.
+
+Download the raw HTML and open it locally. Start on CPU. Export the record before closing and keep it outside Git.
+
 [Manual testing checklist](docs/manual-testing.md) · [Interactive worksheet](docs/manual-testing-interactive.html)
 
 Test all three refactor branches on Lightning CPU first, then GPU. Download the raw HTML file and open it locally. Export the record before closing and keep it outside Git.

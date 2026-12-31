@@ -1,5 +1,21 @@
 # PyAlign handoff for Phase 5.6 R1
 
+## D01 rerun and Lightning testing
+
+[Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)
+
+PyAlign `6a301b9`, EmbedAlign `a99cd8b` and MT `7b1fb60` passed D01. The
+remote revisions matched, the whitespace checks were clean and the simulated
+merges had no conflicts. The local record now has 14 passes, eight blocked
+checks and no failures. This is a review of the listed baselines.
+
+Review CPU editing, approvals and exchange for a squash merge. Check the staged result excludes all 12 generated reports. Their metadata survives in old commits. Hold CUDA claims for G03.
+
+Use the blank 16-check worksheet for a separate hosted run. Record the actual
+commit IDs in C03. Verify CPU recovery before allocating a GPU and confirm
+shutdown in G06. Keep worksheet exports, evidence and private data outside
+Git. Refresh D01 and D02 on the proposed integration before merging.
+
 ## D01 cleanup on refactor/reconcile-pyalign
 
 The original Codex worksheet at f9601d1 recorded 38 whitespace findings
