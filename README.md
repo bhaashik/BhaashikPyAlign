@@ -269,6 +269,10 @@ See `examples/` directory for more examples.
 
 ### CLI: Alignment, Coverage Audits, Collocations
 
+Keep generated coverage reports private. They can include document paths.
+See the [coverage guide](docs/current/CLI.md#validate-reconstructed-output-coverage)
+for regeneration and storage instructions.
+
 Use the module CLI with `python -m bhaashik.align`, or the script CLI in
 `scripts/current/run_word_aligner.py`. Both paths support tokenization,
 sentence/file/directory alignment, refinement, coverage audits, and frequent
@@ -321,14 +325,17 @@ python -m bhaashik.align tokenize \
   --verbose
 
 # Audit reconstructed A3.final coverage after a batch run
+# Use a private location outside any checkout.
+REPORT_DIR=$(mktemp -d /tmp/pyalign-coverage.XXXXXXXX) || exit 1
+echo "$REPORT_DIR"
 python -m bhaashik.align coverage \
   --data-root data \
   --output-root aligned \
   --pairs hin-ben \
   --expect-sym \
-  --report-json coverage-report.json \
-  --pair-csv coverage-pairs.csv \
-  --missing-csv coverage-missing.csv
+  --report-json "$REPORT_DIR/coverage-report.json" \
+  --pair-csv "$REPORT_DIR/coverage-pairs.csv" \
+  --missing-csv "$REPORT_DIR/coverage-missing.csv"
 
 # Extract frequent aligned words and word groups
 python -m bhaashik.align collocations \

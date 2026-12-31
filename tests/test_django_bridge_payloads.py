@@ -37,4 +37,3 @@ def test_align_django_bridge_page_context_is_structured() -> None:
     assert "sample_alignment" in context
     assert "corpus_preview" in context
     assert "routes" in context
-

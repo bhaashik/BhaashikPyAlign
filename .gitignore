@@ -15,3 +15,13 @@ output/
 scratch/
 alignment_log.txt
 *.pyc
+
+# Generated alignment audits may contain corpus paths and document IDs.
+coverage-report*.json
+coverage-issues*.jsonl
+coverage-pairs*.csv
+coverage-missing*.csv
+/reports/*-coverage.json
+/reports/*-issues.jsonl
+/reports/*-pairs.csv
+/reports/*-missing.csv

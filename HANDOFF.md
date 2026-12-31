@@ -1,5 +1,25 @@
 # PyAlign handoff for Phase 5.6 R1
 
+## D01 cleanup on refactor/reconcile-pyalign
+
+The original Codex worksheet at f9601d1 recorded 38 whitespace findings
+in eight files. The follow-up cleanup clears the branch diff and removes
+12 generated audit artifacts from the current tree. The JSON reports and
+companion files included file paths or counts. Older commits retain them.
+To keep those files out of main's ancestry, review the final diff and
+use a squash or a clean selection of changes when integration is approved.
+
+Use the [CLI guide](docs/current/CLI.md#validate-reconstructed-output-coverage)
+to regenerate reports privately. The ignore rules cover conventional output
+names. Custom names still need a location outside Git.
+
+Local CPU retest passed 126 Python tests including the three-repository
+exchange and 21 Node tests. The CLI generated all four formats on synthetic
+input and returned 0 for complete output and 1 for missing symmetric output.
+Before integration repeat `git diff --check origin/main...HEAD` and check
+that `git ls-files 'coverage-*'` is empty. Keep the original worksheet as
+a record of its tested revision. Lightning checks remain outstanding.
+
 ## Manual testing before merge
 
 Use the [22-step checklist](docs/manual-testing.md) or download the [offline worksheet](docs/manual-testing-interactive.html). Start a new record for each set of three commit IDs. Verify the editor history and both approval levels in C07. Confirm that C08 accepts exactly two pilot rows and rejects the altered release. Check neural alignment in C10 and G03.

@@ -12,7 +12,7 @@ This document describes the new RTX 1070 laptop-specific environment and depende
 - **Use**: When you want GPU-accelerated neural alignment on RTX 1070 laptop with dev tools
 - **Install**: `conda env create -f config/legacy/environment-rtx-1070-laptop.yml`
 - **Env Name**: `bhaashik-pyalign-rtx-1070-laptop`
-- **Special Notes**: 
+- **Special Notes**:
   - Optimized for DistilBERT model (~1.5-2 GB VRAM)
   - Includes thermal management guidance
   - Includes battery/power considerations
@@ -182,7 +182,7 @@ RTX 1070 laptops have unique challenges compared to desktop GPUs:
   - Battery optimization tips
   - Power consumption metrics
   - Comparison with desktop systems
-  
+
 - **RTX-1070-LAPTOP-README.md**: 11 KB quick reference
   - Model selection matrix with warnings
   - Quick start commands

@@ -138,12 +138,14 @@ bhaashik-align tokenize \
   --src-lang eng --tgt-lang fra
 
 # Audit alignment coverage after batch run
+REPORT_DIR=$(mktemp -d /tmp/pyalign-coverage.XXXXXXXX) || exit 1
+echo "$REPORT_DIR"
 bhaashik-align coverage \
   --data-root data \
   --output-root aligned \
   --pairs hin-ben \
   --expect-sym \
-  --report-json coverage-report.json
+  --report-json "$REPORT_DIR/coverage-report.json"
 
 # Extract frequent aligned collocations
 bhaashik-align collocations \

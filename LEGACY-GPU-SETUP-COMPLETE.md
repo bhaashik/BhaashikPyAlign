@@ -201,39 +201,39 @@ BhaashikPyAlign/
 ## Key Features
 
 ### Titan Xp Setup
-✅ Optimized for 12GB VRAM (generous)  
-✅ Can use full xlm-roberta-base model  
-✅ Comprehensive architecture documentation  
-✅ Performance benchmarks (2-3 sent/sec)  
-✅ Model recommendations with VRAM usage  
-✅ GPU monitoring instructions  
+✅ Optimized for 12GB VRAM (generous)\
+✅ Can use full xlm-roberta-base model\
+✅ Comprehensive architecture documentation\
+✅ Performance benchmarks (2-3 sent/sec)\
+✅ Model recommendations with VRAM usage\
+✅ GPU monitoring instructions
 
 ### RTX 1070 Laptop Setup
-✅ **Optimized for 8GB VRAM (critical constraint)**  
-✅ **VRAM-aware model recommendations** (DistilBERT emphasized)  
-✅ **Thermal management guide** (85°C throttling)  
-✅ **Battery optimization** (plug-in requirements)  
-✅ **Power consumption metrics** (40-60W during alignment)  
-✅ **Model selection warnings** (OOM risk documented)  
-✅ **Comparison with desktop systems**  
-✅ **CPU-based fast_align alternative** (battery-friendly)  
+✅ **Optimized for 8GB VRAM (critical constraint)**\
+✅ **VRAM-aware model recommendations** (DistilBERT emphasized)\
+✅ **Thermal management guide** (85°C throttling)\
+✅ **Battery optimization** (plug-in requirements)\
+✅ **Power consumption metrics** (40-60W during alignment)\
+✅ **Model selection warnings** (OOM risk documented)\
+✅ **Comparison with desktop systems**\
+✅ **CPU-based fast_align alternative** (battery-friendly)
 
 ## Dependency Synchronization
 
 All files are synchronized with `pyproject.toml`:
 
-✅ `environment-titan-xp.yml` - includes ruff  
-✅ `environment-titan-xp-minimal.yml` - correct (minimal)  
-✅ `requirements-titan-xp.txt` - includes pytest, sortedcontainers  
-✅ `requirements-titan-xp-neural.txt` - PyTorch 2.4.0 (CUDA 11.8)  
+✅ `environment-titan-xp.yml` - includes ruff\
+✅ `environment-titan-xp-minimal.yml` - correct (minimal)\
+✅ `requirements-titan-xp.txt` - includes pytest, sortedcontainers\
+✅ `requirements-titan-xp-neural.txt` - PyTorch 2.4.0 (CUDA 11.8)
 
-✅ `environment-rtx-1070-laptop.yml` - includes ruff  
-✅ `environment-rtx-1070-laptop-minimal.yml` - correct (minimal)  
-✅ `requirements-rtx-1070-laptop.txt` - includes pytest, sortedcontainers  
-✅ `requirements-rtx-1070-laptop-neural.txt` - PyTorch 2.4.0 (CUDA 11.8)  
+✅ `environment-rtx-1070-laptop.yml` - includes ruff\
+✅ `environment-rtx-1070-laptop-minimal.yml` - correct (minimal)\
+✅ `requirements-rtx-1070-laptop.txt` - includes pytest, sortedcontainers\
+✅ `requirements-rtx-1070-laptop-neural.txt` - PyTorch 2.4.0 (CUDA 11.8)
 
-✅ `config/current/environment.yml` - UPDATED (added ruff)  
-✅ `config/legacy/requirements-dev.txt` - UPDATED (added ruff)  
+✅ `config/current/environment.yml` - UPDATED (added ruff)\
+✅ `config/legacy/requirements-dev.txt` - UPDATED (added ruff)
 
 ## When to Use Which File
 
@@ -267,12 +267,12 @@ pip install -r config/legacy/requirements-rtx-1070-laptop-neural.txt
 
 BhaashikPyAlign can now be reproducibly set up on:
 
-✅ **Modern systems** (RTX 3080+ with CUDA 12.x) - `config/current/environment.yml`  
-✅ **Titan Xp Desktop** (12GB VRAM, high-end legacy) - `config/legacy/environment-titan-xp.yml`  
-✅ **RTX 1070 Laptop** (8GB VRAM, mobile legacy) - `config/legacy/environment-rtx-1070-laptop.yml`  
-✅ **Legacy Desktop GPU** (GTX 1070/1060) - `config/legacy/environment-legacy-gpu.yml`  
-✅ **Minimal setups** (core only) - Multiple minimal.yml variants  
-✅ **Both Conda and pip** - Environment files + requirements.txt pairs  
+✅ **Modern systems** (RTX 3080+ with CUDA 12.x) - `config/current/environment.yml`\
+✅ **Titan Xp Desktop** (12GB VRAM, high-end legacy) - `config/legacy/environment-titan-xp.yml`\
+✅ **RTX 1070 Laptop** (8GB VRAM, mobile legacy) - `config/legacy/environment-rtx-1070-laptop.yml`\
+✅ **Legacy Desktop GPU** (GTX 1070/1060) - `config/legacy/environment-legacy-gpu.yml`\
+✅ **Minimal setups** (core only) - Multiple minimal.yml variants\
+✅ **Both Conda and pip** - Environment files + requirements.txt pairs
 
 ## Documentation Matrix
 

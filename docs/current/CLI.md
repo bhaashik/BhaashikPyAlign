@@ -42,18 +42,30 @@ python -m bhaashik.align --log-level INFO file \
   --basename hin-ben
 ```
 
-Validate reconstructed output coverage:
+### Validate reconstructed output coverage
+
+Use authorized input and alignment directories. The Bash examples create
+a private temporary directory for each run. Copy reports to approved
+persistent storage before shutdown if needed. Keep all four files outside
+Git because paths and issue details can identify documents. Review any
+aggregate counts before sharing them.
+
+The JSON contains per-file results. The JSONL lists issues. The CSV files
+summarize language pairs and missing outputs. An empty issues file can be
+valid. Check that the expected pair and file counts are nonzero.
 
 ```bash
+REPORT_DIR=$(mktemp -d /tmp/pyalign-coverage.XXXXXXXX) || exit 1
+echo "$REPORT_DIR"
 python -m bhaashik.align coverage \
   --data-root data \
   --output-root aligned \
   --pairs hin-ben \
   --expect-sym \
-  --report-json coverage-report.json \
-  --report-jsonl coverage-issues.jsonl \
-  --pair-csv coverage-pairs.csv \
-  --missing-csv coverage-missing.csv
+  --report-json "$REPORT_DIR/coverage-report.json" \
+  --report-jsonl "$REPORT_DIR/coverage-issues.jsonl" \
+  --pair-csv "$REPORT_DIR/coverage-pairs.csv" \
+  --missing-csv "$REPORT_DIR/coverage-missing.csv"
 ```
 
 Extract frequent aligned words and word groups:
@@ -111,16 +123,18 @@ aligned/
 First, run coverage:
 
 ```bash
+REPORT_DIR=$(mktemp -d /tmp/pyalign-coverage.XXXXXXXX) || exit 1
+echo "$REPORT_DIR"
 python -m bhaashik.align coverage \
   --data-root data \
   --output-root aligned \
   --concat-root concat \
   --pairs hin-ben \
   --expect-sym \
-  --report-json reports/hin-ben-coverage.json \
-  --report-jsonl reports/hin-ben-issues.jsonl \
-  --pair-csv reports/hin-ben-pairs.csv \
-  --missing-csv reports/hin-ben-missing.csv
+  --report-json "$REPORT_DIR/hin-ben-coverage.json" \
+  --report-jsonl "$REPORT_DIR/hin-ben-issues.jsonl" \
+  --pair-csv "$REPORT_DIR/hin-ben-pairs.csv" \
+  --missing-csv "$REPORT_DIR/hin-ben-missing.csv"
 ```
 
 Exit code `0` means all selected pairs are complete. Exit code `1` means at
