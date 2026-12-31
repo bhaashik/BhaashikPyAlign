@@ -1,16 +1,14 @@
 # PyAlign handoff for Phase 5.6 R1
 
-See [local troubleshooting](docs/TROUBLESHOOTING.md) and the
-[publication summary workflow](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/publication.md).
-Use matched MT outputs for the summary. Keep proposal and review evidence separate.
+Use the [MT notebook guide](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/publication.md#from-a-notebook)
+for the new publication ZIP. Phase 5.6 step 12 collects aggregate Markdown
+and LaTeX tables plus two figures. Toy02 step 6 demonstrates the same
+workflow with synthetic inputs. Exclude toy results from R1 evidence.
+Use only MT reviewer exports from the step 10 dashboard in step 11.
+PyAlign adjudications stay with the original alignment project.
 
-[CPU lessons and GPU setup](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md)
-and [Lightning account guidance](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/lightning-setup.md)
-are maintained in MT. Practice independent judgments in Toy02 before reviewing private alignments.
-Toy results use invented English and Hindi text. Keep them separate from R1 evidence.
+[Host setup](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md) · [Lightning accounts](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/lightning-setup.md) · [Local troubleshooting](docs/TROUBLESHOOTING.md)
 
-See the [GPU quickstarts](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-quickstart.md)
-and [host and review guide](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-colab-kaggle.md).
 Only the verified private R1 development bundle goes to an authorized GPU host.
 Keep alignment sources, predictions, review ZIPs and judgments out of Git.
 Step 8 saves the trial. Steps 9–10 create a separate diagnostic ZIP.
