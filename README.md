@@ -1,5 +1,9 @@
 # BhaashikPyAlign
 
+[Manual testing checklist](docs/manual-testing.md) · [Interactive worksheet](docs/manual-testing-interactive.html)
+
+Test all three refactor branches on Lightning CPU first, then GPU. Download the raw HTML file and open it locally. Export the record before closing and keep it outside Git.
+
 For Phase 5.6 R1, see the [handoff](HANDOFF.md) and the
 [shared task menu](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/scripts/ui/README.md).
 From this checkout with the MT repository alongside it, run

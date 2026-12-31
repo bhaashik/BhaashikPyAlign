@@ -1,5 +1,11 @@
 # PyAlign handoff for Phase 5.6 R1
 
+## Manual testing before merge
+
+Use the [22-step checklist](docs/manual-testing.md) or download the [offline worksheet](docs/manual-testing-interactive.html). Start a new record for each set of three commit IDs. Verify the editor history and both approval levels in C07. Confirm that C08 accepts exactly two pilot rows and rejects the altered release. Check neural alignment in C10 and G03.
+
+Record failures and skipped work explicitly. Complete D01–D02 for each repository before recommending a merge. Hosted checks remain pending until a tester records evidence. Keep exported JSON, logs, credentials and private artifacts outside all checkouts. The blank checklist is shared across all three repositories. Keep the Markdown and HTML copies synchronized.
+
 Use `refactor/reconcile-pyalign` for this checkout. Verify with `git branch --show-current` before running setup or refreshing an existing clone. Keep private inputs, outputs and checkpoints outside Git.
 
 Before considering a merge to main, record the tested commit, host, device, commands, results and any failures. Review the diff and select only changes that passed manual testing.

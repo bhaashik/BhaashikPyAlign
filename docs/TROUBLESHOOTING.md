@@ -1,5 +1,7 @@
 # Troubleshooting alignment review
 
+Use the [manual testing checklist](manual-testing.md) to reproduce an issue with the public pilot or invented examples. Record the step ID, branch, commit, device and sanitized error. Keep detailed logs private.
+
 Follow the [parallel workflow](PARALLEL.md) from the PyAlign environment.
 
 | Problem | Recovery |
